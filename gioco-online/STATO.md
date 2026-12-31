@@ -45,3 +45,6 @@ Leggi questo file prima di riprendere: ciò che qui risulta fatto non si rifà.
 - `strumenti/estrai_mappe.mjs` legge i 15 scenari e li confronta col motore: caselle, Copertura, punti, colline, invalicabili, scoperte, controllate, entrate, aggiunte al mazzo, iniziativa e le pedine di partenza (810 partenze di prova). Scrive `pagina/scenari.json`.
 - Una differenza vera trovata e corretta solo per le partite online (`BOOK`): i Broadsides T’au partono da HW (vedi `DOMANDE.md`). Dopo la correzione: 0 differenze.
 - Riprovati: impronte 200/200, flusso online 15/15, regole 7128 con 0 errori.
+
+### 0.7 STUDIO.md · FATTO
+- Dieci soluzioni di interazione da sei ricerche in rete, una riga ciascuna, senza copiare grafica.
