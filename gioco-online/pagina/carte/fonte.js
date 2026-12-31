@@ -520,5 +520,5 @@ if(g){const n=g.querySelectorAll('.a').length,q=g.matches('.cmd');for(const f of
 if(q)pyramid(g,[...g.querySelectorAll('.a')],a=>a.firstElementChild.getBoundingClientRect().width,u)}
 if(o){pyramid(o,[...o.children],wide,u)}});
 
-return { factions, groups, card, fog, lowm, vars, fit, aid, pain, favor, tok, ptok, otok, atok, gtok, ftok };
+return { factions, groups, card, fog, lowm, vars, fit, aid, pain, favor, tok, ptok, otok, atok, gtok, ftok, pic, back, mk };
 }

@@ -37,7 +37,7 @@ export async function paginaGioco(browser, opzioni = {}) {
   await pagina.route('http://gioco.locale/**', (r) => {
     let p = new URL(r.request().url()).pathname;
     if (p === '/prova-carte') return r.fulfill({ contentType: TIPI.html, body: `<!doctype html><html lang="it"><head><meta charset="utf-8"><link rel="stylesheet" href="/font.css"><link rel="stylesheet" href="/carte/carte.css"></head><body></body></html>` });
-    if (p === '/font.css') return r.fulfill({ contentType: TIPI.css, body: cssFont('/font/') });
+    if (p === '/stile') p = '/stile.html';
     const file = p.startsWith('/font/') ? new URL(p.slice(6), FONT) : p.startsWith('/motore/') ? new URL('.' + p, radice) : new URL('pagina' + p, radice);
     if (!existsSync(file)) return r.fulfill({ status: 404, body: 'non trovato ' + p });
     return r.fulfill({ contentType: TIPI[p.split('.').pop()] || 'application/octet-stream', body: readFileSync(file) });

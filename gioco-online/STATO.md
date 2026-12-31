@@ -48,3 +48,10 @@ Leggi questo file prima di riprendere: ciò che qui risulta fatto non si rifà.
 
 ### 0.7 STUDIO.md · FATTO
 - Dieci soluzioni di interazione da sei ricerche in rete, una riga ciascuna, senza copiare grafica.
+
+### 0.8 Stile e pagina /stile · FATTO
+- `pagina/stile.css` (variabili: chiaro, scuro, daltonici sopra l'uno o l'altro), `pagina/segnalini.js`, `tessere.js`, `dadi.js`, `modi.js`, `stile.html` + `stile.js`. Tutto disegnato da zero; l'unica arte è quella delle tue carte.
+- Confronto fatto a occhio con le pagine 3, 6, 7, 8, 9 di Normandy e 5, 6, 9, 11, 24 di Stalingrad: pedina a disco con disegno, nome a stencil, scudo Difesa, lettera di squadra; faccia Player 1 crema e Player 2 piena; soppressa a righe; controllo a due facce; entrata quadrata; bandiere con tanti cerchi quanti punti; iniziativa con alloro; mirino Overwatch; mina esagonale; fumo +2; faro; reliquia; stelle; bandiera di rotta; d10 nero; Fate Die.
+- Prova: la pagina si apre senza errori nelle tre modalità, 74 unità con pedina più le 6 ascese del Chaos, nessuno scorrimento orizzontale a 390 px.
+- Visto dopo le schermate e corretto: gettoni Pain/Favor che uscivano doppi (in quei blocchi della tua pagina i gettoni sono due), alloro storto, righe delle soppresse troppo coprenti.
+

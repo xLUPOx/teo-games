@@ -59,7 +59,7 @@ export const DEFS = ${JSON.stringify(defs)};
 export function fonte() {
 ${costruzione}
 ${perRadice}
-return { factions, groups, card, fog, lowm, vars, fit, aid, pain, favor, tok, ptok, otok, atok, gtok, ftok };
+return { factions, groups, card, fog, lowm, vars, fit, aid, pain, favor, tok, ptok, otok, atok, gtok, ftok, pic, back, mk };
 }
 `;
 

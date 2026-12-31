@@ -15,6 +15,24 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 ## Scelte prese senza chiedere
 
 - (nessuna che cambi regole o carte)
+- Un giocatore non vede la composizione del mazzo dell'avversario (direbbe che cosa ha in mano): vede solo quante carte, gli scarti, la riserva e le carte rimosse.
+
+## Letture del motore dove le regole tacciono (le `DEFAULT` del simulatore, lasciate come sono)
+
+- Le azioni Suppress non sono azioni d'attacco (contano per il WAAAGH!).
+- Un'unità in rotta non dà Synapse né Vox, non fa da guardia, non porta dentro reclute e non protegge con un Commissar.
+- Low Morale Astra Militarum: vale anche se sul tabellone non c'è nessun Commissar.
+- Un attacco contro una tessera colpisce ogni unità per conto suo (le guardie del corpo non si mettono in mezzo).
+- Overwatch che ferma una pedina in una tessera piena: come per le mine, torna all'ultima tessera prima.
+- Tiranidi: le reclute Swarm entrano alla tessera di un sergente; fuori Synapse una carta Swarm può solo muovere di 1 verso chi le dà Synapse (rialzarsi e Hunker down restano possibili: non sono azioni).
+- Order X: un'azione per pedina per il bot (la persona può darle tutte alla stessa).
+- Explore X senza Fog of War in mano: resta solo lo Scout.
+- Un sergente non ha tessera: la sua Distanza si conta dalla tua unità più vicina.
+- Muster X: niente viene messo finché la prima pedina è fuori dal tabellone, in rotta o a terra.
+- Chaos: rialzarsi e Hunker down non danno risorsa.
+- WAAAGH!: contano solo le unità nemiche bersagliate (un attacco al solo Portal non ne dà).
+- Scenario 2: un'unità con più pedine segna 1 punto se una sua pedina pronta è su un obiettivo controllato.
+- Un Warboss che entra con il WAAAGH! carica per primo.
 
 ## Contrasti trovati costruendo il gioco
 
