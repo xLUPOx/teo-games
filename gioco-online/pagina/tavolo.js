@@ -477,7 +477,7 @@ export function creaTavolo(radice, ctx) {
       griglia.append(b);
     }
     sotto.append(griglia);
-    const ok = da(`<button class="g-bottone g-bottone-piccolo g-acceso" data-x="prendi">Prendi ${sel.scelte.length}</button>`);
+    const ok = da(`<button class="g-bottone g-bottone-piccolo g-acceso" data-x="prendi">${sel.scelte.length ? `Prendi ${sel.scelte.length}` : 'Non prendo niente'}</button>`);
     ok.onclick = () => { sel.reclute = [...sel.scelte]; sel.fase = null; concludi(); };
     const no = da('<button class="g-bottone g-bottone-piccolo g-bottone-2" data-x="chiudi">✕</button>'); no.onclick = annullaScelta;
     sotto.append(ok, no);
@@ -551,7 +551,7 @@ export function creaTavolo(radice, ctx) {
   function mostraCarta(lato, k) {
     const box = da('<div class="g-carta-grande"></div>');
     box.append(carta(sigle[lato], k));
-    finestra(testo(carte.fazioni[lato].carte[k].nome), box);
+    finestra(testo(P.nomeCarta(carte.fazioni[lato].carte[k])), box);
   }
 
   function disegnaLato() {
@@ -667,7 +667,7 @@ export function creaTavolo(radice, ctx) {
     }
     if (!mossaMia()) return scrivi(`Turno di <b>${testo(nome(s.tocca))}</b>.`);
     if (sel?.fase === 'via') return scrivi('Scegli la strada.', 'g-tocca-a-te');
-    if (sel?.fase === 'reclute') return scrivi(`Scegli ${P.fino(sel.opzione.reclute.max)} e premi «Prendi».`, 'g-tocca-a-te');
+    if (sel?.fase === 'reclute') return scrivi(`Scegli ${P.fino(sel.opzione.reclute.max)} e conferma col bottone verde.`, 'g-tocca-a-te');
     if (sel?.fase === 'compagni') return scrivi('Tocca chi viene con lui, poi «Muovi».', 'g-tocca-a-te');
     if (sel?.pendente && !sel.azione) return scrivi('Azione in più: tocca un’azione sulla carta, o «Salta».', 'g-tocca-a-te');
     if (!sel) return scrivi(opz().length ? 'Il tuo turno: tocca una carta, o una tua pedina.' : 'Non ti resta niente da giocare: «Fine turno».', 'g-tocca-a-te');
@@ -691,7 +691,7 @@ export function creaTavolo(radice, ctx) {
     box.replaceChildren();
     if (spettatore) return;
     const b = (testoB, fai, classe = '', x_ = '') => { const x = da(`<button class="g-bottone ${classe}" data-x="${x_}">${testoB}</button>`); x.onclick = fai; box.append(x); return x; };
-    if (vista.annulla) b('↶ Annulla', () => { sel = null; manda({ t: 'annulla' }); }, 'g-bottone-2 g-bottone-piccolo', 'annulla');
+    if (vista.annulla) b('↶<span class="g-solo-largo"> Annulla</span>', () => { sel = null; manda({ t: 'annulla' }); }, 'g-bottone-2 g-bottone-piccolo', 'annulla').setAttribute('aria-label', 'Annulla');
     if (mossaMia() && !tiroAperto() && !vista.domanda && !dadoDaTirare() && !opz().some((o) => o.pendente)) {
       const utili = opz().some((o) => o.nome !== 'Hunker');
       const chiede = confermaFine && Date.now() - confermaFine < 4000;

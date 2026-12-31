@@ -3,3 +3,4 @@ server/salvataggi/*.json
 prove/schermate/
 *.zip
 /tmp/
+pubblica/

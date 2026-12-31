@@ -7,7 +7,7 @@ const CAMPI = [['osservazioni', 'Osservazioni'], ['strategia', 'La strategia di 
 export function modulo(vista, ruolo, { fatto, salta = null, invio = 'Salva' }) {
   const minuti = vista.durata ?? null;
   const f = da(`<form class="g-modulo">
-    <p class="g-tenue">${testo(vista.posti.map((p, i) => p.nome || 'Player ' + (i + 1)).join(' contro '))}${vista.spettatori.length ? ', guardano ' + testo(vista.spettatori.join(', ')) : ''} · ${new Date().toLocaleDateString('it-IT', { dateStyle: 'long' })} · versione ${testo(vista.versione)}${minuti ? ` · ${minuti} minuti` : ''}</p>
+    <p class="g-tenue">${testo(vista.posti.map((p, i) => p.nome || 'Player ' + (i + 1)).join(' contro '))}${vista.spettatori.length ? ', guardano ' + testo(vista.spettatori.join(', ')) : ''} · ${new Date().toLocaleDateString('it-IT', { dateStyle: 'long' })} · versione ${testo(vista.versione)}${minuti ? ` · ${minuti} ${minuti === 1 ? 'minuto' : 'minuti'}` : ''}</p>
     ${ruolo === vista.ospite ? `<label class="g-etichetta">Regole cambiate<textarea class="g-campo" name="regole" maxlength="2000">${testo(vista.regole)}</textarea></label><label class="g-etichetta">Obiettivo della sessione<textarea class="g-campo" name="obiettivo" maxlength="500">${testo(vista.obiettivo)}</textarea></label>` : ''}
     ${CAMPI.map(([n, t]) => `<label class="g-etichetta">${t}<textarea class="g-campo" name="${n}" maxlength="4000"></textarea></label>`).join('')}
     <p class="g-modulo-bottoni"><button class="g-bottone" type="submit">${invio}</button></p></form>`);

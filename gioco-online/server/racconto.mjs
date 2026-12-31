@@ -7,7 +7,7 @@ export function racconto(d) {
   const righe = [`${NOME_GIOCO} — Scenario ${d.scenario}`, data, ''];
   d.posti.forEach((p, i) => righe.push(`Player ${i + 1}: ${p.nome} (${NOMI_FAZIONI[p.fazione] ?? '—'})${p.bot ? ', bot' : ''}`));
   if (d.spettatori.length) righe.push(`A guardare: ${d.spettatori.join(', ')}`);
-  if (minuti) righe.push(`Durata: ${minuti} minuti`);
+  if (minuti) righe.push(`Durata: ${minuti} ${minuti === 1 ? 'minuto' : 'minuti'}`);
   if (d.regole) righe.push(`Regole cambiate: ${d.regole}`);
   if (d.obiettivo) righe.push(`Obiettivo della sessione: ${d.obiettivo}`);
   righe.push(`Versione del gioco: ${d.versione}`);

@@ -163,7 +163,12 @@ export class Partita {
     if (p) return p.nome;
     return this.carte.fazioni[lato].unita[u]?.nome ?? '?';
   }
-  nomeCarta(lato, k) { return this.carte.fazioni[lato].carte[k]?.nome ?? '?'; }
+  // the name printed on the card: the engine's own names also tell the variants apart, which no card does
+  nomeCarta(lato, k) {
+    const c = this.carte.fazioni[lato].carte[k];
+    if (!c) return '?';
+    return c.nome === 'FOG' ? 'Fog of War' : c.unita || c.nome.replace(/ \([^)]*\)$/, '');
+  }
   casella(t) { return this.mappa.caselle[t]?.nome ?? '?'; }
 
   scrivi(testo, lato = null, tipo = 'fatto') {

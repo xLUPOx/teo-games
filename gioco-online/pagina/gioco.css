@@ -29,6 +29,7 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-racconto { font-style: italic; }
 .g-obiettivi-anteprima { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; }
 .g-obiettivi-anteprima p { margin: 0; }
+.g-crea-via { position: sticky; bottom: .6rem; z-index: 5; }
 .g-gruppo { border: 0; padding: 0; margin: .7rem 0; min-width: 0; }
 .g-gruppo > div { display: flex; flex-wrap: wrap; gap: .4rem; }
 .g-scelta-b { display: flex; align-items: center; gap: .45rem; font: 600 .95rem var(--g-font-testo); color: var(--g-inchiostro); background: var(--g-riquadro); border: 1.5px solid var(--g-bordo); border-radius: var(--g-raggio-piccolo); padding: .4rem .65rem; cursor: pointer; text-align: left; }
@@ -104,6 +105,11 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-dock .g-bottone { width: 100%; }
 .g-dock .g-bottone small { display: block; font: 500 .75rem var(--g-font-testo); text-transform: none; letter-spacing: 0; }
 .g-dock-sotto { display: flex; flex-direction: column; gap: .45rem; }
+/* many cards to choose from: the button that takes them stays in sight */
+.g-dock.g-largo .g-dock-sotto { flex-direction: row; flex-wrap: wrap; }
+.g-dock.g-largo .g-dock-sotto > * { flex: 1 1 100%; }
+.g-dock.g-largo .g-dock-sotto > [data-x="prendi"] { flex: 1 1 0; position: sticky; bottom: 0; z-index: 2; }
+.g-dock.g-largo .g-dock-sotto > [data-x="prendi"] ~ [data-x="chiudi"] { flex: 0 0 3.2rem; position: sticky; bottom: 0; z-index: 2; }
 .g-nota { margin: 0; font-size: .92rem; }
 .g-premuto { box-shadow: 0 0 0 3px var(--g-accento) !important; }
 
@@ -133,12 +139,12 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 
 /* side panel */
 .g-lato { grid-area: lato; display: flex; flex-direction: column; gap: .55rem; padding: .6rem; overflow: auto; min-height: 0; background: color-mix(in srgb, var(--g-riquadro) 60%, var(--g-carta)); border-left: 2px solid var(--g-bordo); }
-.g-lato-testa { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.g-lato-testa { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
 .g-round { display: flex; flex-direction: column; min-width: 0; }
 .g-round .g-stencil { font-size: 1.5rem; text-transform: uppercase; }
 .g-scenario { font-size: .8rem; color: var(--g-inchiostro-tenue); }
-.g-iniziativa { display: flex; align-items: center; gap: .4rem; font-size: .78rem; line-height: 1.15; }
-.g-iniziativa svg { width: 3rem; height: 3rem; flex: none; }
+.g-iniziativa { display: flex; align-items: center; gap: .4rem; font-size: .78rem; line-height: 1.15; margin-left: auto; }
+.g-iniziativa svg { width: 2.6rem; height: 2.6rem; flex: none; }
 .g-lato-giocatori { display: flex; flex-direction: column; gap: .4rem; }
 .g-giocatore { display: grid; grid-template-columns: minmax(0, 1fr) 4.4rem; column-gap: .5rem; align-items: center; border: 1.5px solid var(--g-bordo); border-left: .55rem solid var(--f); border-radius: var(--g-raggio-piccolo); padding: .3rem .5rem; background: var(--g-carta-chiara); }
 .g-giocatore.g-di-turno { box-shadow: 0 0 0 2px var(--g-valido); }
@@ -222,6 +228,7 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 
 /* cards in the dock and in windows */
 .g-reclute { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: .45rem; }
+@media (min-width: 801px) { .g-reclute { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); } }
 .g-recluta { display: flex; flex-direction: column; align-items: center; gap: .15rem; background: none; border: 0; padding: 0; cursor: pointer; border-radius: .45rem; }
 .g-recluta > :first-child { align-self: stretch; }
 .g-presa { box-shadow: 0 0 0 3px var(--g-valido); }
@@ -313,6 +320,7 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
   .g-mano { flex-basis: 100%; order: 1; gap: .35rem; min-height: calc(var(--g-carta-mano) * 1.4); }
   .g-mie-pile { order: 2; flex-direction: row; flex-wrap: wrap; flex: 1; }
   .g-turno-bottoni { order: 3; flex-direction: row; min-width: 0; margin-left: auto; }
+  .g-solo-largo { display: none; }
   .g-carta-mano:hover { transform: none; }
   .g-carta-mano.g-giocabile, .g-carta-mano.g-giocabile:hover { transform: translateY(-.3rem); }
   .g-carta-mano.g-scelta, .g-carta-mano.g-alzata { transform: translateY(-.6rem); }
@@ -323,3 +331,16 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 /* the close button of the windows, at the right of the band */
 .g-chiudi { position: absolute; right: .45rem; top: 50%; transform: translateY(-50%); font: 700 1rem var(--g-font-testo); line-height: 1; color: var(--g-banda-testo); background: rgba(0, 0, 0, .25); border: 0; border-radius: var(--g-raggio-piccolo); padding: .3rem .5rem; cursor: pointer; }
 .g-finestra > .g-banda { padding-right: 2.8rem; padding-left: 2.8rem; }
+
+/* wide screens: the big card keeps its place (the map never jumps) and fits the height it has */
+@media (min-width: 801px) {
+  .g-tavolo { --g-dock: clamp(13rem, 19vw, 17.5rem); }
+  .g-dock, .g-dock.g-compatto { width: var(--g-dock); container-type: size; }
+  .g-tavolo:not(.g-da-fuori) .g-dock[hidden] { display: flex; visibility: hidden; }
+  .g-dock-carta { width: min(100%, max(9rem, calc((100cqh - 8rem) / 1.4))); margin: 0 auto; flex: none; }
+  .g-dock-sotto { flex-direction: row; flex-wrap: wrap; }
+  .g-dock-sotto > * { flex: 1 1 100%; }
+  .g-dock-sotto > [data-x="regole"] { flex: 1 1 0; }
+  .g-dock-sotto > [data-x="regole"] ~ [data-x="chiudi"] { flex: 0 0 3.2rem; }
+  .g-dock.g-largo { width: clamp(22rem, 40vw, 34rem); margin-right: calc(var(--g-dock) - clamp(22rem, 40vw, 34rem)); position: relative; z-index: 8; background: var(--g-carta); box-shadow: var(--g-ombra-alta); }
+}

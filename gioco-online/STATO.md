@@ -59,7 +59,7 @@ Leggi questo file prima di riprendere: ciò che qui risulta fatto non si rifà.
 ### Dopo il Giro 0, sul motore (per la partita online)
 - `api.cpp`: in più le chiavi di variante, le mosse annullabili e i `tipi` delle carte. Dopo le prime due: impronte 200/200, flusso online 15/15. Dopo `tipi`: solo ricompilato (le prove vanno rifatte a fine giro).
 
-## Giro 1 · Prototipo (in corso)
+## Giro 1 · Prototipo · FATTO
 
 Scelte tecniche: partita = seme + elenco delle scelte, salvata a ogni passo in `server/salvataggi/`; la chiave di chi ospita è lì dentro. La pagina è fatta di moduli in `pagina/`; il server manda a ciascuno solo la sua vista. Il seme fisso esiste solo per le prove (`avvia({seme})`).
 
@@ -73,4 +73,36 @@ Scelte tecniche: partita = seme + elenco delle scelte, salvata a ogni passo in `
 - 1.8 Avvio, link pubblico, zip · FATTO salvo ciò che qui non si può provare: `avvia.sh` dalla cartella scompattata scarica cloudflared, tenta il link e, se non si apre, lo dice e continua (qui il link non può aprirsi: rete chiusa). `avvia.bat` e `avvia.command` non provati (nessun Windows né Mac). Zip da `strumenti/fai_zip.mjs` (768 KB, partita intera contro il bot giocata dalla copia scompattata). Senza WebSocket: `prove/senza_websocket.mjs` 5/5.
 - 1.9 `prove/gioca_in_tre.mjs` · FATTO: partita intera in tre finestre (PC, telefono, spettatore), scenari 1, 2, 4: 11/11 controlli ciascuno, meno di un minuto l'uno.
 
-Restano: versione contro il bot in un artifact (un solo file HTML: `strumenti/fai_artifact.mjs`); ultimo passaggio di tutte le prove; elenco delle dieci cose più brutte; `DOMANDE.md`, `CHANGELOG.md`, `SUMMARY.md`.
+- 1.8b Versione contro il bot in un artifact · FATTO: «Undaunted 40K», privato, https://claude.ai/artifact/UjMSotXYX4PGscHVLAeiXz (slug `e09094f2-46bd-42bc-8f2a-68b2c763c401`, versione `1798752457-4d55`). Sono 43 file fatti da `strumenti/fai_artifact.mjs <cartella>` (cartella `pubblica/`, non nel repository). Il «server» gira nella pagina (`artifact/rete-locale.js`), le partite restano in quel browser. Controllata nel visore vero: home, creazione, preparazione, tavolo, motore WASM e Fate Die funzionano. Per aggiornarlo: rifare la cartella, `list_files`, poi `publish_files` con solo i file cambiati e `base_version`.
+- Errore trovato e corretto: dopo «annulla», una partita riaperta richiedeva di nuovo dadi già tirati. Ora `prove/ricostruzione.mjs` lo controlla.
+
+### Fine giro 1 · prove (31 dicembre, ultime versioni)
+
+| Prova | Risultato |
+|---|---|
+| `rules.cpp` (motore, invariato da allora) | 7128 controlli, 0 errori |
+| `impronte.mjs 0 2` e `1 2` | 200 uguali al nativo, 0 diverse |
+| `flusso_online.mjs` | 15 uguali, 0 diverse |
+| `tre_finti.mjs` | 3065 messaggi, 0 carte trapelate |
+| `gioca_in_tre.mjs` 1, 2, 4 | 11/11 ciascuno (27, 25, 50 s) |
+| `uscita_e_documenti.mjs` | 16/16 |
+| `senza_websocket.mjs` | 5/5 |
+| `ricostruzione.mjs` | 6 partite, 1612 passi, 0 guasti |
+| `artifact.mjs` (partita intera contro il bot) | 11/11 |
+
+### Fine giro 1 · le dieci cose più brutte viste nelle schermate
+
+1. Nel registro comparivano i nomi interni del simulatore («Assault M. (Charge)»). CORRETTO: il nome stampato sulla carta.
+2. «FOG» al posto di «Fog of War». CORRETTO.
+3. Colonna di destra: «Iniziativa» tagliata. CORRETTO: va a capo.
+4. PC portatile: il ✕ sotto la carta ingrandita finiva nascosto. CORRETTO: la carta si adatta all'altezza.
+5. PC: la mappa saltava di lato a ogni carta toccata. CORRETTO: il posto della carta è sempre riservato.
+6. Reclute su PC: «Prendi» fuori vista e carte piccole. CORRETTO: pannello più largo, bottone sempre in vista.
+7. Il bottone diceva «Prendi 0». CORRETTO: «Non prendo niente».
+8. Nuova partita: «Crea la partita» fuori schermo su un portatile. CORRETTO: resta in vista, il nome è in alto.
+9. Telefono: con «Annulla» i mazzi andavano in colonna. CORRETTO: sul telefono resta la freccia.
+10. Pedine piccole con scritte illeggibili, specie in caselle piene. NON corretto: con il mouse si legge il nome passandoci sopra, sul telefono no. Si ridisegnano nel Giro 4.
+
+Minori, non corrette: le carte in mano sono piccole su schermi bassi (un tocco le ingrandisce); la striscia «Il tuo turno» può coprire per un secondo la parte alta del riquadro dei dadi. Corretto anche «1 minuti».
+
+Non provato: `avvia.bat` e `avvia.command`; il link pubblico da fuori (qui la rete non lo apre).

@@ -50,6 +50,16 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 - Flame: chi attacca sposta il bersaglio su qualsiasi tessera adiacente scoperta o controllata dal suo proprietario, o lo lascia dov’è.
 - Lead: viene con l’unità chi vuoi tu (tutte le combinazioni).
 
+## Testi tuoi che non coincidono (nel gioco li mostro come sono, salvo il quick reference)
+
+- Il rulebook dice che lo scenario book «holds four scenarios»: ora sono quindici. **Vuoi che aggiorni la frase nella tua pagina?** (non la tocco senza il tuo sì)
+- Il quick reference dice che in Capture the flag e The beacon, alla Full Rout, vince chi ha più punti, e ha la tabella dei vecchi obiettivi. Nel pannello del gioco è mostrato corretto, con l'elenco delle correzioni in cima. **Vuoi che corregga anche la tua pagina?**
+
+## Scelte del gioco online prese senza chiedere
+
+- La versione contro il bot (artifact) salva le partite nel browser di chi gioca: su un altro dispositivo non ci sono.
+- Il link pubblico (cloudflared) cambia a ogni avvio e non l'ho potuto provare da fuori.
+
 ## Domande
 
-- (nessuna ancora aperta che blocchi il lavoro)
+- Il contrasto Broadsides e Fireblade qui sopra: correggo anche il simulatore?

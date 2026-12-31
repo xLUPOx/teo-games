@@ -87,3 +87,5 @@ export const nDadi = (n) => (n === 1 ? 'un dado' : n === 2 ? 'due dadi' : n === 
 export const serve = (t) => (t > 10 ? 'un 10' : t <= 1 ? 'qualsiasi numero' : `${t} o più`);
 export const dadoColpisce = (v, t) => v >= t || v === 10;
 export const fino = (n) => (n === 1 ? 'una carta' : `fino a ${n} carte`);
+// the name printed on the card (the engine's own names also tell the variants apart, which no card does)
+export const nomeCarta = (c) => (c.nome === 'FOG' ? 'Fog of War' : c.unita || c.nome.replace(/ \([^)]*\)$/, ''));
