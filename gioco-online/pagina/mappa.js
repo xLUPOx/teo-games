@@ -26,6 +26,14 @@ function posti(n) {
 }
 
 // `gira`: null keeps the board as in the book; 0 or 1 lets it turn a quarter on a tall screen, that player's side at the bottom.
+// the effects that have no token of their own: a shape and a mark each, never colour alone
+function distintivo(x, y, r, forma, segno) {
+  const d = forma === 'scudo' ? `M${-r} ${-r}H${r}V${r * 0.2}Q${r * 0.8} ${r * 1.05} 0 ${r * 1.35}Q${-r * 0.8} ${r * 1.05} ${-r} ${r * 0.2}Z`
+    : forma === 'goccia' ? `M0 ${-r * 1.4}C${r * 0.5} ${-r * 0.7} ${r} ${-r * 0.2} ${r} ${r * 0.3}A${r} ${r} 0 0 1 ${-r} ${r * 0.3}C${-r} ${-r * 0.2} ${-r * 0.5} ${-r * 0.7} 0 ${-r * 1.4}Z`
+      : `M${-r * 0.45} ${-r * 1.2}H${r * 0.45}V${-r * 0.5}L${r} ${r * 0.8}Q${r} ${r * 1.2} ${r * 0.6} ${r * 1.2}H${-r * 0.6}Q${-r} ${r * 1.2} ${-r} ${r * 0.8}L${-r * 0.45} ${-r * 0.5}Z`;
+  return `<g class="g-distintivo" transform="translate(${x} ${y})"><path d="${d}"/><text class="g-stencil" y="${r * 0.5}" font-size="${r * 1.3}" text-anchor="middle">${segno}</text></g>`;
+}
+
 export function creaMappa(contenitore, mappa, { carte, sigle, seme = 1, anteprima = false, gira = null }) {
   let girata = false, ultimoStato = null, ultimaEvidenza = null;
   const maxCol = Math.max(...mappa.caselle.map((c) => c.col)), maxY = Math.max(...mappa.caselle.map((c) => c.y));
@@ -123,11 +131,16 @@ export function creaMappa(contenitore, mappa, { carte, sigle, seme = 1, anteprim
           if (p.marcata) dentro += incolla(S.markerlight(1 - lato, sigle[1 - lato]), -larg * 0.38, -larg * 0.4, larg * 0.4);
           if (p.trincea) dentro += incolla(S.tokenTrench(), -larg * 0.4, larg * 0.36, larg * 0.4);
           if (p.marchi) dentro += `<g transform="translate(${-larg * 0.4} ${-larg * 0.42})"><circle r="${larg * 0.16}" fill="#1b1d22"/><text class="g-stencil" y="${larg * 0.07}" font-size="${larg * 0.2}" text-anchor="middle" fill="#fff">${p.marchi}</text></g>`;
+          if (p.armatura) dentro += distintivo(larg * 0.4, larg * 0.36, larg * 0.19, 'scudo', p.armatura === 2 ? '6' : '7');
+          if (p.veleno) dentro += distintivo(-larg * 0.46, 0, larg * 0.17, 'goccia', '−' + p.veleno);
+          if (p.intruglio) dentro += distintivo(larg * 0.46, 0, larg * 0.17, 'fiala', p.intruglio === 2 ? '✓' : 'J');
+          if (p.portale) dentro += incolla(S.tokenPortaleAssalto(), 0, larg * 0.48, larg * 0.4);
           z.g.innerHTML = `<g class="g-pezzo-corpo"><circle class="g-anello" r="${larg * 0.55}"/>${dentro}<title></title></g>`;
         }
         z.g.dataset.pezzo = chiave;
         z.g.dataset.t = t;
-        z.g.querySelector('title').textContent = `${p.nome}${p.soppressa ? ' — soppressa' : ''}${p.rotta ? ' — in rotta' : ''}`;
+        z.g.querySelector('title').textContent = [p.nome, p.soppressa && 'soppressa', p.rotta && 'in rotta', p.ascesa && 'ascesa', oath && 'Oath of Moment', p.marcata && 'Markerlight', p.trincea && 'in trincea: Difesa +1', p.marchi && `Mark: ${p.marchi}`,
+          p.armatura && `Difesa almeno ${p.armatura === 2 ? 6 : 7}`, p.veleno && `avvelenata: Difesa −${p.veleno}`, p.intruglio && (p.intruglio === 2 ? 'Fighting Juice: ha già fermato un colpo' : 'Fighting Juice'), p.portale && 'entrata da un Portal: +1 all’attacco'].filter(Boolean).join(' — ');
         z.g.style.transform = `translate(${x}px, ${y}px)`;
         z.x = x; z.y = y; z.larg = larg;
       });

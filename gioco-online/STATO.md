@@ -112,3 +112,24 @@ Scelte tecniche: partita = seme + elenco delle scelte, salvata a ogni passo in `
 Minori, non corrette: le carte in mano sono piccole su schermi bassi (un tocco le ingrandisce); la striscia «Il tuo turno» può coprire per un secondo la parte alta del riquadro dei dadi. Corretto anche «1 minuti».
 
 Non provato: `avvia.bat` e `avvia.command`; il link pubblico da fuori (qui la rete non lo apre).
+
+## Giro 2 · Tutto il gioco · IN CORSO
+
+Scelte di questo giro:
+- La persona sceglie tutto ciò che la regola lascia a chi gioca: carta persa, guardia, rotta, spinta e fiammata, strada con mine, Overwatch o Portal, Group Move, Lead, Order, Mine, Overwatch, Markerlight, Oath, Portal, mazzo di partenza, entrata, ascensione, evacuazione, bombardamento, e ora anche l'ordine delle due carte di Inspire e Force (vedi `DOMANDE.md`).
+- `pagina/scelte.js`: le stesse funzioni dicono al tavolo e alle prove quali clic portano a ogni mossa.
+- Dati: tolta nel gioco online la quarta azione «Group Move 1» che le carte di Termagants e Hormagaunts non stampano (`motore/correzioni_dalle_carte.txt`).
+
+### 2.1 I 15 scenari con Space Marines e Necrons · FATTO
+- `prove/contro_bot.mjs SM <scenario>` nel browser, contro i Necrons, una partita per scenario: 15/15 finite, 5/5 controlli ciascuna.
+
+### 2.2 Le altre sette fazioni · FATTO
+- `prove/scelte.mjs 0 200`: 25189 momenti di scelta, 608770 mosse, 0 che non si possano scegliere coi clic.
+- `prove/carte_righe.mjs`: 9 fazioni, 257 carte, 909 celle, 256 righe del dado, 0 differenze tra carta e gioco.
+- `prove/gettoni.mjs`: 18 segnalini su 18 si vedono sulla mappa (schermate guardate).
+- `prove/contro_bot.mjs`: 18 partite nel browser con tutte le fazioni, 18/18 finite, 5/5 controlli ciascuna. La scheda di Orks, Drukhari e Chaos si apre (controllo reso obbligatorio, 6 partite ripetute).
+- `prove/controlli_mirati.mjs`: 5/5 (Fate Die del Chaos, bersaglio non in campo, «Basta così» con Orks e Aeldari, Order con un'altra carta).
+- Corretti giocando: la carta grande che cambiava larghezza durante l'offerta (il bottone «Offri» si spostava); bottoni di troppo quando si sceglie la carta da ripetere; bersaglio non in campo senza modo di sceglierlo; casella già scelta che sembrava ancora toccabile; ultimo bottone sotto la carta nascosto a 1280×800; Group Move in più dei Termagants e Hormagaunts.
+
+### 2.3 REGOLE.md · da fare
+### 2.4 clicca_a_caso e prove di fine giro · da fare

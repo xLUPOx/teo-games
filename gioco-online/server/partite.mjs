@@ -10,7 +10,7 @@ export const SIGLE = ['SM', 'ORK', 'NEC', 'DRU', 'TAU', 'CHA', 'AEL', 'TYR', 'AM
 export const NOMI_FAZIONI = { SM: 'Space Marines', ORK: 'Orks', NEC: 'Necrons', DRU: 'Drukhari', TAU: 'T’au Empire', CHA: 'Chaos', AEL: 'Aeldari', TYR: 'Tyranids', AM: 'Astra Militarum' };
 export const MAPPA_DI_SCENARIO = { 1: 0, 2: 1, 4: 2, 6: 3, 12: 4, 3: 5, 5: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11, 13: 12, 14: 13, 15: 14 };
 // what can be played in this round of work (the others are shown greyed out)
-export const PRONTI = { scenari: [1, 2, 4], fazioni: ['SM', 'NEC'] };
+export const PRONTI = { scenari: Object.keys(MAPPA_DI_SCENARIO).map(Number).sort((a, b) => a - b), fazioni: SIGLE };
 export const VELOCITA = { lento: 1700, normale: 950, veloce: 420, subito: 40 };
 
 const TIPI_DOMANDA = ['perdita', 'guardia', 'casella', 'fiammata', 'ascensione', 'evacuazione', 'bombardamento', 'variante', 'entrata', 'gruppo'];

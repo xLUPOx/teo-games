@@ -314,7 +314,7 @@ struct Game {
   void combos(int i, int x, int sq, int type, Opt b, vector<Opt>& out) const { const Side& a = s[i]; int c[K], n = 0; bool vox = fromCommissar(i, b.card); for (int q = 0; q < nk(i); q++) if (a.play[q] && cd(i, q).cat != FOGCAT && cd(i, q).cat != LOWM && (!sq || (cd(i, q).sq & sq)) && (type != P_FORCE || canForce(i, q, vox))) c[n++] = q;
     b.k = type == P_FORCE ? FORCE : INSPIRE; b.x = x; if (!n) return;
     if (x == 1 || (n == 1 && a.play[c[0]] < 2)) { for (int q = 0; q < n; q++) { Opt o = b; o.tu = c[q]; o.tt = -1; out.push_back(o); } return; }
-    for (int q = 0; q < n; q++) for (int r = q; r < n; r++) { if (r == q && a.play[c[q]] < 2) continue; Opt o = b; o.tu = c[q]; o.tt = c[r]; out.push_back(o); if (b.extra == 8 && q != r) { std::swap(o.tu, o.tt); out.push_back(o); } }
+    for (int q = 0; q < n; q++) for (int r = q; r < n; r++) { if (r == q && a.play[c[q]] < 2) continue; Opt o = b; o.tu = c[q]; o.tt = c[r]; out.push_back(o); if ((b.extra == 8 || person(i)) && q != r) { std::swap(o.tu, o.tt); out.push_back(o); } }      // a person picks which of the two is played first
     if (type == P_FORCE) for (int q = 0; q < n; q++) { Opt o = b; o.tu = c[q]; o.tt = -1; out.push_back(o); } }
   void guides(int i, int x, int sq, Opt b, vector<Opt>& out) const { b.k = GUIDE; for (int u = 0; u < nu(i); u++) { const Unit& q = s[i].u[u]; if (q.t < 0 || q.sup || q.rout || !fitsSq(i, u, sq)) continue; Path p[TN]; paths(i, q.t, x, false, p, false, flies(i, u));
       for (int t = 0; t < N(); t++) if (p[t].n) { Opt o = b; o.tu = u; setPath(o, p[t]); o.mvfrom = q.t; o.mvx = x; o.mvf = flies(i, u) ? 4 : 0; out.push_back(o); } } }

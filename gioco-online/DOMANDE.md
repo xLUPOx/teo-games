@@ -41,6 +41,8 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 | T’au Broadsides (arma pesante, squadra B): dove partono | Lo scenario book li mette su HW | Il simulatore li mette sull’entrata della squadra B | Vale lo scenario book, solo nelle partite online. **Da correggere anche nel simulatore?** |
 | T’au Fireblade A e B: Guide | Guide 2 (A / B) e, con Warp, Guide 3 (A / B) | `mazzi_approvati.txt` riscrive la riga senza la lettera: Guide muove qualsiasi pedina T’au | Vale la carta: `motore/correzioni_dalle_carte.txt`, applicato dopo i mazzi approvati. I test del bilanciamento non lo usano. **Da correggere anche nel simulatore?** |
 
+| Tyranids, Termagants e Hormagaunts, carta con Group Move, attacco e Control | Tre azioni | Il simulatore ha una quarta azione «Group Move 1» non stampata | Vale la carta: tolta nel gioco online. **Da correggere anche nel simulatore?** |
+
 ## Dove il simulatore dava meno scelte della regola (online la persona ha la regola intera, il bot resta com’è)
 
 - Overwatch: su qualsiasi tessera (il bot considera solo quelle vicine a un nemico).
@@ -49,6 +51,7 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 - Order X: le X azioni si possono dare tutte alla stessa pedina (il rulebook lo permette; il simulatore ne dà una per pedina).
 - Flame: chi attacca sposta il bersaglio su qualsiasi tessera adiacente scoperta o controllata dal suo proprietario, o lo lascia dov’è.
 - Lead: viene con l’unità chi vuoi tu (tutte le combinazioni).
+- Inspire e Force con due carte: scegli tu quale ripetere per prima (il rulebook non fissa un ordine; il simulatore ne usa uno solo).
 
 ## Testi tuoi che non coincidono (nel gioco li mostro come sono, salvo il quick reference)
 

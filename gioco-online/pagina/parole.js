@@ -5,55 +5,96 @@ export const ATTACCO_PEDINA = ['Attack', 'Suppress', 'Pierce', 'Demo', 'Melee At
 export const ATTACCO_CASELLA = ['Grenade', 'Blast', 'Bomb', 'Area Suppress', 'Tile Suppress'];
 export const CARICA = ['Charge', 'Breach', 'Push Charge'];
 
+// actions whose acting counter makes no difference to what happens: nobody is asked for it
+export const SENZA_ATTORE = ['Inspire', 'Force', 'Ready', 'Bolster', 'Support', 'Command', 'Relay', 'Synaptic Surge', 'Shadow in the Warp', 'Recon', 'Conceal', 'Poison Recon', 'Oath', 'Markerlight', 'Dark Pact', 'Fighting Juice', 'Rebirth', '+1', '+2 Pain', 'Foresight', 'Put back'];
+
 /**
- * What must be clicked for an option, in order. Each key: { tipo: 'pezzo'|'casella'|'carta', id, lato?, u?, t?, k?, chi: 'attore'|... }
- * lato: the side of the player; stato: the engine's picture; x: one option.
+ * What must be clicked for an option, in order. Each key: { tipo: 'pezzo'|'casella'|'carta', id, lato?, u?, t?, k?, chi, libera? }
+ * lato: the side of the player; stato: the engine's picture; x: one option. libera: clicks that may come in any order.
  */
 export function chiavi(x, lato, stato) {
   const nemico = 1 - lato;
   const nome = x.nome;
-  const mio = (u) => ({ tipo: 'pezzo', id: `p${lato}:${u}`, lato, u });
-  const suo = (u) => ({ tipo: 'pezzo', id: `p${nemico}:${u}`, lato: nemico, u });
-  const casella = (t, chi = 'arrivo') => ({ tipo: 'casella', id: 't' + t, t, chi });
+  const mio = (u, chi, libera) => ({ tipo: 'pezzo', id: `p${lato}:${u}`, lato, u, chi, libera });
+  const suo = (u, chi = 'bersaglio', libera) => ({ tipo: 'pezzo', id: `p${nemico}:${u}`, lato: nemico, u, chi, libera });
+  const casella = (t, chi = 'arrivo', libera) => ({ tipo: 'casella', id: 't' + t, t, chi, libera });
   const out = [];
-  if (nome === 'Inspire' || nome === 'Force') {
-    for (const k of [x.tu, x.tt]) if (k >= 0) out.push({ tipo: 'carta', id: `c${k}:${out.length}`, k, chi: 'ripeti' });
-    return out;
-  }
-  const attore = nome === 'Guide' || nome === 'Teleport' ? x.tu : x.u;
-  if (attore >= 0) out.push({ ...mio(attore), chi: 'attore' });
+  const attore = SENZA_ATTORE.includes(nome) ? -1 : nome === 'Guide' || nome === 'Teleport' ? x.tu : x.u;
+  if (attore >= 0) out.push(mio(attore, 'attore'));
+  // a unit that is not on the board yet enters first: by which tile is a choice when there are two
+  if (x.posto >= 0) out.push(casella(x.posto, 'ingresso'));
   const arrivo = x.via.length ? x.via[x.via.length - 1] : -1;
-  const qui = stato.lati[lato].pedine.find((p) => p.u === attore)?.t ?? -1;
-  if (nome === 'Ready') {
+  const qui = x.posto >= 0 ? x.posto : stato.lati[lato].pedine.find((p) => p.u === attore)?.t ?? -1;
+  if (nome === 'Inspire' || nome === 'Force') {
+    for (const k of [x.tu, x.tt]) if (k >= 0) out.push({ tipo: 'carta', id: `c${k}`, k, chi: 'ripeti' });
+  } else if (nome === 'Ready') {
     const chi = x.maschera ? [...Array(32).keys()].filter((u) => (x.maschera >> u) & 1) : [x.tu];
-    for (const u of chi) out.push({ ...mio(u), chi: 'rialza' });
-  } else if (nome === 'Oath') out.push({ ...suo(x.tu), chi: 'oath' });
+    for (const u of chi) out.push(mio(u, 'rialza', true));
+  } else if (nome === 'Oath') out.push(suo(x.tu, 'oath'));
+  else if (nome === 'Poison Recon') out.push(suo(x.tu, 'veleno'));
+  else if (nome === 'Markerlight') { for (const u of [x.tu, x.tt]) if (u >= 0) out.push(suo(u, 'marca', true)); }
+  else if (nome === 'Dark Pact') { if (x.tu >= 0) out.push(mio(x.tu, 'marchio')); }
+  else if (nome === 'Fighting Juice') out.push(mio(x.tu, 'bevi'));
+  else if (nome === 'Mine' || nome === 'Spawn') { for (const t of [x.tt, x.ct]) if (t >= 0) out.push(casella(t, nome === 'Mine' ? 'mina' : 'nascita', true)); }
+  else if (nome === 'Portal') {
+    if (x.tt >= 0) out.push(casella(x.tt, 'portale'));
+    if (x.ct >= 0) out.push(casella(x.ct, x.tt >= 0 ? 'sposta' : 'chiudi'));
+  } else if (nome === 'Put back') return out;
   else if (nome === 'Teleport') out.push(casella(x.tt));
+  else if (nome === 'Group Move') { if (x.tt >= 0) out.push(casella(x.tt, 'gruppo')); else if (arrivo >= 0) out.push(casella(arrivo)); }
   else if (nome === 'Assault' || nome === 'Backstep') {
     out.push(casella(arrivo >= 0 ? arrivo : qui, 'arrivo'));
-    if (x.tu >= 0) out.push({ ...suo(x.tu), chi: 'bersaglio' }); else if (x.tt >= 0) out.push(casella(x.tt, 'bersaglio'));
+    if (x.tu >= 0) out.push(suo(x.tu)); else if (x.tt >= 0) out.push(casella(x.tt, 'bersaglio'));
   } else if (nome === 'Reposition') {
-    if (x.tu >= 0) out.push({ ...suo(x.tu), chi: 'bersaglio' }); else if (x.tt >= 0) out.push(casella(x.tt, 'bersaglio'));
+    if (x.tu >= 0) out.push(suo(x.tu)); else if (x.tt >= 0) out.push(casella(x.tt, 'bersaglio'));
     out.push(casella(arrivo >= 0 ? arrivo : qui, 'arrivo'));
   } else if (CARICA.includes(nome)) {
-    if (x.tu >= 0) out.push({ ...suo(x.tu), chi: 'bersaglio' }); else if (x.ct >= 0) out.push(casella(x.ct, 'arrivo'));
+    if (x.tu >= 0) out.push(suo(x.tu)); else if (x.ct >= 0) out.push(casella(x.ct, 'arrivo'));
   } else if (ATTACCO_CASELLA.includes(nome)) out.push(casella(x.tt >= 0 ? x.tt : qui, 'bersaglio'));
   else if (ATTACCO_PEDINA.includes(nome)) {
-    if (x.tu >= 0) out.push({ ...suo(x.tu), chi: 'bersaglio' }); else if (x.tt >= 0) out.push(casella(x.tt, 'bersaglio'));
+    if (x.tu >= 0) out.push(suo(x.tu)); else if (x.tt >= 0) out.push(casella(x.tt, 'bersaglio'));
   } else if (arrivo >= 0) out.push(casella(arrivo));
   else if (x.tt >= 0) out.push(casella(x.tt, 'bersaglio'));
   return out;
 }
 
-/** The instruction for the next click. */
-export function chiedi(chiave, nome) {
-  if (chiave.tipo === 'carta') return 'Tocca la carta già giocata di cui ripetere un’azione.';
-  if (chiave.chi === 'attore') return `${nome}: chi agisce? Tocca una pedina accesa.`;
-  if (chiave.chi === 'rialza') return `${nome}: tocca la pedina da rialzare.`;
-  if (chiave.chi === 'oath') return 'Oath of Moment: tocca il nemico da marcare.';
-  if (chiave.tipo === 'pezzo') return `${nome}: tocca il nemico da colpire.`;
-  if (chiave.chi === 'bersaglio') return `${nome}: tocca la casella bersaglio.`;
-  return `${nome}: tocca la casella di arrivo.`;
+/** The instruction for the next click. n: cards already picked; si: a button can stop before this click. */
+export function chiedi(k, nome, n = 0, si = false) {
+  if (k.tipo === 'carta') return n ? `${nome}: tocca la seconda carta da ripetere${si ? ', o «Ripeti solo questa»' : ''}.` : `${nome}: tocca la carta di cui ripetere un’azione (la prima toccata si gioca per prima).`;
+  const testi = {
+    attore: `${nome}: chi agisce? Tocca una pedina accesa.`,
+    ingresso: 'La pedina entra in gioco: da quale casella? Tocca una di quelle accese.',
+    rialza: `${nome}: tocca la pedina da rialzare.`,
+    oath: 'Oath of Moment: tocca il nemico da marcare.',
+    veleno: 'Poison Recon: tocca il nemico da avvelenare.',
+    marca: `Markerlight: tocca il nemico da marcare${si ? ', o «Basta così»' : ''}.`,
+    marchio: 'Dark Pact: tocca la tua pedina che riceve il Mark.',
+    bevi: 'Fighting Juice: tocca la tua pedina che lo beve.',
+    mina: `Mine: tocca la casella verso cui mettere la mina${si ? ', o «Una mina sola»' : ''}.`,
+    nascita: `Spawn: tocca la casella dove nasce il segnalino${si ? ', o «Un segnalino solo»' : ''}.`,
+    portale: `${nome}: tocca la casella dove aprire il Portal.`,
+    sposta: si ? 'Per spostare lì un tuo Portal, toccalo. Per aprirne uno nuovo: «Portal nuovo».' : 'Tocca il tuo Portal da spostare lì.',
+    chiudi: 'Portal: tocca il tuo Portal da chiudere.',
+    gruppo: `${nome}: tocca la casella verso cui muove la squadra.`,
+    bersaglio: k.tipo === 'pezzo' ? `${nome}: tocca il nemico da colpire.` : `${nome}: tocca la casella bersaglio.`,
+  };
+  return testi[k.chi] ?? `${nome}: tocca la casella di arrivo.`;
+}
+
+/** The button that stops before the optional click. */
+export const basta = (k) => ({ mina: 'Una mina sola', nascita: 'Un segnalino solo', ripeti: 'Ripeti solo questa', sposta: 'Portal nuovo' }[k?.chi] ?? 'Basta così');
+
+const COL_NUMERO = ['Bolster', 'Support', 'Command', 'Guide', 'Charge', 'Bomb', 'Area Suppress', 'Rebirth', 'Inspire', 'Ready'];
+/** The words of a button that picks one among the effects that no click on the board can tell apart. */
+export function etichetta(o, tipi, sigla) {
+  const costo = o.costo > 0 ? ` · ${o.costo} ${{ ORK: 'Waaagh!', DRU: 'Pain' }[sigla] ?? 'segnalini'}` : '';
+  if (o.k2 >= 0) return `${o.nome} con ${tipi[o.k2]} ${o.x2}${costo}`;
+  let t = o.nome === '+1' ? '+1 all’attacco' : o.nome === 'Skip' ? 'Salta' : o.nome === 'Move' && o.posto >= 0 ? 'Entra in campo' : o.nome;
+  if (o.x > 1 && COL_NUMERO.includes(o.nome)) t += ' ' + o.x;
+  else if (o.x === 1 && ['Bolster', 'Support', 'Command'].includes(o.nome)) t += ' 1';
+  // the general of a two-deck faction: the second Bolster takes cards for the command deck
+  if ((o.nome === 'Bolster' || o.nome === 'Support') && o.sq & 8) t += ' (mazzo Comando)';
+  return t + costo;
 }
 
 /** Why a printed action cannot be used now (the engine offers no move for it). */
@@ -75,6 +116,15 @@ export function perche(nome, azione, { pedina, fuori }) {
   if (nome === 'Conceal') return 'Il nemico non ha più carte Fog of War da prendere.';
   if (nome === 'Oath' || nome === 'Oath of Moment') return 'Nessun nemico da marcare.';
   if (nome === 'Smoke' || nome === 'Overwatch') return 'Ora non si può.';
+  if (nome === 'Mine') return 'Non ti restano mine, o non c’è un bordo libero.';
+  if (nome === 'Portal') return 'Il Portal si apre solo dove hai una pedina che controlla.';
+  if (nome === 'Markerlight') return 'Nessun nemico da marcare in una casella che hai scoperto.';
+  if (nome === 'Dark Pact') return 'Il Dark Pact vale una volta a turno.';
+  if (nome === 'Fighting Juice') return 'Nessuna tua pedina può berlo.';
+  if (nome === 'WAAAGH!' || nome === 'Torment') return 'Non hai abbastanza segnalini.';
+  if (nome === 'Trench') return 'Qui non si può scavare una trincea.';
+  if (nome === 'Order') return 'Nessuna unità in Vox può agire.';
+  if (nome === 'Despoil') return 'C’è ancora un nemico, o non c’è un suo segnalino da rovinare.';
   return 'Ora questa azione non è possibile.';
 }
 

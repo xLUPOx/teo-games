@@ -2,3 +2,7 @@
 # TAU Fireblade: "a1=GUIDE,2" and "u0=WARP,1,GUIDE,3" of mazzi_approvati.txt lose the squad letter printed on the card
 TAU Fireblade A | a1=GUIDE,2,0,9,1; u0=WARP,1,GUIDE,3,0,9,1
 TAU Fireblade B | a1=GUIDE,2,0,9,2; u0=WARP,1,GUIDE,3,0,9,2
+# TYR broods, the card with three actions (Group Move, attack, Control): the simulator keeps a fourth "Group Move 1" that
+# the card does not print, left over from before every brood Move became a Group Move
+TYR Termagants (Group Move) | a3-
+TYR Hormagaunts (Group Move) | a3-
