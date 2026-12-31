@@ -1,0 +1,17 @@
+{
+  "name": "gioco-online",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@fontsource/saira-stencil-one": "^6.0.1",
+    "@fontsource/zilla-slab": "^6.0.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+server/salvataggi/*.json
+prove/schermate/
+*.zip
+/tmp/
