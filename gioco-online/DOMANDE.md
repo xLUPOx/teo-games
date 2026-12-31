@@ -20,6 +20,7 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 
 | Punto | Carta | Simulatore | Nel gioco online |
 |---|---|---|---|
+| T’au Broadsides (arma pesante, squadra B): dove partono | Lo scenario book li mette su HW | Il simulatore li mette sull’entrata della squadra B | Vale lo scenario book, solo nelle partite online. **Da correggere anche nel simulatore?** |
 | T’au Fireblade A e B: Guide | Guide 2 (A / B) e, con Warp, Guide 3 (A / B) | `mazzi_approvati.txt` riscrive la riga senza la lettera: Guide muove qualsiasi pedina T’au | Vale la carta: `motore/correzioni_dalle_carte.txt`, applicato dopo i mazzi approvati. I test del bilanciamento non lo usano. **Da correggere anche nel simulatore?** |
 
 ## Dove il simulatore dava meno scelte della regola (online la persona ha la regola intera, il bot resta com’è)

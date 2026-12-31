@@ -200,7 +200,7 @@ static Partita NUOVA_RICHIESTA;
 // answers to the set-up questions as "side,kind,ctx,value;..."
 EXPORT("nuova") const char* nuova(int seme, int mappa, int f0, int f1, int umani, const char* mazzi, const char* risposte) {
   carica(mazzi ? mazzi : ""); if (mappa < 0 || mappa >= (int)V2.size() || f0 < 0 || f0 >= NFAC || f1 < 0 || f1 >= NFAC) return give_error("scenario o fazione sconosciuta");
-  P = Partita(); P.seme = seme; P.mappa = mappa; P.sc = V2[mappa]; P.f[0] = f0; P.f[1] = f1; P.umani = umani;
+  BOOK = true; P = Partita(); P.seme = seme; P.mappa = mappa; P.sc = V2[mappa]; P.f[0] = f0; P.f[1] = f1; P.umani = umani;
   EVENTI.clear(); ISTANTANEE.clear(); MANCANTI.clear(); SCELTE.coda.clear(); SCELTE.chiavi.clear(); SCELTE.preparazione = true;
   { string s = risposte ? risposte : ""; size_t a = 0; while (a < s.size()) { size_t b = s.find(';', a); if (b == string::npos) b = s.size(); const vector<int> v = numeri(s.substr(a, b - a)); if (v.size() == 4) SCELTE.chiavi[v[0] * 1000000L + v[1] * 100000L + v[2]] = v[3]; a = b + 1; } }
   const uint32_t w = (uint32_t)seme * 7919u + (uint32_t)P.sc * 104729u + (uint32_t)f0 * 31u + (uint32_t)f1 * 977u + 1u; P.rng = Rng((uint64_t)(int64_t)(int32_t)w);
@@ -285,7 +285,7 @@ EXPORT("impronta") const char* impronta() { Js j; j.obj().k("vincitore").n(P.g.w
 // one game of the simulator, exactly as pg plays it: the same line pg writes with fp=, plus the hash of the final state alone
 EXPORT("impronta_pg") const char* impronta_pg(int seme, int mappa, int f0, int f1, const char* mazzi) {
   static string caricati; static bool fatto = false; if (!fatto || caricati != (mazzi ? mazzi : "")) { caricati = mazzi ? mazzi : ""; carica(caricati); fatto = true; }
-  CHOOSE = nullptr; VIEW = nullptr; HUMAN = 0;
+  CHOOSE = nullptr; VIEW = nullptr; HUMAN = 0; BOOK = false;
   const int sc = V2[mappa]; const uint32_t w = (uint32_t)seme * 7919u + (uint32_t)sc * 104729u + (uint32_t)f0 * 31u + (uint32_t)f1 * 977u + 1u; Rng r((uint64_t)(int64_t)(int32_t)w); Game g; Log l; g.setup(sc, f0, f1, r); g.log = &l;
   Player p(stile(f0, sc), (uint64_t)(int64_t)(int32_t)((uint32_t)seme * 31u + 7u)), q(stile(f1, sc), (uint64_t)(int64_t)(int32_t)((uint32_t)seme * 37u + 11u));
   playGame(g, p, q, [](Game&, int) {});

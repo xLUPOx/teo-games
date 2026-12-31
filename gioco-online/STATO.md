@@ -40,3 +40,8 @@ Leggi questo file prima di riprendere: ciò che qui risulta fatto non si rifà.
 - `strumenti/estrai_carte.mjs` prende stili, disegni e funzioni dalla tua pagina e li scrive in `pagina/carte/`; `pagina/carte.js` li usa. Unica modifica al tuo codice: `fit()` impagina le carte dentro un elemento.
 - Tutte le carte del motore corrispondono a una carta della pagina (dati, azioni, potenziamenti, copie): 228 + 17 nere; più 9 Fog of War e 2 Low Morale.
 - `strumenti/confronta_carte.mjs`: 259 fotografie (256 carte + 3 schede), 0 pixel diversi (carte a 360 px in entrambe).
+
+### 0.6 Mappe dallo scenario book · FATTO
+- `strumenti/estrai_mappe.mjs` legge i 15 scenari e li confronta col motore: caselle, Copertura, punti, colline, invalicabili, scoperte, controllate, entrate, aggiunte al mazzo, iniziativa e le pedine di partenza (810 partenze di prova). Scrive `pagina/scenari.json`.
+- Una differenza vera trovata e corretta solo per le partite online (`BOOK`): i Broadsides T’au partono da HW (vedi `DOMANDE.md`). Dopo la correzione: 0 differenze.
+- Riprovati: impronte 200/200, flusso online 15/15, regole 7128 con 0 errori.
