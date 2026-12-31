@@ -53,7 +53,7 @@ async function apriRegole(scheda = 'rulebook', azioni = null) {
 const comuni = () => ({
   scenari, mappe, fazioni: info.fazioni, pronti: info.pronti, nomeGioco: info.nome, ospite: info.ospite, nome: leggi('nome') ?? '',
   documenti: apriRegole, entra, vai, manda: (m) => rete.manda(m), scarica: (c, che) => rete.scarica(c, che),
-  ricordaNome: (n) => scrivi('nome', n || null), indirizzi: info.indirizzi ?? [],
+  ricordaNome: (n) => scrivi('nome', n || null), indirizzi: info.indirizzi ?? [], soloBot: !!info.soloBot,
 });
 function vai(nome) {
   if (nome === 'crea') mostra('crea', schermate.crea({ ...comuni(), crea: (imp) => { scrivi('nomeScelto', imp.nome || null, 'sessionStorage'); rete.manda({ t: 'crea', ...imp }); } }));

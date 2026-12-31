@@ -24,6 +24,8 @@ export function home(ctx) {
   } else {
     menu.append(da('<p class="g-riquadro">Per giocare apri il link che ti hanno mandato. Chi avvia il gioco sul proprio computer crea le partite dal link con la chiave.</p>'));
   }
+  // the version that runs inside the browser has no program behind it: nobody else can connect
+  if (ctx.soloBot) menu.append(da('<p class="g-tenue">Qui si gioca contro il bot e le partite restano in questo browser. Per giocare con un amico serve il programma da scaricare.</p>'));
   if (ctx.ultima) menu.append(bottone('Riprendi l’ultima partita', () => ctx.entra(ctx.ultima), 'g-bottone-2'));
   menu.append(bottone('Regolamento e carte', () => ctx.documenti('rulebook'), 'g-bottone-2'));
   return pagina('g-home', barraModi(), da(titolo(ctx.nomeGioco, 'Due mazzi, una mappa di caselle quadrate, i dadi da dieci. Prototipo non ufficiale.')), menu);
@@ -80,7 +82,7 @@ export function crea(ctx) {
   };
   const fazioni = (chiave) => () => ctx.fazioni.map((f) => [f.sigla, `<span class="g-emblema-b">${emblemaDi(f.sigla)}</span><span>${testo(f.nome)}${ctx.pronti.fazioni.includes(f.sigla) ? '' : '<small>presto</small>'}</span>`, ctx.pronti.fazioni.includes(f.sigla), colori(f.sigla)]);
   const gruppi = [
-    gruppo('Contro chi', () => [['bot', 'Il bot'], ['amico', 'Un amico']], 'contro'),
+    gruppo('Contro chi', () => [['bot', 'Il bot'], ['amico', 'Un amico']].filter(([v]) => !ctx.soloBot || v === 'bot'), 'contro'),
     gruppo('Il tuo posto', () => [[0, 'Player 1'], [1, 'Player 2']], 'lato', disegnaAnteprima),
     gruppo('La tua fazione', fazioni('fazione'), 'fazione', disegnaAnteprima),
     gruppo('La fazione del bot', fazioni('fazioneBot'), 'fazioneBot', disegnaAnteprima),
@@ -202,7 +204,7 @@ export function salvate(ctx, partite) {
     const azioni = da('<p class="g-salvata-azioni"></p>');
     azioni.append(bottone(p.fase === 'fine' ? 'Guarda la fine' : 'Riprendi', () => ctx.entra(p.codice), 'g-bottone-3 g-bottone-piccolo'));
     if (p.fase === 'fine') azioni.append(da(`<a class="g-bottone g-bottone-2 g-bottone-piccolo" href="${ctx.scarica(p.codice)}">Partita (JSON)</a>`), da(`<a class="g-bottone g-bottone-2 g-bottone-piccolo" href="${ctx.scarica(p.codice, 'racconto')}">Racconto</a>`));
-    else azioni.append(bottone('Link', () => finestraLink(ctx, p.inviti), 'g-bottone-2 g-bottone-piccolo'));
+    else if (p.inviti) azioni.append(bottone('Link', () => finestraLink(ctx, p.inviti), 'g-bottone-2 g-bottone-piccolo'));
     r.append(azioni);
     lista.append(r);
   }

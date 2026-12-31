@@ -303,8 +303,8 @@ export class Partita {
     d.tiriVisti = 0;
     this.ultimaMossa = null;
     this.ricostruisci();
-    // everything before was already seen
-    this.ultimo.pos = this.ultimo.dadi.length;
+    // everything before was already seen, also for whoever opens the saved game again
+    this.ultimo.pos = d.tiriVisti = this.ultimo.dadi.length;
     this.seq++;
     return {};
   }

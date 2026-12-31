@@ -63,11 +63,14 @@ Leggi questo file prima di riprendere: ciò che qui risulta fatto non si rifà.
 
 Scelte tecniche: partita = seme + elenco delle scelte, salvata a ogni passo in `server/salvataggi/`; la chiave di chi ospita è lì dentro. La pagina è fatta di moduli in `pagina/`; il server manda a ciascuno solo la sua vista. Il seme fisso esiste solo per le prove (`avvia({seme})`).
 
-- 1.1 Server (crea, entra, guarda, rientra) · FATTO: `prove/tre_finti.mjs`, scenari 1, 2, 4: partite intere, rigiocate uguali, 3282 messaggi senza una carta dell'altro, 11 mosse fuori turno respinte. (Da rifare dopo le ultime modifiche al server.)
+- 1.1 Server (crea, entra, guarda, rientra) · FATTO: `prove/tre_finti.mjs` (con annulla, uno che cade e rientra, server riavviato), scenari 1, 2, 4: partite intere rigiocate uguali, 2245 messaggi senza una carta dell'altro, 17 mosse fuori turno respinte.
 - 1.2 Schermate (home, crea con mappa, invito, attesa, preparazione) · FATTO e viste in Chrome.
 - 1.3–1.5 Tavolo, giro intero e bot veloce · FATTO e provato in Chrome: `strumenti/pilota.mjs` clicca solo ciò che è acceso.
 - Visto nelle schermate e corretto: pulsante dei dadi e caselle coperti dalla carta ingrandita (telefono), contatore sopra le tue carte nella scelta dalla riserva, «serve 11» quando basta un 10, «Confermi?» che restava acceso, pedine che uscivano ancora toccabili, striscia «Il tuo turno» che mangiava il tocco. Sul telefono la mappa ora si gira di un quarto, col proprio lato in basso.
 - Schermate guardate: PC 1280×800 chiaro e scuro; telefono 390×844 chiaro e scuro+daltonici.
+- 1.6 Salvataggi · FATTO (dentro `tre_finti` e `uscita_e_documenti`): annulla, rientro, riavvio del server non perdono nulla; il JSON scaricato, rigiocato, finisce uguale.
+- 1.7 Uscita con modulo, documenti, tre modi, partite salvate · FATTO: `prove/uscita_e_documenti.mjs` 16/16.
+- 1.8 Avvio, link pubblico, zip · FATTO salvo ciò che qui non si può provare: `avvia.sh` dalla cartella scompattata scarica cloudflared, tenta il link e, se non si apre, lo dice e continua (qui il link non può aprirsi: rete chiusa). `avvia.bat` e `avvia.command` non provati (nessun Windows né Mac). Zip da `strumenti/fai_zip.mjs` (768 KB, partita intera contro il bot giocata dalla copia scompattata). Senza WebSocket: `prove/senza_websocket.mjs` 5/5.
 - 1.9 `prove/gioca_in_tre.mjs` · FATTO: partita intera in tre finestre (PC, telefono, spettatore), scenari 1, 2, 4: 11/11 controlli ciascuno, meno di un minuto l'uno.
 
-Restano: 1.6 prova dei salvataggi con annulla, riconnessione e riavvio; 1.7 uscita+modulo, documenti; 1.8 avvio con doppio clic, link pubblico, zip, versione contro il bot; elenco delle dieci cose più brutte; `SUMMARY.md`.
+Restano: versione contro il bot in un artifact (un solo file HTML: `strumenti/fai_artifact.mjs`); ultimo passaggio di tutte le prove; elenco delle dieci cose più brutte; `DOMANDE.md`, `CHANGELOG.md`, `SUMMARY.md`.
