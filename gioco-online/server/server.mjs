@@ -1,23 +1,27 @@
 // The one program of the online game: serves the page, speaks WebSocket (with a fallback to plain requests), runs one
 // copy of the engine per game, plays the bot's steps and saves every game at every step.
-//   node server/server.mjs [--porta 8340] [--salvataggi cartella]
+//   node server/server.mjs [--porta 8340] [--salvataggi cartella] [--pubblico] [--apri]
+//   --pubblico  opens a temporary public link for a friend who is far away
+//   --apri      opens the game in the browser of this computer
 // Unofficial pitch prototype.
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, renameSync, readdirSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, normalize, sep, extname, resolve } from 'node:path';
 import { networkInterfaces } from 'node:os';
+import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { WebSocketServer } from 'ws';
 import { caricaMotore } from '../motore/motore.mjs';
 import { Partita, VERSIONE, NOME_GIOCO, PRONTI, SIGLE, NOMI_FAZIONI, MAPPA_DI_SCENARIO } from './partite.mjs';
 import { racconto } from './racconto.mjs';
+import { apriTunnel } from './tunnel.mjs';
 
 const RADICE = fileURLToPath(new URL('..', import.meta.url));
 const TIPI = { '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const DEL_MOTORE = ['motore.mjs', 'motore.wasm', 'mazzi_approvati.txt', 'correzioni_dalle_carte.txt'];
 
-export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 'salvataggi'), silenzioso = false } = {}) {
+export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 'salvataggi'), silenzioso = false, seme = null } = {}) {
   mkdirSync(salvataggi, { recursive: true });
   const wasm = await WebAssembly.compile(readFileSync(join(RADICE, 'motore', 'motore.wasm')));
   const mazzi = ['mazzi_approvati.txt', 'correzioni_dalle_carte.txt'].map((f) => readFileSync(join(RADICE, 'motore', f), 'utf8')).join('\n');
@@ -95,7 +99,7 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
       if (!c.ospite) return c.invia({ t: 'errore', testo: 'Solo chi ha avviato il programma può creare una partita: apri il link con la chiave stampato all’avvio.' });
       const id = randomBytes(6).toString('base64url');
       let p;
-      try { p = Partita.nuova(await caricaMotore(wasm), mazzi, m, id); } catch (e) { return c.invia({ t: 'errore', testo: e.message }); }
+      try { p = Partita.nuova(await caricaMotore(wasm), mazzi, m, id, seme); } catch (e) { return c.invia({ t: 'errore', testo: e.message }); }
       p.dati().codici = { 0: nuovoCodice(), 1: null, s: null };
       codici.set(p.dati().codici[0], { id, ruolo: 0 });
       p.dati().codici[1] = nuovoCodice(); codici.set(p.dati().codici[1], { id, ruolo: 1 });
@@ -133,6 +137,7 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
       voci.sort((a, b) => b.creata.localeCompare(a.creata));
       return c.invia({ t: 'elenco', partite: voci });
     }
+    if (m.t === 'esci') return stacca(c);
     if (m.t === 'ping') return c.invia({ t: 'pong' });
     if (!c.g) return c.invia({ t: 'errore', testo: 'Prima entra in una partita.' });
     let r;
@@ -229,6 +234,31 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
 // run directly
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
-  avvia({ porta: Number(arg('porta', 8340)), salvataggi: resolve(arg('salvataggi', join(RADICE, 'server', 'salvataggi'))) })
-    .catch((e) => { console.error(e.code === 'EADDRINUSE' ? 'La porta è già occupata: forse il gioco è già acceso.' : e); process.exit(1); });
+  const si = (n) => process.argv.includes('--' + n);
+  // the browser of this computer: on Windows the empty quotes are the window title that `start` expects
+  const apriBrowser = (u) => {
+    const [cmd, args] = process.platform === 'win32' ? ['cmd', ['/c', 'start', '""', u]] : process.platform === 'darwin' ? ['open', [u]] : ['xdg-open', [u]];
+    const p = spawn(cmd, args, { stdio: 'ignore', detached: true, windowsVerbatimArguments: process.platform === 'win32' });
+    p.on('error', () => console.log('Apri tu il browser e incolla il tuo indirizzo.'));
+    p.unref();
+  };
+  try {
+    const S = await avvia({ porta: Number(arg('porta', 8340)), salvataggi: resolve(arg('salvataggi', join(RADICE, 'server', 'salvataggi'))) });
+    const rete = S.indirizzi();
+    if (rete.length) console.log(`  Per chi è sulla stessa rete Wi‑Fi: ${rete[0]}`);
+    if (si('pubblico')) {
+      const t = await apriTunnel(S.locale);
+      if (t) {
+        S.pubblico(t.url);
+        console.log(`  Link pubblico (anche da lontano): ${t.url}`);
+        for (const segnale of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(segnale, () => { t.chiudi(); process.exit(0); });
+        process.on('exit', () => t.chiudi());
+      }
+    }
+    console.log('I link da mandare (amico e spettatori) sono nella partita, dopo «Nuova partita».\nPer spegnere chiudi questa finestra.');
+    if (si('apri')) apriBrowser(`${S.locale}/?chiave=${S.chiave}`);
+  } catch (e) {
+    console.error(e.code === 'EADDRINUSE' ? 'La porta è già occupata: forse il gioco è già acceso.' : e);
+    process.exit(1);
+  }
 }

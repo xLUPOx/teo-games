@@ -50,7 +50,8 @@ export class Partita {
     if (dati.fase !== 'attesa') this.ricostruisci();
   }
 
-  static nuova(motore, mazzi, imp, id) {
+  // `semeProva` is for the tests only, so that a game can be played again the same way
+  static nuova(motore, mazzi, imp, id, semeProva = null) {
     const scenario = Number(imp.scenario);
     if (!(scenario in MAPPA_DI_SCENARIO)) throw new Error('scenario sconosciuto');
     const lato = imp.lato === 1 ? 1 : 0;
@@ -65,6 +66,7 @@ export class Partita {
       annullabili: { lato: -1, n: 0 }, registro: [], moduli: [], spettatori: [], inizio: null, fine: null,
     };
     const p = new Partita(motore, mazzi, dati);
+    p.semeProva = semeProva;
     if (contro === 'bot') { if (!posti[lato].fazione) throw new Error('scegli la tua fazione'); posti[lato].pronto = true; p.prepara(); }
     return p;
   }
@@ -109,7 +111,7 @@ export class Partita {
 
   prepara() {
     const d = this.d;
-    d.seme = casuale(); d.risposte = ''; d.comandi = []; d.sospesa = null; d.registro = []; d.annullabili = { lato: -1, n: 0 };
+    d.seme = this.semeProva ?? casuale(); d.risposte = ''; d.comandi = []; d.sospesa = null; d.registro = []; d.annullabili = { lato: -1, n: 0 };
     this.avviaPreparata();
   }
   avviaPreparata() {
@@ -199,7 +201,7 @@ export class Partita {
       void q;
     } else if (ev.t === 'dado') {
       const bersaglio = ev.u >= 0 ? this.nomeUnita(ev.lato, ev.u, quadro) : 'il Portal';
-      this.scrivi(`${this.chi(ev.chi)} tira per ${COSE[ev.cosa] ?? ev.cosa} su ${bersaglio}: serve ${ev.serve}, esce ${ev.valori.join(' ')} → ${ev.colpito ? 'colpito' : 'mancato'}`, ev.chi, ev.colpito ? 'colpito' : 'mancato');
+      this.scrivi(`${this.chi(ev.chi)} tira per ${COSE[ev.cosa] ?? ev.cosa} su ${bersaglio}: serve ${Math.min(ev.serve, 10)}, esce ${ev.valori.join(' ')} → ${ev.colpito ? 'colpito' : 'mancato'}`, ev.chi, ev.colpito ? 'colpito' : 'mancato');
     } else if (ev.t === 'persa') {
       this.scrivi(`${this.chi(ev.lato)} perde una carta ${this.nomeCarta(ev.lato, ev.carta)} (${ZONE[ev.zona] ?? ''})`, ev.lato, 'persa');
     } else if (ev.t === 'nota' && ev.x.startsWith('die|')) {
@@ -450,6 +452,7 @@ export class Partita {
       spettatori: [...this.presenti.s],
       registro: d.registro.slice(-300).map(({ r, l, x, t }) => ({ r, l, x, t })),
       moduli: d.moduli.length,
+      durata: d.inizio ? Math.round((Date.parse(d.fine ?? new Date().toISOString()) - Date.parse(d.inizio)) / 60000) : null,
     };
     if (d.fase === 'preparazione') v.domanda = this.domandaPer(ruolo, this.domandaPrep);
     if (d.fase !== 'gioco' && d.fase !== 'fine') return v;

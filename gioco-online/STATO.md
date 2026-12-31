@@ -55,3 +55,19 @@ Leggi questo file prima di riprendere: ciò che qui risulta fatto non si rifà.
 - Prova: la pagina si apre senza errori nelle tre modalità, 74 unità con pedina più le 6 ascese del Chaos, nessuno scorrimento orizzontale a 390 px.
 - Visto dopo le schermate e corretto: gettoni Pain/Favor che uscivano doppi (in quei blocchi della tua pagina i gettoni sono due), alloro storto, righe delle soppresse troppo coprenti.
 
+
+### Dopo il Giro 0, sul motore (per la partita online)
+- `api.cpp`: in più le chiavi di variante, le mosse annullabili e i `tipi` delle carte. Dopo le prime due: impronte 200/200, flusso online 15/15. Dopo `tipi`: solo ricompilato (le prove vanno rifatte a fine giro).
+
+## Giro 1 · Prototipo (in corso)
+
+Scelte tecniche: partita = seme + elenco delle scelte, salvata a ogni passo in `server/salvataggi/`; la chiave di chi ospita è lì dentro. La pagina è fatta di moduli in `pagina/`; il server manda a ciascuno solo la sua vista. Il seme fisso esiste solo per le prove (`avvia({seme})`).
+
+- 1.1 Server (crea, entra, guarda, rientra) · FATTO: `prove/tre_finti.mjs`, scenari 1, 2, 4: partite intere, rigiocate uguali, 3282 messaggi senza una carta dell'altro, 11 mosse fuori turno respinte. (Da rifare dopo le ultime modifiche al server.)
+- 1.2 Schermate (home, crea con mappa, invito, attesa, preparazione) · FATTO e viste in Chrome.
+- 1.3–1.5 Tavolo, giro intero e bot veloce · FATTO e provato in Chrome: `strumenti/pilota.mjs` clicca solo ciò che è acceso.
+- Visto nelle schermate e corretto: pulsante dei dadi e caselle coperti dalla carta ingrandita (telefono), contatore sopra le tue carte nella scelta dalla riserva, «serve 11» quando basta un 10, «Confermi?» che restava acceso, pedine che uscivano ancora toccabili, striscia «Il tuo turno» che mangiava il tocco. Sul telefono la mappa ora si gira di un quarto, col proprio lato in basso.
+- Schermate guardate: PC 1280×800 chiaro e scuro; telefono 390×844 chiaro e scuro+daltonici.
+- 1.9 `prove/gioca_in_tre.mjs` · FATTO: partita intera in tre finestre (PC, telefono, spettatore), scenari 1, 2, 4: 11/11 controlli ciascuno, meno di un minuto l'uno.
+
+Restano: 1.6 prova dei salvataggi con annulla, riconnessione e riavvio; 1.7 uscita+modulo, documenti; 1.8 avvio con doppio clic, link pubblico, zip, versione contro il bot; elenco delle dieci cose più brutte; `SUMMARY.md`.

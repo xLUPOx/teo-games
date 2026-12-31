@@ -2,6 +2,7 @@
 // shields and squad letters). The only art is that of the user's cards: each piece carries the drawing of its card.
 // Colours, shadows and the colour-blind palette come from the variables of stile.css.
 import { fonte } from './carte/fonte.js';
+import { carica } from './dati.js';
 
 const F = fonte();
 let mappa = null, misura = null;
@@ -9,7 +10,7 @@ const scatole = new Map();
 
 export async function preparaSegnalini() {
   if (misura) return;
-  mappa = await (await fetch(new URL('./carte/mappa.json', import.meta.url))).json();
+  mappa = await carica('carte/mappa');
   const d = document.createElement('div');
   d.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <clipPath id="g-disco"><circle r="47"/></clipPath>

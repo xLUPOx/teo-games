@@ -2,6 +2,7 @@
 // (carte/carte.css). The game only adds highlights on top. Every card is laid out once at 360 px and then copied: all
 // its sizes are relative to its width, so a copy is the same card at any size.
 import { fonte, DEFS } from './carte/fonte.js';
+import { carica } from './dati.js';
 
 const F = fonte();
 const modelli = new Map();
@@ -9,7 +10,7 @@ let mappa = null, banco = null;
 
 export async function preparaCarte() {
   if (banco) return;
-  mappa = await (await fetch(new URL('./carte/mappa.json', import.meta.url))).json();
+  mappa = await carica('carte/mappa');
   const disegni = document.createElement('div');
   disegni.innerHTML = DEFS;
   document.body.prepend(disegni.firstElementChild);
@@ -45,12 +46,10 @@ function scatola(sigla, html) {
   return d;
 }
 
-/** A card of the engine (faction, number, black side of an ascended unit) as a new element: div.tue > div.slot > article.card */
-export function carta(sigla, id, { nera = false } = {}) {
-  const chiave = `${sigla}:${id}:${nera && mappa[sigla].nere[id] !== undefined}`;
+function modello(chiave, sigla, html) {
   let m = modelli.get(chiave);
   if (!m) {
-    m = scatola(sigla, htmlCarta(sigla, id, nera));
+    m = scatola(sigla, html());
     banco.append(m);
     F.fit(m);
     m.remove();
@@ -58,6 +57,21 @@ export function carta(sigla, id, { nera = false } = {}) {
   }
   return m.cloneNode(true);
 }
+
+/** A card of the engine (faction, number, black side of an ascended unit) as a new element: div.tue > div.slot > article.card */
+export function carta(sigla, id, { nera = false } = {}) {
+  return modello(`${sigla}:${id}:${nera && mappa[sigla].nere[id] !== undefined}`, sigla, () => htmlCarta(sigla, id, nera));
+}
+
+/** Every card of a faction as the cards page lists them, plus Fog of War and Low Morale: for the documents panel. */
+export function raccolta(sigla) {
+  const fz = fazione(sigla);
+  const lista = fz.cards.map((c, i) => () => F.card(c, i));
+  lista.push(() => F.card(F.fog(fz.id), fz.cards.length).replace('class="card', 'class="fogc card'));
+  if (F.lowm[fz.id]) lista.push(() => F.card(F.lowm[fz.id], fz.cards.length + 1).replace('class="card', 'class="fogc card'));
+  return lista.map((html, i) => modello(`raccolta:${sigla}:${i}`, sigla, html));
+}
+export const SIGLE = ['SM', 'ORK', 'NEC', 'DRU', 'TAU', 'CHA', 'AEL', 'TYR', 'AM'];
 
 /** The faction sheet outside the deck (WAAAGH!, Pain, Dark Gods), or null. */
 export function scheda(sigla) {

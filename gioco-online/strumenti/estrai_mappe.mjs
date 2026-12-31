@@ -37,7 +37,7 @@ const libro = await pagina.evaluate(() => [...document.querySelectorAll('section
     n: Number(s.id.slice(1)), nome: testo(s.querySelector('h2')).replace(/^\d+\s*/, ''),
     etichette: [...s.querySelectorAll('.tags span')].map(testo),
     racconto: testo(s.querySelector('.tale')),
-    obiettivi: [...s.querySelectorAll('.goal')].map((g) => ({ titolo: testo(g.querySelector('h3')), testo: html(g.querySelector('p')) })),
+    obiettivi: [...s.querySelectorAll('.goal')].map((g) => ({ titolo: testo(g.querySelector('h3').firstChild), testo: html(g.querySelector('p')), iniziativa: !!g.querySelector('h3 .ini') || undefined })),
     speciali: [...s.querySelectorAll('h3')].filter((h) => /special rules/i.test(h.textContent)).map((h) => html(h.parentElement)).join(''),
     caselle, lati,
   };
@@ -84,7 +84,7 @@ for (let m = 0; m < 15; m++) {
   const forze = [0, 1].map((i) => { const t = l.lati[i].mazzo + ' ' + l.lati[i].note; return (/\+ Line/.test(t) ? 1 : 0) | (/Fire support/.test(t) ? 2 : 0) | (/scout cards start in the supply/i.test(t) ? 4 : 0) | (/\+ Hero/.test(t) ? 16 : 0); });
   if (!uguali(forze, e.forze)) d(`aggiunte al mazzo ${forze} (libro) / ${e.forze} (motore): ${l.lati.map((x) => x.mazzo + ' ' + x.note).join(' | ')}`);
   // initiative
-  const chi = l.obiettivi.findIndex((o) => /Initiative/.test(o.titolo));
+  const chi = l.obiettivi.findIndex((o) => o.iniziativa);
   const casuale = l.etichette.some((t) => /Random initiative/.test(t));
   if ((casuale ? -1 : chi) !== e.iniziativa) d(`iniziativa ${casuale ? 'casuale' : 'P' + (chi + 1)} / ${e.iniziativa}`);
 }
@@ -119,6 +119,8 @@ for (let m = 0; m < 15; m++) {
 }
 
 writeFileSync(qui('../pagina/scenari.json'), JSON.stringify(libro.map((l) => ({ n: l.n, mappa: SCENARI.indexOf(l.n), nome: l.nome, etichette: l.etichette, racconto: l.racconto, obiettivi: l.obiettivi, speciali: l.speciali, lati: l.lati.map((x) => ({ mazzo: x.mazzo, note: x.note, entrata: x.entrata })) }))));
+// the board of every scenario, for the previews of the menus (the game itself asks the engine)
+writeFileSync(qui('../pagina/mappe.json'), JSON.stringify(mappe.map((m) => ({ nome: m.nome, caselle: m.caselle.map((c) => ({ t: c.t, nome: c.nome, col: c.col, y: c.y, cop: c.cop, punti: c.punti, collina: c.collina, invalicabile: c.invalicabile })), entrate: m.entrate }))));
 const unici = [...new Set(diff)];
 console.log(`${libro.length} scenari, ${prove} partenze controllate, differenze: ${unici.length}`);
 for (const x of unici.slice(0, 80)) console.log('  ' + x);
