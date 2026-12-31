@@ -92,6 +92,8 @@ function nuovoTavolo(v) {
   const lato = [bottone('Regolamento', () => apriRegole('rulebook'))];
   const finale = bottone('Risultato e modulo', () => mostraFine(vista), 'g-bottone g-acceso g-solo-fine');
   lato.push(finale);
+  // who created the game keeps the links at hand: a spectator can be invited at any moment, also against the bot
+  if (inviti) lato.push(bottone('Link', () => schermate.finestraLink(comuni(), inviti)));
   if (v.contro === 'bot' && ruolo !== 's') {
     const sel = da('<label class="g-velocita">Bot <select class="g-campo"><option value="lento">lento</option><option value="normale">normale</option><option value="veloce">veloce</option><option value="subito">subito</option></select></label>');
     sel.querySelector('select').value = v.velocita;

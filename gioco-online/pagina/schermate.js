@@ -105,6 +105,9 @@ export function emblemaDi(sigla) {
   return `<svg viewBox="-32 -32 64 64" aria-hidden="true" style="${S.tema(sigla)}"><circle r="31" style="fill:var(--f)"/>${S.emblema(sigla, '#f8f6f1', 'var(--f)', 0, 0, 44)}</svg>`;
 }
 
+/** The same links in a window, from the table or the list of saved games. */
+export const finestraLink = (ctx, codici) => finestra('Link della partita', inviti(ctx, codici));
+
 /** The links to send, with the best address first. */
 function inviti(ctx, codici) {
   const basi = ctx.indirizzi.length ? ctx.indirizzi : [location.origin];
@@ -199,7 +202,7 @@ export function salvate(ctx, partite) {
     const azioni = da('<p class="g-salvata-azioni"></p>');
     azioni.append(bottone(p.fase === 'fine' ? 'Guarda la fine' : 'Riprendi', () => ctx.entra(p.codice), 'g-bottone-3 g-bottone-piccolo'));
     if (p.fase === 'fine') azioni.append(da(`<a class="g-bottone g-bottone-2 g-bottone-piccolo" href="${ctx.scarica(p.codice)}">Partita (JSON)</a>`), da(`<a class="g-bottone g-bottone-2 g-bottone-piccolo" href="${ctx.scarica(p.codice, 'racconto')}">Racconto</a>`));
-    else azioni.append(bottone('Link', () => finestra('Link della partita', inviti(ctx, p.inviti)), 'g-bottone-2 g-bottone-piccolo'));
+    else azioni.append(bottone('Link', () => finestraLink(ctx, p.inviti), 'g-bottone-2 g-bottone-piccolo'));
     r.append(azioni);
     lista.append(r);
   }

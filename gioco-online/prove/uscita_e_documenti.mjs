@@ -60,6 +60,21 @@ controlla(await finestra().locator('.g-azioni-carta h4, .g-azioni-carta h5').cou
 await scatta('doc-3-azioni-carta');
 await chiudi();
 
+// a spectator can be invited at any moment, also in a game against the bot: the host's link window at the table
+await p.getByRole('button', { name: 'Link', exact: true }).click();
+const linkGuarda = await finestra().locator('.g-invito-riga', { hasText: 'Per chi guarda' }).locator('input').inputValue();
+await chiudi();
+const altro = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+altro.setDefaultTimeout(8000);
+altro.on('pageerror', (e) => errori.push(e.stack));
+await altro.goto(linkGuarda.replace(/^https?:\/\/[^/]+/, S.locale));
+await altro.locator('#g-nome').fill('Guardone');
+await altro.getByRole('button', { name: 'Entra' }).click();
+await altro.locator('.g-tavolo').waitFor();
+const vede = await altro.evaluate(() => { const v = window.g.vista(); return v.ruolo === 's' && !!v.stato.lati[0].mano && !!v.stato.lati[1].mano; });
+controlla(vede && await altro.getByRole('button', { name: 'Link', exact: true }).count() === 0, 'contro il bot chi guarda entra dal link, vede le mani e non ha i link di chi ha creato');
+await altro.context().close();
+
 // modes: chosen at the table, still there after a reload
 await p.getByRole('button', { name: 'Scuro' }).click();
 await p.getByRole('button', { name: 'Daltonici' }).click();

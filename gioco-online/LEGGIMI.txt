@@ -1,0 +1,35 @@
+UNDAUNTED 40K - prototipo (giro 1)
+Unofficial pitch prototype. File scritto con l'IA.
+
+CHE COSA SERVE
+Node.js versione 20 o più nuova: https://nodejs.org (scarica la versione "LTS" e installala).
+
+COME SI ACCENDE
+1. Scompatta lo zip in una cartella (non aprirlo restando dentro lo zip).
+2. Doppio clic su:
+     Windows:  avvia.bat
+               (se compare "PC protetto da Windows": Ulteriori informazioni, poi Esegui comunque)
+     Mac:      avvia.command
+               (la prima volta il Mac lo blocca: tasto destro, poi Apri; sulle versioni recenti:
+                Impostazioni di Sistema, Privacy e sicurezza, Apri comunque)
+     Linux:    ./avvia.sh   dal terminale
+3. La prima volta scarica da GitHub il programma del link pubblico (cloudflared, di Cloudflare,
+   qualche decina di MB): serve internet.
+4. Si apre il browser sul tuo indirizzo, quello con "?chiave=": è solo tuo, non mandarlo.
+
+COME SI GIOCA
+- Da solo: "Nuova partita", "Il bot", "Crea la partita".
+- Con un amico: "Nuova partita", "Un amico", "Crea la partita". Nella schermata di attesa ci sono
+  due link: uno per l'amico, uno per chi vuole guardare. Mandagli quelli.
+- Il pulsante "Link" sul tavolo li fa rivedere in qualsiasi momento (anche contro il bot).
+- Il link pubblico finisce con trycloudflare.com e cambia a ogni avvio. La finestra del programma
+  deve restare aperta finché giocate.
+- Se il link pubblico non si apre, potete giocare sulla stessa rete Wi-Fi con l'indirizzo scritto
+  nella finestra del programma.
+
+LE PARTITE
+Stanno nella cartella server/salvataggi, salvate a ogni passo: chiudendo e riaprendo si riprende
+da "Partite salvate". Finita una partita si scaricano la partita (JSON) e il racconto in italiano.
+
+PER SPEGNERE
+Chiudi la finestra del programma.

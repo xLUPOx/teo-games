@@ -238,14 +238,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   // the browser of this computer: on Windows the empty quotes are the window title that `start` expects
   const apriBrowser = (u) => {
     const [cmd, args] = process.platform === 'win32' ? ['cmd', ['/c', 'start', '""', u]] : process.platform === 'darwin' ? ['open', [u]] : ['xdg-open', [u]];
-    const p = spawn(cmd, args, { stdio: 'ignore', detached: true, windowsVerbatimArguments: process.platform === 'win32' });
+    const p = spawn(cmd, args, { stdio: 'ignore', detached: process.platform !== 'win32', windowsHide: true, windowsVerbatimArguments: process.platform === 'win32' });
     p.on('error', () => console.log('Apri tu il browser e incolla il tuo indirizzo.'));
     p.unref();
   };
   try {
     const S = await avvia({ porta: Number(arg('porta', 8340)), salvataggi: resolve(arg('salvataggi', join(RADICE, 'server', 'salvataggi'))) });
     const rete = S.indirizzi();
-    if (rete.length) console.log(`  Per chi è sulla stessa rete Wi‑Fi: ${rete[0]}`);
+    if (rete.length) console.log(`  Per chi è sulla stessa rete Wi-Fi: ${rete[0]}`);
     if (si('pubblico')) {
       const t = await apriTunnel(S.locale);
       if (t) {
