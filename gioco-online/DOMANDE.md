@@ -15,3 +15,22 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 ## Scelte prese senza chiedere
 
 - (nessuna che cambi regole o carte)
+
+## Contrasti trovati costruendo il gioco
+
+| Punto | Carta | Simulatore | Nel gioco online |
+|---|---|---|---|
+| T’au Fireblade A e B: Guide | Guide 2 (A / B) e, con Warp, Guide 3 (A / B) | `mazzi_approvati.txt` riscrive la riga senza la lettera: Guide muove qualsiasi pedina T’au | Vale la carta: `motore/correzioni_dalle_carte.txt`, applicato dopo i mazzi approvati. I test del bilanciamento non lo usano. **Da correggere anche nel simulatore?** |
+
+## Dove il simulatore dava meno scelte della regola (online la persona ha la regola intera, il bot resta com’è)
+
+- Overwatch: su qualsiasi tessera (il bot considera solo quelle vicine a un nemico).
+- Mine X: anche una sola mina (il bot ne mette sempre due se può).
+- Portal Aeldari: si può spostare un portale già aperto anche sotto il massimo. Portal Drukhari: si può chiudere quello sulla tessera dell’unità.
+- Order X: le X azioni si possono dare tutte alla stessa pedina (il rulebook lo permette; il simulatore ne dà una per pedina).
+- Flame: chi attacca sposta il bersaglio su qualsiasi tessera adiacente scoperta o controllata dal suo proprietario, o lo lascia dov’è.
+- Lead: viene con l’unità chi vuoi tu (tutte le combinazioni).
+
+## Domande
+
+- (nessuna ancora aperta che blocchi il lavoro)

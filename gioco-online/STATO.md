@@ -22,3 +22,21 @@ Leggi questo file prima di riprendere: ciò che qui risulta fatto non si rifà.
 - I file sono stati ricopiati dal testo dei documenti del Project (non c'era uno zip allegato).
 - Controllo 1 (`rules.cpp`): `7128 checks, 0 failed`.
 - Controllo 2 (`set=v2 map=0 reps=25 seed=990000 mod=mazzi_approvati.txt`, 1800 partite, 6 minuti): SM 49, ORK 78, NEC 74, DRU 50, TAU 40, CHA 50, AEL 28, TYR 38, AM 45, Player 1 50,3%. Uguali ai valori del prompt.
+
+### 0.3 mappe_e_mazzi.hpp e api.cpp · FATTO
+- `motore/mappe_e_mazzi.hpp` è copiato da `pg.cpp` (mappe v2, modifiche ai mazzi, preparazione).
+- `motore/api.cpp`: `nuova stato opzioni scegli bot` (più `carte catalogo mappa impronta impronta_pg`).
+- `engine.hpp`: aggiunti i punti di scelta di chi gioca online (carta persa, guardia, casella di rotta/spinta/fiammata, ascensione, evacuazione, bombardamento, variante di partenza, entrata degli esploratori, Group Move pedina per pedina) e gli eventi per lo schermo. Senza una persona seduta il motore fa come prima.
+- Dove il simulatore dava meno scelte della regola, la persona ha la regola intera (Overwatch, Mine, Portal, Order). Elenco in `DOMANDE.md`.
+- Controllo 3: 2160 partite (15 mappe, 72 coppie, 2 semi) con `fp=`: IDENTICHE prima e dopo le modifiche.
+- Controllo 1 dopo le modifiche: `7128 checks, 0 failed`.
+
+### 0.4 WebAssembly · FATTO
+- `sh motore/compila.sh` produce `motore.wasm` (844 KB, ziglang 0.17.1, 40 secondi).
+- `prove/impronte.mjs`: 200 partite WASM contro il nativo ORIGINALE: 200 uguali, 0 diverse.
+- `prove/flusso_online.mjs`: 15 partite bot contro bot giocate dai passi del gioco online: 15 uguali alla partita del simulatore.
+
+### 0.5 Carte nel gioco · FATTO
+- `strumenti/estrai_carte.mjs` prende stili, disegni e funzioni dalla tua pagina e li scrive in `pagina/carte/`; `pagina/carte.js` li usa. Unica modifica al tuo codice: `fit()` impagina le carte dentro un elemento.
+- Tutte le carte del motore corrispondono a una carta della pagina (dati, azioni, potenziamenti, copie): 228 + 17 nere; più 9 Fog of War e 2 Low Morale.
+- `strumenti/confronta_carte.mjs`: 259 fotografie (256 carte + 3 schede), 0 pixel diversi (carte a 360 px in entrambe).

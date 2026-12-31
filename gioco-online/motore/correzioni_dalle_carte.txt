@@ -1,0 +1,4 @@
+# Where the approved decks of the simulator do not match the cards page, the card wins (online game only; see DOMANDE.md)
+# TAU Fireblade: "a1=GUIDE,2" and "u0=WARP,1,GUIDE,3" of mazzi_approvati.txt lose the squad letter printed on the card
+TAU Fireblade A | a1=GUIDE,2,0,9,1; u0=WARP,1,GUIDE,3,0,9,1
+TAU Fireblade B | a1=GUIDE,2,0,9,2; u0=WARP,1,GUIDE,3,0,9,2
