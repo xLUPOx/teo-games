@@ -4,6 +4,12 @@ Il prompt è nel Project: `claude/PROMPT_SONNET_5_6_GIOCO_ONLINE.md` (inizio: 31
 Sorgenti: repository GitHub `xLUPOx/teo-games`, ramo `gioco-online`, cartella `gioco-online/`.
 Leggi questo file prima di riprendere: ciò che qui risulta fatto non si rifà.
 
+## Decisioni di Matteo in questa chat
+
+- 31 dicembre: si esegue il prompt partendo dal giro 0, un giro dopo l'altro.
+- I sorgenti stanno nel repository `xLUPOx/teo-games`, ramo `gioco-online`, cartella `gioco-online/` (l'altra versione, fatta con Opus, è un lavoro separato e non si tocca).
+- `SUMMARY.md` del Project non è stato aggiornato da questa chat: è troppo grande (261 KB) per leggerlo per intero, e senza leggerlo non lo modifico. Il punto da aggiungere è qui sopra.
+
 ## Scelte tecniche
 
 - Motore: il C++ di `sim40k_bilanciamento`, copiato in `motore/`. Non si riscrive.
