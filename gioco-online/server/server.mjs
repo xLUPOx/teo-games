@@ -1,0 +1,234 @@
+// The one program of the online game: serves the page, speaks WebSocket (with a fallback to plain requests), runs one
+// copy of the engine per game, plays the bot's steps and saves every game at every step.
+//   node server/server.mjs [--porta 8340] [--salvataggi cartella]
+// Unofficial pitch prototype.
+import { createServer } from 'node:http';
+import { readFileSync, writeFileSync, renameSync, readdirSync, mkdirSync, existsSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join, normalize, sep, extname, resolve } from 'node:path';
+import { networkInterfaces } from 'node:os';
+import { randomBytes } from 'node:crypto';
+import { WebSocketServer } from 'ws';
+import { caricaMotore } from '../motore/motore.mjs';
+import { Partita, VERSIONE, NOME_GIOCO, PRONTI, SIGLE, NOMI_FAZIONI, MAPPA_DI_SCENARIO } from './partite.mjs';
+import { racconto } from './racconto.mjs';
+
+const RADICE = fileURLToPath(new URL('..', import.meta.url));
+const TIPI = { '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
+const DEL_MOTORE = ['motore.mjs', 'motore.wasm', 'mazzi_approvati.txt', 'correzioni_dalle_carte.txt'];
+
+export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 'salvataggi'), silenzioso = false } = {}) {
+  mkdirSync(salvataggi, { recursive: true });
+  const wasm = await WebAssembly.compile(readFileSync(join(RADICE, 'motore', 'motore.wasm')));
+  const mazzi = ['mazzi_approvati.txt', 'correzioni_dalle_carte.txt'].map((f) => readFileSync(join(RADICE, 'motore', f), 'utf8')).join('\n');
+
+  // the key that lets its holder create games and see the saved ones: it stays on this computer
+  const fileChiave = join(salvataggi, 'chiave-ospite.txt');
+  if (!existsSync(fileChiave)) writeFileSync(fileChiave, randomBytes(9).toString('base64url'));
+  const chiave = readFileSync(fileChiave, 'utf8').trim();
+
+  const aperte = new Map();    // id -> {p, clienti:Set, timer}
+  const codici = new Map();    // code -> {id, ruolo}
+  const fileDi = (id) => join(salvataggi, `partita-${id}.json`);
+  for (const f of readdirSync(salvataggi)) {
+    if (!/^partita-[\w-]+\.json$/.test(f)) continue;
+    try { const d = JSON.parse(readFileSync(join(salvataggi, f), 'utf8')); for (const [ruolo, c] of Object.entries(d.codici)) codici.set(c, { id: d.id, ruolo: ruolo === 's' ? 's' : Number(ruolo) }); } catch (e) { console.error('salvataggio illeggibile:', f, e.message); }
+  }
+
+  const salva = (g) => { const d = g.p.dati(), t = fileDi(d.id) + '.tmp'; writeFileSync(t, JSON.stringify(d)); renameSync(t, fileDi(d.id)); };
+  async function apri(id) {
+    let g = aperte.get(id);
+    if (g) return g.attesa ? g.attesa : g;
+    g = { clienti: new Set(), timer: null };
+    g.attesa = (async () => {
+      const dati = JSON.parse(readFileSync(fileDi(id), 'utf8'));
+      g.p = new Partita(await caricaMotore(wasm), mazzi, dati);
+      g.attesa = null;
+      return g;
+    })();
+    aperte.set(id, g);
+    try { return await g.attesa; } catch (e) { aperte.delete(id); throw e; }
+  }
+
+  // ---------------------------------------------------------------- sending
+  function manda(c, g) {
+    const st = g.p.statici();
+    const segno = st ? `${g.p.d.seme}|${g.p.d.posti.map((x) => x.fazione)}` : '';
+    if (st && c.statici !== segno) { c.invia({ t: 'statici', ...st }); c.statici = segno; }
+    c.invia({ t: 'vista', ...g.p.vista(c.ruolo) });
+  }
+  const trasmetti = (g) => { for (const c of g.clienti) manda(c, g); };
+  function muovi(g) {
+    if (g.timer) return;
+    const passo = g.p.passoBot();
+    if (!passo) return;
+    g.timer = setTimeout(() => {
+      g.timer = null;
+      const q = g.p.passoBot();
+      if (!q) return;
+      try { q.fai(); } catch (e) { console.error(e); for (const c of g.clienti) c.invia({ t: 'errore', testo: 'Il bot si è fermato: ' + e.message }); return; }
+      dopo(g);
+    }, g.p.ritardo(passo));
+  }
+  function dopo(g) { salva(g); trasmetti(g); muovi(g); }
+
+  // ---------------------------------------------------------------- receiving
+  const indirizzi = () => Object.values(networkInterfaces()).flat().filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => `http://${i.address}:${porta}`);
+  let pubblico = null;     // the address of the tunnel, when there is one
+
+  const nuovoCodice = () => { let c; do c = randomBytes(7).toString('base64url'); while (codici.has(c)); return c; };
+  const invitiDi = (d) => ({ amico: d.contro === 'amico' ? d.codici[1 - d.ospite] : null, guarda: d.codici.s });
+
+  // every request with a number is answered with { t: 'fatto', n } once it has been dealt with
+  async function ricevi(c, m) {
+    if (!m || typeof m.t !== 'string') return;
+    await gestisci(c, m);
+    if (Number.isInteger(m.n)) c.invia({ t: 'fatto', n: m.n });
+  }
+  async function gestisci(c, m) {
+    if (m.t === 'ciao') {
+      c.ospite = m.chiave === chiave;
+      c.invia({ t: 'ciao', nome: NOME_GIOCO, versione: VERSIONE, ospite: c.ospite, pronti: PRONTI, fazioni: SIGLE.map((s) => ({ sigla: s, nome: NOMI_FAZIONI[s] })), indirizzi: c.ospite ? [...(pubblico ? [pubblico] : []), ...indirizzi()] : [] });
+      return;
+    }
+    if (m.t === 'crea') {
+      if (!c.ospite) return c.invia({ t: 'errore', testo: 'Solo chi ha avviato il programma può creare una partita: apri il link con la chiave stampato all’avvio.' });
+      const id = randomBytes(6).toString('base64url');
+      let p;
+      try { p = Partita.nuova(await caricaMotore(wasm), mazzi, m, id); } catch (e) { return c.invia({ t: 'errore', testo: e.message }); }
+      p.dati().codici = { 0: nuovoCodice(), 1: null, s: null };
+      codici.set(p.dati().codici[0], { id, ruolo: 0 });
+      p.dati().codici[1] = nuovoCodice(); codici.set(p.dati().codici[1], { id, ruolo: 1 });
+      p.dati().codici.s = nuovoCodice(); codici.set(p.dati().codici.s, { id, ruolo: 's' });
+      const g = { p, clienti: new Set(), timer: null };
+      aperte.set(id, g);
+      salva(g);
+      muovi(g);
+      return c.invia({ t: 'creata', codice: p.dati().codici[p.dati().ospite], inviti: invitiDi(p.dati()) });
+    }
+    if (m.t === 'entra') {
+      const dove = codici.get(String(m.codice));
+      if (!dove) return c.invia({ t: 'errore', testo: 'Questo link non corrisponde a nessuna partita.', fatale: true });
+      let g;
+      try { g = await apri(dove.id); } catch (e) { console.error(e); return c.invia({ t: 'errore', testo: 'La partita salvata non si apre: ' + e.message, fatale: true }); }
+      if (c.g) stacca(c);
+      c.g = g; c.ruolo = dove.ruolo; c.statici = '';
+      c.nome = g.p.entra(dove.ruolo, m.nome);
+      g.clienti.add(c);
+      const d = g.p.dati();
+      c.invia({ t: 'entrato', ruolo: c.ruolo, nome: c.nome, codice: m.codice, inviti: c.ruolo === d.ospite ? invitiDi(d) : null, ospite: c.ruolo === d.ospite });
+      salva(g); trasmetti(g); muovi(g);
+      return;
+    }
+    if (m.t === 'elenco') {
+      if (!c.ospite) return;
+      const voci = [];
+      for (const f of readdirSync(salvataggi)) {
+        if (!/^partita-[\w-]+\.json$/.test(f)) continue;
+        try {
+          const d = JSON.parse(readFileSync(join(salvataggi, f), 'utf8'));
+          voci.push({ scenario: d.scenario, fase: d.fase, contro: d.contro, creata: d.creata, posti: d.posti.map((x) => ({ nome: x.nome, fazione: x.fazione })), round: d.registro.at(-1)?.r ?? 0, codice: d.codici[d.ospite], inviti: invitiDi(d) });
+        } catch { /* a broken file does not hide the others */ }
+      }
+      voci.sort((a, b) => b.creata.localeCompare(a.creata));
+      return c.invia({ t: 'elenco', partite: voci });
+    }
+    if (m.t === 'ping') return c.invia({ t: 'pong' });
+    if (!c.g) return c.invia({ t: 'errore', testo: 'Prima entra in una partita.' });
+    let r;
+    try { r = c.g.p.comando(c.ruolo, m); } catch (e) { console.error(e); r = { errore: 'Errore del gioco: ' + e.message }; }
+    if (r?.errore) { c.invia({ t: 'errore', testo: r.errore, su: m.t }); return manda(c, c.g); }
+    dopo(c.g);
+  }
+  function stacca(c) {
+    const g = c.g;
+    if (!g) return;
+    g.clienti.delete(c); c.g = null;
+    g.p.lascia(c.ruolo, c.nome);
+    trasmetti(g);
+  }
+
+  // ---------------------------------------------------------------- HTTP: files, downloads, fallback without WebSocket
+  const prive = new Map();     // fallback connections: sid -> {coda, attesa, visto, conn}
+  setInterval(() => { for (const [sid, s] of prive) if (Date.now() - s.visto > 45000) { stacca(s.conn); prive.delete(sid); } }, 10000).unref();
+  const corpo = (req) => new Promise((ok, no) => { let b = ''; req.on('data', (d) => { b += d; if (b.length > 65536) { no(new Error('troppo grande')); req.destroy(); } }); req.on('end', () => ok(b)); req.on('error', no); });
+  const json = (res, obj, stato = 200) => { res.writeHead(stato, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
+
+  function file(res, percorso, base) {
+    const pieno = resolve(base, '.' + percorso);
+    if (!pieno.startsWith(resolve(base) + sep) || !existsSync(pieno) || !statSync(pieno).isFile()) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('non trovato'); }
+    res.writeHead(200, { 'content-type': TIPI[extname(pieno)] || 'application/octet-stream', 'cache-control': percorso.endsWith('.woff2') ? 'max-age=86400' : 'no-cache' });
+    res.end(readFileSync(pieno));
+  }
+
+  async function richiesta(req, res) {
+    const u = new URL(req.url, 'http://x');
+    let p = decodeURIComponent(u.pathname);
+    if (p.startsWith('/api/')) {
+      if (p === '/api/apri' && req.method === 'POST') {
+        const sid = randomBytes(12).toString('base64url');
+        const s = { coda: [], attesa: null, visto: Date.now() };
+        s.conn = { g: null, invia: (o) => { s.coda.push(o); if (s.attesa) { const f = s.attesa; s.attesa = null; f(); } } };
+        prive.set(sid, s);
+        return json(res, { sid });
+      }
+      const s = prive.get(u.searchParams.get('sid'));
+      if (!s) return json(res, { errore: 'sessione scaduta' }, 410);
+      s.visto = Date.now();
+      if (p === '/api/invia' && req.method === 'POST') { let m; try { m = JSON.parse(await corpo(req)); } catch { return json(res, { errore: 'messaggio illeggibile' }, 400); } await ricevi(s.conn, m); return json(res, { ok: true }); }
+      if (p === '/api/ricevi') {
+        if (!s.coda.length) await new Promise((ok) => { s.attesa = ok; setTimeout(ok, 20000); req.on('close', ok); });
+        s.attesa = null; s.visto = Date.now();
+        return json(res, { messaggi: s.coda.splice(0) });
+      }
+      return json(res, { errore: 'richiesta sconosciuta' }, 404);
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+    if (p === '/scarica') {
+      // the record and the story: only for a finished game, because they hold the hands
+      const dove = codici.get(u.searchParams.get('c'));
+      if (!dove) return json(res, { errore: 'partita sconosciuta' }, 404);
+      const g = await apri(dove.id), d = g.p.dati();
+      if (d.fase !== 'fine') return json(res, { errore: 'La partita si scarica quando è finita: prima conterrebbe le mani.' }, 403);
+      const testo = u.searchParams.get('che') === 'racconto';
+      const nome = `undaunted40k-s${d.scenario}-${d.creata.slice(0, 10)}-${d.id}.${testo ? 'txt' : 'json'}`;
+      res.writeHead(200, { 'content-type': testo ? TIPI['.txt'] : TIPI['.json'], 'content-disposition': `attachment; filename="${nome}"` });
+      return res.end(testo ? racconto(d) : JSON.stringify({ ...d, codici: undefined }, null, 1));
+    }
+    if (p === '/') p = '/index.html';
+    if (p === '/stile') p = '/stile.html';
+    if (p.startsWith('/font/')) return /^\/font\/(saira-stencil-one|zilla-slab)\/files\/[\w-]+\.woff2$/.test(p) ? file(res, p.slice(5), join(RADICE, 'node_modules', '@fontsource')) : file(res, '/-', RADICE);
+    if (p.startsWith('/motore/')) return DEL_MOTORE.includes(p.slice(8)) ? file(res, p.slice(7), join(RADICE, 'motore')) : file(res, '/-', RADICE);
+    return file(res, normalize(p), join(RADICE, 'pagina'));
+  }
+
+  const server = createServer((req, res) => { richiesta(req, res).catch((e) => { console.error(e); if (!res.headersSent) res.writeHead(500); res.end(); }); });
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 65536 });
+  wss.on('connection', (ws) => {
+    const c = { g: null, invia: (o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); } };
+    ws.vivo = true;
+    ws.on('pong', () => { ws.vivo = true; });
+    ws.on('message', (dati) => { let m; try { m = JSON.parse(dati); } catch { return; } ricevi(c, m).catch((e) => console.error(e)); });
+    ws.on('close', () => stacca(c));
+  });
+  const battito = setInterval(() => { for (const ws of wss.clients) { if (!ws.vivo) { ws.terminate(); continue; } ws.vivo = false; ws.ping(); } }, 20000);
+  battito.unref();
+
+  await new Promise((ok, no) => { server.once('error', no); server.listen(porta, ok); });
+  porta = server.address().port;
+  const locale = `http://localhost:${porta}`;
+  if (!silenzioso) console.log(`${NOME_GIOCO} è acceso.\n  Il tuo indirizzo (solo per te): ${locale}/?chiave=${chiave}`);
+  return {
+    porta, chiave, locale,
+    indirizzi,
+    pubblico: (u) => { pubblico = u; },
+    chiudi: async () => { clearInterval(battito); for (const g of aperte.values()) clearTimeout(g.timer); for (const ws of wss.clients) ws.terminate(); await new Promise((ok) => server.close(ok)); server.closeAllConnections?.(); },
+  };
+}
+
+// run directly
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
+  avvia({ porta: Number(arg('porta', 8340)), salvataggi: resolve(arg('salvataggi', join(RADICE, 'server', 'salvataggi'))) })
+    .catch((e) => { console.error(e.code === 'EADDRINUSE' ? 'La porta è già occupata: forse il gioco è già acceso.' : e); process.exit(1); });
+}

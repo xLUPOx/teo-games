@@ -54,6 +54,7 @@ static vector<Domanda> MANCANTI;
 static Game PRIMA_DELLA_DOMANDA;
 static string ULTIMA_NOTA;
 static bool FINE_ROUND = false;
+static bool ANNULLABILE = false;      // the last step showed nothing new: same turn, no dice, no card drawn or shuffled
 
 struct Scelte : Chooser {
   std::deque<int> coda; std::map<long, int> chiavi; bool preparazione = false;
@@ -106,7 +107,8 @@ template <class Fn> static bool passo(Fn fn) {
   CHOOSE = &SCELTE; VIEW = &OCCHIO; HUMAN = P.umani; P.g.log = &P.log; P.g.rng = &P.rng;
   fn();
   CHOOSE = nullptr; VIEW = nullptr; HUMAN = 0; FINE_ROUND = false;
-  if (!MANCANTI.empty()) { P = prima; return false; }
+  if (!MANCANTI.empty()) { P = prima; ANNULLABILE = false; return false; }
+  ANNULLABILE = prima.fase == TURNO && P.fase == TURNO && prima.tocca == P.tocca && prima.z == P.z && prima.g.round == P.g.round && prima.rng.s == P.rng.s && ISTANTANEE.empty();
   return true; }
 
 // ---------------------------------------------------------------- options
@@ -193,7 +195,7 @@ EXPORT("stato") const char* stato(int chi, int istantanea) { Js j; const Game& g
 
 static void domandaJson(Js& j, const Domanda& d) { static const char* T[] = {"perdita", "guardia", "casella", "fiammata", "ascensione", "evacuazione", "bombardamento", "variante", "entrata", "gruppo"};
   j.obj().k("chi").n(d.chi).k("tipo").t(T[d.tipo]).k("ctx").n(d.ctx).k("copie").n(d.copie).k("predefinita").n(d.predef).k("opzioni").list(d.opzioni).k("eventi").n((long long)d.eventi).end(); }
-static const char* esito(bool fatto, const string& record) { Js j; j.obj().k("ok").b(true).k("fatto").b(fatto).k("record").t(record).k("eventi").arr(); for (size_t q = 0; q < EVENTI.size() && (fatto || q < MANCANTI[0].eventi); q++) j.c(), j.s += EVENTI[q]; j.enda(); if (!fatto) { j.k("domanda"); domandaJson(j, MANCANTI[0]); } j.end(); return give(j); }
+static const char* esito(bool fatto, const string& record) { Js j; j.obj().k("ok").b(true).k("fatto").b(fatto).k("record").t(record).k("annullabile").b(fatto && ANNULLABILE).k("eventi").arr(); for (size_t q = 0; q < EVENTI.size() && (fatto || q < MANCANTI[0].eventi); q++) j.c(), j.s += EVENTI[q]; j.enda(); if (!fatto) { j.k("domanda"); domandaJson(j, MANCANTI[0]); } j.end(); return give(j); }
 
 static Partita NUOVA_RICHIESTA;
 // seme, scenario (map 0..14 as in the simulator), the two factions, which sides are people (bits), the approved decks as text,
@@ -210,8 +212,8 @@ EXPORT("nuova") const char* nuova(int seme, int mappa, int f0, int f1, int umani
   passo([] { inizioRound(); });
   return esito(true, ""); }
 
-EXPORT("carte") const char* carte() { Js j; j.obj().k("fazioni").arr(); fazioneJson(j, P.f[0]); fazioneJson(j, P.f[1]); j.enda().end(); return give(j); }
-EXPORT("catalogo") const char* catalogo(const char* mazzi) { carica(mazzi ? mazzi : ""); Js j; j.obj().k("fazioni").arr(); for (int f = 0; f < NFAC; f++) fazioneJson(j, f); j.enda().k("mappe").arr(); for (int m : V2) mappaJson(j, m); j.enda().end(); return give(j); }
+EXPORT("carte") const char* carte() { Js j; j.obj().k("fazioni").arr(); fazioneJson(j, P.f[0]); fazioneJson(j, P.f[1]); j.enda().k("tipi").arr(); for (int k = 0; k < NKIND; k++) j.t(KNAME[k]); j.enda().end(); return give(j); }
+EXPORT("catalogo") const char* catalogo(const char* mazzi) { carica(mazzi ? mazzi : ""); Js j; j.obj().k("fazioni").arr(); for (int f = 0; f < NFAC; f++) fazioneJson(j, f); j.enda().k("mappe").arr(); for (int m : V2) mappaJson(j, m); j.enda().k("tipi").arr(); for (int k = 0; k < NKIND; k++) j.t(KNAME[k]); j.enda().end(); return give(j); }
 EXPORT("mappa") const char* mappa() { Js j; mappaJson(j, P.sc); return give(j); }
 
 EXPORT("opzioni") const char* opzioni(int lato) {
