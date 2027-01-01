@@ -19,6 +19,7 @@ const cambia = (testo, da, a, dove) => { if (!testo.includes(da)) throw new Erro
 // the page, without the server's line and the /stile page
 cpSync(join(RADICE, 'pagina'), esce, { recursive: true, filter: (f) => !/[\\/](rete\.js|stile\.html|stile\.js|font\.css|index\.html)$/.test(f) });
 copia('artifact/rete-locale.js', 'rete.js');
+copia('artifact/bot-lavoratore.js', 'bot-lavoratore.js');
 // the engine and the game, as in the server
 copia('motore/motore.mjs', 'motore.js');
 for (const f of ['motore.wasm', 'mazzi_approvati.txt', 'correzioni_dalle_carte.txt']) copia('motore/' + f, f);

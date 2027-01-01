@@ -15,18 +15,26 @@ export async function filo(portaVera) {
     const fine = () => { vivi.delete(coppia); da.destroy(); a.destroy(); };
     let primo = true;
     const passa = (x, y, verso) => {
-      let ultimo = 0;
+      // one queue and one timer: later data never overtakes earlier data, also when the delay changes on the way (a
+      // timer for each piece let a later piece pass by a millisecond, which a real line never does)
+      const coda = [];
+      let ultimo = 0, timer = null;
+      const svuota = () => {
+        timer = null;
+        while (coda.length && coda[0].quando <= Date.now()) { const { d } = coda.shift(); if (!y.destroyed) y.write(d); }
+        if (coda.length) timer = setTimeout(svuota, Math.max(1, coda[0].quando - Date.now()));
+      };
       x.on('data', (d) => {
         if (coppia.morta) return;
         if (verso === 'su' && primo) { primo = false; if (stato.senzaWs && d.toString('latin1').startsWith('GET /ws')) return fine(); }
         const ms = stato.ritardo[verso];
-        // later data never overtakes earlier data, also when the delay changes on the way
-        const quando = Math.max(ultimo, Date.now() + ms);
-        ultimo = quando;
-        if (quando <= Date.now()) y.write(d); else setTimeout(() => { if (!y.destroyed) y.write(d); }, quando - Date.now());
+        ultimo = Math.max(ultimo, Date.now() + ms);
+        coda.push({ d, quando: ultimo });
+        if (!timer) svuota();
       });
       x.on('error', () => (coppia.morta ? x.destroy() : fine()));
-      x.on('close', () => { if (coppia.morta) return; vivi.delete(coppia); setTimeout(() => y.destroy(), Math.max(0, ultimo - Date.now())); });
+      const chiudi = () => (coda.length ? setTimeout(chiudi, 5) : y.destroy());
+      x.on('close', () => { if (coppia.morta) return; vivi.delete(coppia); chiudi(); });
     };
     passa(da, a, 'su');
     passa(a, da, 'giu');

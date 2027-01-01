@@ -49,7 +49,7 @@ export function invito(ctx) {
 }
 
 export function crea(ctx) {
-  const scelte = { scenario: ctx.scenari[0].n, lato: 0, contro: 'bot', fazione: 'SM', fazioneBot: 'NEC' };
+  const scelte = { scenario: ctx.scenari[0].n, lato: 0, contro: 'bot', fazione: 'SM', fazioneBot: 'NEC', livello: 1 };
   const main = pagina('g-crea', barraModi(), da(titolo('Nuova partita')));
   const form = da('<div class="g-crea-corpo"></div>');
   main.insertBefore(form, main.lastElementChild);
@@ -94,6 +94,7 @@ export function crea(ctx) {
     gruppo('Il tuo posto', () => [[0, 'Player 1'], [1, 'Player 2']], 'lato', disegnaAnteprima),
     gruppo('La tua fazione', fazioni('fazione'), 'fazione', disegnaAnteprima),
     gruppo('La fazione del bot', fazioni('fazioneBot'), 'fazioneBot', disegnaAnteprima),
+    gruppo('Quanto è bravo il bot', () => [[0, '<span>Facile<small>per imparare</small></span>'], [1, '<span>Normale<small>gioca bene</small></span>'], [2, '<span>Difficile<small>guarda avanti</small></span>']], 'livello'),
   ];
   const nome = da(`<label class="g-etichetta">Il tuo nome<input class="g-campo" maxlength="24" autocomplete="nickname"></label>`);
   nome.querySelector('input').value = ctx.nome;
@@ -107,15 +108,15 @@ export function crea(ctx) {
     setTimeout(() => { via.disabled = false; via.textContent = 'Crea la partita'; }, 6000);
     const t = altro.querySelectorAll('textarea');
     ctx.ricordaNome(nome.querySelector('input').value.trim());
-    ctx.crea({ scenario: scelte.scenario, lato: scelte.lato, contro: scelte.contro, fazione: scelte.fazione, fazioneBot: scelte.fazioneBot, nome: nome.querySelector('input').value.trim(), regole: t[0].value, obiettivo: t[1].value });
+    ctx.crea({ scenario: scelte.scenario, lato: scelte.lato, contro: scelte.contro, fazione: scelte.fazione, fazioneBot: scelte.fazioneBot, livello: scelte.livello, nome: nome.querySelector('input').value.trim(), regole: t[0].value, obiettivo: t[1].value });
   }, 'g-acceso g-grande g-crea-via');
   const piedeVia = da('<div class="g-crea-piede"></div>');
   piedeVia.append(via);
   // «contro chi» and the seat share a line: on a laptop every choice and the button are in view at once
   const affianco = da('<div class="g-affianco"></div>');
   affianco.append(gruppi[0], gruppi[1]);
-  opzioni.append(da('<h2 class="g-banda g-banda-2">La partita</h2>'), nome, affianco, gruppi[2], gruppi[3], altro, piedeVia, bottone('Indietro', () => ctx.vai('home'), 'g-bottone-2 g-bottone-piccolo'));
-  const tutto = () => { for (const g of gruppi) g.ridisegna(); gruppi[3].hidden = scelte.contro !== 'bot'; };
+  opzioni.append(da('<h2 class="g-banda g-banda-2">La partita</h2>'), nome, affianco, gruppi[2], gruppi[3], gruppi[4], altro, piedeVia, bottone('Indietro', () => ctx.vai('home'), 'g-bottone-2 g-bottone-piccolo'));
+  const tutto = () => { for (const g of gruppi) g.ridisegna(); gruppi[3].hidden = gruppi[4].hidden = scelte.contro !== 'bot'; };
   disegnaElenco(); disegnaAnteprima(); tutto();
   return main;
 }

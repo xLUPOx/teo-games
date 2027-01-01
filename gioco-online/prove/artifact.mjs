@@ -24,7 +24,7 @@ const mancanti = [];
 const sito = createServer((req, res) => {
   const p = new URL(req.url, 'http://x').pathname, f = join(dir, p === '/pagina/' ? 'index.html' : p.replace(/^\/pagina\//, ''));
   if (!p.startsWith('/pagina/') || !existsSync(f)) { mancanti.push(p); res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'content-type': TIPI[extname(f)] ?? 'application/octet-stream', 'content-security-policy': REGOLE });
+  res.writeHead(200, { 'content-type': TIPI[extname(f)] ?? 'application/octet-stream', 'content-security-policy': REGOLE + (req.url.includes('senza-filo') ? "; worker-src 'none'" : '') });
   res.end(readFileSync(f));
 });
 await new Promise((ok) => sito.listen(0, ok));
@@ -63,6 +63,7 @@ await p.selectOption('.g-velocita select', 'subito');
 // a few moves, then reload at a moment when it is the player's turn: the game is still there, identical
 await gioca(p, async () => n > 25 && !!(await vista(p))?.opzioni);
 await p.waitForTimeout(200);
+controlla(p.workers().length === 1, 'il bot pensa in un secondo filo');
 const prima = JSON.stringify((await vista(p)).stato);
 await p.reload();
 await p.locator('.g-tavolo').waitFor();
@@ -125,6 +126,22 @@ const testo = await q.locator('.g-finestra textarea[readonly]').last().inputValu
 controlla(testo.includes('Scenario'), 'senza salvataggio dei file il racconto si copia');
 await scatta(q, 'a-5-copia');
 await q.context().close();
+
+// where a page may not start a second thread the bot thinks in the page, and the game goes on
+const contesto = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+const s = await contesto.newPage();
+s.setDefaultTimeout(8000);
+s.on('pageerror', (e) => errori.push(e.stack));
+s.on('console', (m) => { if (m.type() === 'error' && !/worker/i.test(m.text())) errori.push(m.text()); });
+await s.goto(URL_PAGINA + '?senza-filo');
+await s.getByRole('button', { name: 'Nuova partita' }).click();
+await s.getByRole('button', { name: 'Crea la partita' }).click();
+await prepara(s);
+await s.selectOption('.g-velocita select', 'subito');
+const da = n;
+controlla(await gioca(s, async () => n > da + 30, 60), 'senza secondo filo il bot gioca lo stesso');
+controlla(s.workers().length === 0, 'e davvero senza secondo filo');
+await contesto.close();
 
 // the same game in two tabs of one browser: they stay in step, and the one left behind cannot rewrite the other
 const r = await apri({ salvataggio: true });

@@ -394,3 +394,41 @@ Telefoni veri su reti vere, il doppio clic su `avvia.bat` / `avvia.command`, il 
 - Artifact «Undaunted 40K» (privato) aggiornato: https://claude.ai/artifact/UjMSotXYX4PGscHVLAeiXz, versione `1798792097-7f76`, 48 file. Guardato nel visore vero sulla versione precedente (prima del solo cambio di testo).
 - Sorgenti: commit `3116299` del ramo `gioco-online`.
 
+
+## Giro 6 · Bot · FATTO (versione 0.6.0)
+«Tre livelli: facile, normale, difficile (sguardo avanti).» Prova: in 200 partite con lati e fazioni alla pari ogni livello batte quello sotto; se cambio le carte nascoste della mia mano, la mossa del bot non cambia.
+
+Fatto (1 gennaio):
+- `motore/api.cpp`, `bot(lato, livello, coperto)`: 0 facile (offre come il normale, in turno sceglie fra le tre mosse migliori), 1 normale (il bot del simulatore), 2 difficile (guarda avanti: 16 modi di distribuire le carte coperte, in turno e nell’offerta; cambia offerta solo se è chiaramente meglio).
+- Contro una persona il bot pensa su una copia con la mano dell’altro ridistribuita fra mano e mazzo. Il bot di partenza guardava la divisione vera (senza la copia cambiava mossa in 59 risposte su circa 14.700).
+- Reliquie (dal Project: `BILANCIAMENTO_SCENARI_5_E_11.md`, `bot_reliquie.patch`): contro una persona tutti i livelli usano i due pesi (20 e 12); fra bot sono a zero, così le partite restano quelle del simulatore. Normale, 60 partite per scenario: reliquie lasciate lì sullo scenario 5 da 50% a 3%, sull’11 da 65% a 5%; round 18,7→12,3 e 21,5→17,7. Difficile contro difficile, stesse 24 partite: da 39% a 1% e da 65% a 15%.
+- Browser (artifact): il bot pensa in un secondo filo (`artifact/bot-lavoratore.js`); dove non si può, pensa nella pagina come prima. Telefono rallentato 4 volte, bot difficile: blocco più lungo da 1,07 s a 0,24 s.
+- Nuova partita: scelta del livello; «Velocità bot»; un clic sulla carta ridisegna una volta sola.
+- Due partite intere contro il bot difficile nella versione browser, a 1280 e a 390 di larghezza: finite, nessun errore.
+- A partita finita un Fate Die mai tirato non resta coperto (`tre_finti` lo trovava circa una volta su quindici: il tavolo lo nascondeva, la partita rivista no). Non parte da solo: si vede com’è.
+- `strumenti/filo.mjs` (il simulatore di rete delle prove) poteva consegnare fuori ordine (874 pezzi su 4000 in una prova mirata), cosa che una connessione vera non fa. Corretto: 0. È la causa molto probabile, non dimostrata, di due controlli di `rotture` che ogni tanto non passavano («due schede», «rete lenta»); dopo: 12 su 12 e 8 su 8. Le prove non sono cambiate. In «rete lenta» la partita è a caso e ha un tetto di tentativi (usati 248–384 su 500).
+
+### Prove, 1 gennaio 2027 (versione finale)
+- `livelli.mjs 1 0`: 163 a 37 su 200 · `livelli.mjs 2 1`: 134 a 66 su 200.
+- `non_bara.mjs`: 27 partite, 16.904 rimescolate, 0 risposte diverse.
+- `regole` 269 + 3 · `impronte` 200 uguali · `flusso_online` 15 uguali · `carte_righe` 0 difetti · `sicurezza` 29/29 · `suoni` 12/12 · `ricostruzione` 0 guasti · `tre_finti` 0 violazioni.
+- `clicca_a_caso` 200/200 finite, 0 rifiutate · `scelte` 0 difetti · `tiro` 14/14 · `senza_websocket` 5/5 · `uscita_e_documenti` 16/16 · `controlli_mirati` 6/6 · `gettoni` 18/18.
+- `gioca_in_tre` 1, 2, 4: 11/11 · `giro3` 12/12 (clic più lento 83 ms) · `bellezza` 26/26 · `rotture` 56/56 · `artifact` 19/19.
+- `contro_bot`: ORK 1, TYR 8, AM 12, DRU 5, SM 2, NEC 3, TAU 4, CHA 6, AEL 9 e ORK 11 su telefono, 5/5 ciascuna.
+- Schermate in chiaro, scuro e daltonici, PC e telefono: nessun errore.
+- Nel primo giro di prove `tre_finti` non passava (il Fate Die qui sopra); corretto, e rifatte le 15 prove eseguite prima della correzione.
+
+### Le dieci cose più brutte viste
+1. «Nuova partita» su PC: «Regole cambiate» tagliato dal tasto per la riga in più → corretto.
+2. «Bot subito» si confondeva coi livelli → «Velocità bot».
+3. «prepara la mano» non si capiva → «gioca bene».
+4. Versione browser: col bot difficile la pagina si fermava fino a 1,1 s su un telefono lento → corretto.
+5. Il bot passava sulle reliquie libere senza prenderle → corretto.
+6. PC, creazione: l’ottavo scenario si vede a metà → resta: l’elenco scorre.
+7. Telefono: la carta dell’avversario copre la tessera d’angolo → resta: dura poco e dice che cosa ha fatto.
+8. La finestra dei dadi copre il centro della mappa → resta: solo durante il tiro.
+9. Finestra di fine partita: l’ultimo campo è tagliato → resta: scorre.
+10. Telefono, preparazione: la quinta carta va da sola sulla terza riga → resta: le carte restano leggibili.
+
+### Non provato
+Telefoni veri su reti vere, `avvia.bat` / `avvia.command`, il link pubblico da fuori. Nessuna persona ha giocato contro i tre livelli: sono misurati solo fra bot.

@@ -264,21 +264,96 @@ EXPORT("scegli") const char* scegli(int lato, const char* mossa, const char* ris
   const bool ok = passo([&] { P.passi++; P.g.apply(lato, o, nullptr, pick, np); if (P.g.winner >= 0) { P.g.roundEnd(); finita(); } });
   return esito(ok, record); }
 
-// the next move of the simulated player for this side, as a command for scegli
-EXPORT("bot") const char* bot(int lato, int livello) {
-  if (lato < 0 || lato > 1 || !BOT[lato]) return give_error("lato sconosciuto");
-  CHOOSE = nullptr; VIEW = nullptr; HUMAN = 0; P.g.log = &P.log; P.g.rng = &P.rng; Game& g = P.g; Player& p = *BOT[lato];
-  (void)livello; Js j; j.obj().k("ok").b(true).k("mossa");
-  if (P.fase == PUNTATA) { if (P.puntate[lato] != -2) { j.z().end(); return give(j); } const int lm = g.fa(lato).lm; const int k = lm >= 0 && g.s[lato].hand[lm] ? lm : p.bid(g, lato); j.t("p " + std::to_string(k)).end(); return give(j); }
-  if (P.fase != TURNO || P.tocca != lato) { j.z().end(); return give(j); }
+// ---- the bot
+// Of a person on the other side it knows what a person at the table knows: discards, reserve and the sum of hand and deck, never
+// how that sum is split. Before it thinks, that hand is dealt again at random from the sum (a card known to be on top goes back too).
+// With nobody on the other side (bot against bot) it is the bot of the simulator, unchanged.
+static void copriMano(Game& g, int j, Rng& r) {
+  Side& e = g.s[j]; const Faction& fq = g.fa(j); e.top = -1;
+  for (int d = 0; d < (fq.two ? 2 : 1); d++) {      // two decks: each hand card goes back to, and comes again from, its own deck
+    auto suo = [&](int k) { return !fq.two || fq.c[k].dk == d; };
+    int mano = 0, mazzo = 0; for (int k = 0; k < g.nk(j); k++) if (suo(k)) { mano += e.hand[k]; e.deck[k] += e.hand[k]; e.hand[k] = 0; mazzo += e.deck[k]; }
+    for (; mano; mano--, mazzo--) { int q = r.below(mazzo), k = 0; for (;; k++) if (suo(k)) { if (q < e.deck[k]) break; q -= e.deck[k]; } e.deck[k]--; e.hand[k]++; } } }
+// Three levels. 0, easy: offers for initiative like the normal one, but looks at one card at a time and does not always take the best
+// play. 1, normal: the bot of the simulator, which plans the cards of the hand. 2, hard: plays the rest of the round and two more for
+// each candidate, AVANTI times, with hands dealt at random; it does the same for the card it offers.
+static const int AVANTI = 16, OFFERTE = 16;
+static Rng PENSIERO{1};      // the dice of the bot's thoughts: the game's own are never touched
+// The hard bot looks ahead when it offers for initiative too: for each card it could offer, the round is played with the other
+// side offering from a hand dealt at random, then two rounds more; every card is tried on the same hands and dice, OFFERTE times.
+static double giocaOfferta(const Player& p, const Game& g, int i, int k, uint64_t seme) {
+  Rng r(seme); Game x = g; x.rng = &r; x.log = nullptr; const int j = 1 - i; copriMano(x, j, r);
+  Style s = p.st; s.ahead = 0; s.depth = 1; s.cplan = 0; s.wbidp = 0; Player me(s, seme * 3 + 1), op(s, seme * 5 + 2);
+  me.ready = op.ready = me.keep = op.keep = true; for (Player* z : {&me, &op}) { memset(z->known, 1, K); memset(z->knownS, 1, K); z->knownL = true; z->epoch = ++Player::clock_(); }
+  memcpy(me.now, p.now, sizeof p.now); memcpy(me.nowS, p.nowS, sizeof p.nowS); me.later = p.later; memcpy(op.now, p.enow, sizeof p.enow); memcpy(op.nowS, p.enowS, sizeof p.enowS); op.later = p.elater;
+  int b[2], v[2]; b[i] = k; const int lm = x.fa(j).lm; b[j] = lm >= 0 && x.s[j].hand[lm] ? lm : Game::total(x.s[j].hand, x.nk(j)) ? op.bid(x, j) : -1;
+  for (int z = 0; z < 2; z++) v[z] = b[z] < 0 ? -1 : x.cd(z, b[z]).init;
+  const int nw = v[0] == v[1] ? x.init : v[1] > v[0];
+  for (int z = 0; z < 2; z++) if (b[z] >= 0) { x.s[z].hand[b[z]]--; x.s[z].bid = b[z]; }
+  if (nw != x.init) for (int z = 0; z < 2; z++) { x.s[z].die = r.below(3); x.s[z].oath = -1; x.s[z].oathb = 0; }
+  x.init = nw;
+  for (int z = 0; z < 2 && x.winner < 0; z++) { const int w = z ? 1 - nw : nw; x.startTurn(w); if (x.winner < 0) (w == i ? me : op).turn(x, w); if (x.winner < 0) x.endTurn(w); }
+  endRound(x);
+  auto nulla = [](Game&, int) {};
+  for (int z = 0; z < p.st.rounds && x.winner < 0 && x.round < RULES.max_rounds; z++) i ? playRound(x, op, me, nulla) : playRound(x, me, op, nulla);
+  return me.worth(x, i); }
+static int offerta(Player& p, const Game& g, int i) {
+  const int base = p.bid(g, i);      // this also works out what the cards are worth
+  vector<int> c{base}; for (int k = 0; k < g.nk(i); k++) if (g.s[i].hand[k] && k != base) c.push_back(k);
+  if (c.size() < 2) return base;
+  { Player e(p.st, 1); e.prep(g, 1 - i); memcpy(p.enow, e.now, sizeof p.now); memcpy(p.enowS, e.nowS, sizeof p.nowS); p.elater = e.later; }
+  const uint64_t sd = p.rng.below(1 << 30); const int m = c.size(); vector<double> s1(m), s2(m);
+  for (int z = 0; z < OFFERTE; z++) { double r0 = 0; for (int y = 0; y < m; y++) { const double v = giocaOfferta(p, g, i, c[y], sd * 64 + z); if (!y) r0 = v; s1[y] += v - r0; s2[y] += (v - r0) * (v - r0); } }
+  int best = 0; double bv = 0;      // the card of the normal bot stays unless another one is clearly better
+  for (int y = 1; y < m; y++) { const double a = s1[y] / OFFERTE, e = std::sqrt(std::max(1e-6, s2[y] / OFFERTE - a * a) / OFFERTE), v = a - p.st.sure * e; if (v > bv) bv = v, best = y; }
+  return c[best]; }
+static bool facile(Player& p, const Game& g, int i, Opt& o) {
+  if (g.s[i].np) { o = p.greedy(g, i); return true; }
+  vector<Player::Sc> sc; p.scored(g, i, sc);      // best first
+  int n = 0; while (n < 3 && n < (int)sc.size() && sc[n].v >= -.05) n++;
+  if (!n) return false;
+  const int x = p.rng.below(4); o = sc[x < 2 ? 0 : std::min(x - 1, n - 1)].o; return true; }
+// the next move of the simulated player for this side, as a command for scegli; empty if it has nothing to do now
+static string mossaBot(int lato, int livello, bool coperto) {
+  CHOOSE = nullptr; VIEW = nullptr; HUMAN = 0; Player& p = *BOT[lato];
+  // it thinks on a copy of the game, without log and with dice of its own, so that nothing of the real game is touched
+  Game g = P.g; g.log = nullptr; g.rng = &PENSIERO;
+  const bool persona = coperto || (P.umani >> (1 - lato) & 1);
+  if (persona) { PENSIERO = Rng((uint64_t)p.rng.below(1 << 30)); copriMano(g, 1 - lato, p.rng); }
+  p.st.ahead = livello >= 2 ? AVANTI : 0;
+  // The bot of the simulator often leaves a free relic where it stands. Against a person it counts what it holds for more
+  // (the two weights of the Project's bot_reliquie.patch); bot against bot it is left as it is.
+  p.st.wlock = persona ? 20 : 0; p.st.wop = persona ? 12 : 0;
+  if (P.fase == PUNTATA) { if (P.puntate[lato] != -2) return ""; const int lm = g.fa(lato).lm; int k;
+    if (lm >= 0 && g.s[lato].hand[lm]) k = lm;
+    else k = livello >= 2 ? offerta(p, g, lato) : p.bid(g, lato);
+    return "p " + std::to_string(k); }
+  if (P.fase != TURNO || P.tocca != lato) return "";
   p.resalt(); const int z = P.passi; Opt o; int8_t pk[4] = {0, 0, 0, 0}; int n = 0; bool gioca = false;
   if (z < 80) {
     if (p.reborn(g, lato, o, pk, n)) gioca = true;
     else { o = Opt(); n = 0;
       if (!g.s[lato].np && p.dark(g, lato, o)) { n = p.picks(g, lato, o, pk); gioca = true; }
-      else { if (g.s[lato].np) { o = p.greedy(g, lato); gioca = true; } else if (p.st.ahead) { p.prep(g, lato); gioca = p.ahead(g, lato, o); } else { if (p.st.depth > 1 || !p.ready || !z) p.prep(g, lato); gioca = p.plan(g, lato, p.st.depth, o) >= -.05; }
+      else { if (livello <= 0) gioca = facile(p, g, lato, o); else if (g.s[lato].np) { o = p.greedy(g, lato); gioca = true; } else if (p.st.ahead) { p.prep(g, lato); gioca = p.ahead(g, lato, o); } else { if (p.st.depth > 1 || !p.ready || !z) p.prep(g, lato); gioca = p.plan(g, lato, p.st.depth, o) >= -.05; }
         if (gioca) n = p.picks(g, lato, o, pk); } } }
-  j.t(gioca ? grezza(o, pk, n) : string("f")).end(); return give(j); }
+  return gioca ? grezza(o, pk, n) : string("f"); }
+// coperto: hide the other hand even if it is not a person's (the tests, which play the levels as against a person)
+EXPORT("bot") const char* bot(int lato, int livello, int coperto) {
+  if (lato < 0 || lato > 1 || !BOT[lato]) return give_error("lato sconosciuto");
+  const string m = mossaBot(lato, livello, coperto != 0); Js j; j.obj().k("ok").b(true).k("mossa"); if (m.empty()) j.z(); else j.t(m); j.end(); return give(j); }
+
+// Test: deals the other side's hidden cards again `volte` times (what is in hand and what in the deck) and asks the bot again from the
+// same state of its own. The move must never change. `cambiate`: how many of the deals really gave another hand. Nothing is left changed.
+EXPORT("prova_coperte") const char* prova_coperte(int lato, int livello, int volte, int seme) {
+  if (lato < 0 || lato > 1 || !BOT[lato]) return give_error("lato sconosciuto");
+  const Player prima = *BOT[lato]; const Game vero = P.g; const string m = mossaBot(lato, livello, false);
+  int diverse = 0, cambiate = 0; Rng r((uint64_t)(int64_t)seme * 2654435761ULL + 1);
+  for (int z = 0; z < volte; z++) {
+    *BOT[lato] = prima; P.g = vero; copriMano(P.g, 1 - lato, r);
+    cambiate += memcmp(P.g.s[1 - lato].hand, vero.s[1 - lato].hand, K) != 0;
+    diverse += mossaBot(lato, livello, false) != m; }
+  *BOT[lato] = prima; P.g = vero;      // bot() now gives the same move as above
+  Js j; j.obj().k("ok").b(true).k("mossa").t(m).k("volte").n(volte).k("cambiate").n(cambiate).k("diverse").n(diverse).end(); return give(j); }
 
 // ---------------------------------------------------------------- tests
 static uint64_t mescola(uint64_t h, const void* p, size_t n) { for (size_t z = 0; z < n; z++) h = (h ^ ((const uint8_t*)p)[z]) * 1099511628211ULL; return h; }

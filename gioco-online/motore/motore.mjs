@@ -42,7 +42,10 @@ export async function caricaMotore(wasm) {
     stato: (chi, istantanea = -1) => chiama('stato', chi, istantanea),
     opzioni: (lato) => chiama('opzioni', lato),
     scegli: (lato, mossa, risposte = []) => chiama('scegli', lato, mossa, risposte.join(',')),
-    bot: (lato, livello = 1) => chiama('bot', lato, livello),
+    // livello 0 facile, 1 normale, 2 difficile. The hand of a person on the other side is always hidden from the bot;
+    // coperto hides it also in games without people, to play the levels as against a person
+    bot: (lato, livello = 1, coperto = false) => chiama('bot', lato, livello, coperto ? 1 : 0),
+    prova_coperte: (lato, livello, volte, seme) => chiama('prova_coperte', lato, livello, volte, seme),
     impronta: () => chiama('impronta'),
     impronta_pg: (seme, mappa, f0, f1, mazzi) => chiama('impronta_pg', seme, mappa, f0, f1, mazzi),
   };

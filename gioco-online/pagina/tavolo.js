@@ -109,15 +109,19 @@ export function creaTavolo(radice, ctx) {
   }
 
   // ---------------------------------------------------------------- the choice being made
-  function scegliCarta(k, indice) {
+  // `segue`: a printed cell is pressed right after, and that draws the screen: here only the big card is needed, which
+  // knows what the cell does (drawing everything twice made a click on a cell take up to 100 ms)
+  function scegliCarta(k, indice, segue = false) {
     if (dadoDaTirare()) return flash('Prima tira il tuo Fate Die.');
     confermaFine = 0;
     if (vista.opzioni?.fase === 'puntata') { sel = { carta: k, indice, puntata: true }; return disegna(); }
     const c = defCarta(io, k);
     sel = { carta: k, indice, azione: null, fatte: [] };
     if (attorePrima >= 0 && gruppo(io, c.u) !== gruppo(io, attorePrima)) attorePrima = -1;
+    if (segue) return soloLaCarta();
     disegna();
   }
+  function soloLaCarta() { daDisegnare = true; disegnaDock(); }
   const disponibili = (k) => opz().filter((o) => o.carta === k);
   const sospese = () => opz().filter((o) => o.pendente);
   const entrateDi = (k) => C.entrate(defCarta(io, k), disponibili(k), stato().lati[io].dado);
@@ -301,8 +305,10 @@ export function creaTavolo(radice, ctx) {
   }
 
   // ---------------------------------------------------------------- drawing the screen
+  let daDisegnare = false;     // only the big card was drawn: the rest of the screen is still to follow
   function disegna() {
     if (!vista?.stato) return;
+    daDisegnare = false;
     pulisciScelta();
     mappa.aggiorna(stato());
     evidenzia();
@@ -462,16 +468,20 @@ export function creaTavolo(radice, ctx) {
         if (pend) {
           if (!inAttesaDi.has(k)) return flash('Prima finisci l’azione in sospeso, o tocca «Salta».');
           if (!cella && sel?.carta === k && !sel.azione) return flash('Tocca un’azione sulla carta, o «Salta».');
-          if (!(cella && sel?.carta === k)) { sel = vuota(k, { pendente: true, indice: i }); disegna(); }
-          return premiCella(cella);
+          if (!(cella && sel?.carta === k)) { sel = vuota(k, { pendente: true, indice: i }); if (cella) soloLaCarta(); else disegna(); }
+          premiCella(cella);
+          if (daDisegnare) disegna();
+          return;
         }
         if (carte.fazioni[io].carte[k].cat === 8) return flash('Fog of War: non si gioca. Occupa la mano finché un Recon la toglie.');
         const gia = !!sel && sel.carta === k && sel.indice === i;
         // the card already chosen, touched again, is put back (first its action, then the card itself)
         if (gia && !cella && ev.detail < 2) return annullaScelta();
         // a click on a second cell of the same card (the die first, then the action it powers up) keeps what was chosen
-        if (!gia) scegliCarta(k, i);
+        if (!gia) scegliCarta(k, i, !!cella);
         if (sel?.carta === k) premiCella(cella);
+        // a cell that cannot be played here draws nothing
+        if (daDisegnare) disegna();
       };
     }
     if (!mano.length) box.replaceChildren(da(`<p class="g-tenue g-mano-vuota">${spettatore ? 'Mano vuota' : 'Nessuna carta in mano'}</p>`));
@@ -988,7 +998,8 @@ export function creaTavolo(radice, ctx) {
     const segni = (s) => s.lati.map((l) => [l.segni.join(''), l.portali.join(), l.mine.join(), l.fumo.join()].join('/')).join('|');
     if (posti(a) !== posti(b)) suona('pedina');
     if (segni(a) !== segni(b)) suona('segnalino');
-    for (const i of [0, 1]) if (prima.dadoCoperto?.[i] && !v.dadoCoperto?.[i]) {
+    // at the end of the game a die nobody rolled is shown as it lies: it does not roll by itself
+    for (const i of [0, 1]) if (v.fase !== 'fine' && prima.dadoCoperto?.[i] && !v.dadoCoperto?.[i]) {
       requestAnimationFrame(() => {
         const f = q('.g-lato-giocatori').children[i === io ? 1 : 0]?.querySelector('.g-fato-suo');
         const s = f?.querySelector('svg');

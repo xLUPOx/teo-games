@@ -1,5 +1,20 @@
 # Modifiche
 
+## 0.6.0 · Giro 6: il bot a tre livelli
+- Contro il bot, in «Nuova partita» si sceglie quanto è bravo: **Facile**, **Normale** (di partenza) o **Difficile**.
+- Facile: offre per l’iniziativa come il normale, ma in turno guarda una carta alla volta e sceglie fra le tre mosse che gli sembrano migliori.
+- Normale: il bot del simulatore, che prepara la mano (per esempio mira prima di sparare).
+- Difficile: guarda avanti. Prova le sue mosse, e la carta da offrire per l’iniziativa, giocando il seguito 16 volte con le tue carte distribuite a caso fra mano e mazzo.
+- Il bot non vede la tua mano: prima di pensare la rimescola col tuo mazzo. Il bot del simulatore, così com’era, la guardava.
+- Il bot ora prende le reliquie libere: quello del simulatore spesso le lascia anche standoci sopra. A livello Normale, in 60 partite per scenario, le reliquie lasciate lì scendono dal 50% al 3% (scenario 5) e dal 65% al 5% (scenario 11), e le partite durano in media 12 e 18 round invece di 19 e 22. Vale quando il bot gioca contro una persona; fra bot resta quello del simulatore.
+- Su 200 partite con lati e fazioni alla pari, Normale batte Facile 163 a 37 e Difficile batte Normale 134 a 66.
+- Versione nel browser: il bot pensa in un secondo filo, così la pagina non si blocca (su un telefono rallentato di 4 volte il blocco più lungo scende da 1,1 a 0,25 secondi, come col bot normale).
+- Il menu della velocità si chiama «Velocità bot»; nella creazione della partita su PC le scelte stanno tutte a video.
+- Un clic su un’azione stampata sulla carta ridisegna lo schermo una volta sola: il clic più lento scende da 100-106 ms a 89 ms.
+- A partita finita un Fate Die mai tirato non resta coperto: il tavolo dice le stesse cose della partita rivista (una prova lo segnalava circa una volta su quindici).
+- Prove nuove: `prove/livelli.mjs` (200 partite fra due livelli) e `prove/non_bara.mjs` (rimescolando le tue carte coperte la mossa del bot non cambia).
+- Corretto il simulatore di rete delle prove (`strumenti/filo.mjs`): a volte consegnava i dati fuori ordine, cosa che una connessione vera non fa.
+
 ## 0.5.0 · Giro 5: online che non si rompe
 - Ogni mossa dice su quale stato è stata decisa: da una seconda scheda, da una linea lenta o da un doppio clic non può più valere per uno stato diverso (il programma risponde che la partita è andata avanti).
 - Una linea che muore senza chiudersi (il telefono che cambia rete) viene notata in meno di 25 secondi e la pagina si ricollega da sola; tornando sulla pagina o in rete controlla subito.

@@ -88,9 +88,50 @@ export function connetti({ suMessaggio, suStato }) {
   }
   const allinea = () => { coda = coda.then(async () => { if (await pari()) { manda(); muovi(); } }).catch((e) => console.error(e)); };
 
+  // the bot thinks in a second thread, so that the page stays quick to the touch (on a phone the hard level can take a
+  // second). Where a page may not start one, or it fails, the bot thinks here, as the server does
+  let aiuto = null, attesa = null, richieste = 0;     // the thread, and the answer it owes
+  const senzaAiuto = () => { try { aiuto?.terminate(); } catch { /* already gone */ } aiuto = false; attesa?.risposta({}); };
+  function conAiuto() {
+    if (aiuto !== null) return !!aiuto;
+    try {
+      aiuto = new Worker(new URL('./bot-lavoratore.js', import.meta.url), { type: 'module' });
+      aiuto.onmessage = (e) => { if (e.data.errore) console.warn(e.data.errore); if (attesa && e.data.n === attesa.n) attesa.risposta(e.data); };
+      aiuto.onerror = (e) => { e.preventDefault?.(); senzaAiuto(); };
+      aiuto.postMessage({ modulo: wasm, mazzi });
+    } catch { aiuto = false; }
+    return !!aiuto;
+  }
+  function chiedi(partita, lato) {
+    const d = partita.dati(), f = d.posti.map((x) => SIGLE.indexOf(x.fazione));
+    return new Promise((ok) => {
+      const n = ++richieste, scade = setTimeout(senzaAiuto, 30000);
+      attesa = { n, risposta: (r) => { clearTimeout(scade); attesa = null; ok(r.mossa ?? null); } };
+      aiuto.postMessage({ n, lato, livello: d.livello ?? 1, gioco: { seme: d.seme, mappa: d.mappa, f0: f[0], f1: f[1], umani: partita.umani(), risposte: d.risposte, comandi: d.comandi } });
+    });
+  }
+  // The answer holds if the game is the same and nothing was played meanwhile; the other player's offer for
+  // initiative does not change the bot's, which does not see it
+  async function pensaFuori(q) {
+    const partita = p, prima = partita.dati().comandi.length, come = JSON.stringify(partita.dati().comandi);
+    const mossa = await chiedi(partita, q.lato);
+    if (chiuso) return;
+    if (p !== partita || document.hidden) return muovi();
+    if (salvataAltrove()) return allinea();
+    const ora = p.passoBot(), fatte = p.dati().comandi;
+    const vale = ora?.tipo === q.tipo && ora.lato === q.lato && JSON.stringify(fatte.slice(0, prima)) === come && fatte.slice(prima).every((c) => q.tipo === 'punta' && c.lato !== q.lato);
+    if (!vale) return muovi();
+    if (!mossa) senzaAiuto();
+    esegui(ora, mossa);
+  }
+  function esegui(q, mossa) {
+    try { q.fai(mossa); } catch (e) { console.error(e); return invia({ t: 'errore', testo: 'Il bot si è fermato: ' + e.message }); }
+    dopo();
+  }
+
   function muovi() {
     // the bot plays only while its page is in view: nothing happens behind the player's back
-    if (timer || !p || document.hidden) return;
+    if (timer || attesa || !p || document.hidden) return;
     const passo = p.passoBot();
     if (!passo) return;
     timer = setTimeout(() => {
@@ -98,8 +139,8 @@ export function connetti({ suMessaggio, suStato }) {
       if (p && salvataAltrove()) return allinea();
       const q = document.hidden ? null : p?.passoBot();
       if (!q) return;
-      try { q.fai(); } catch (e) { console.error(e); return invia({ t: 'errore', testo: 'Il bot si è fermato: ' + e.message }); }
-      dopo();
+      if (q.lato !== undefined && conAiuto()) return pensaFuori(q);
+      esegui(q, null);
     }, p.ritardo(passo));
   }
   function dopo() { salva(p.dati()); manda(); muovi(); }
@@ -167,6 +208,6 @@ export function connetti({ suMessaggio, suStato }) {
     },
     scarica: (codice, che) => `#scarica/${codice}/${che ?? ''}`,
     riprendi() {},       // there is no line to lose: nothing ever waits
-    chiudi() { chiuso = true; ferma(); removeEventListener('storage', altraScheda); document.removeEventListener('visibilitychange', inVista); },
+    chiudi() { chiuso = true; ferma(); if (aiuto) senzaAiuto(); removeEventListener('storage', altraScheda); document.removeEventListener('visibilitychange', inVista); },
   };
 }

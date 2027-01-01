@@ -114,6 +114,14 @@ Il 1° gennaio un’altra chat ha portato nel simulatore del Project sei di ques
 - **Link pubblico.** È gratuito e senza account, e cambia a ogni riavvio del programma: chi ospita viene avvisato e lo rimanda.
 - **Risultato sul telefono.** A partita finita c’è un tasto «Risultato» sotto la mappa.
 
+## Giro 6: scelte prese senza chiedere
+
+- **I tre livelli.** Facile: in turno guarda una carta alla volta e sceglie fra le tre mosse migliori (la migliore una volta su due); l’offerta per l’iniziativa è quella del normale (con un’offerta a caso perdeva 188 a 12, troppo). Normale: il bot del simulatore. Difficile: guarda avanti su 16 modi di distribuire le tue carte, in turno e nell’offerta.
+- **Che cosa sa il bot.** Quali carte hai fra mano e mazzo (e vede scarti e riserva), mai come sono divise.
+- **Reliquie.** Il bot del simulatore le lascia spesso lì, e con Normale sarebbe stato visibile. Quando gioca contro una persona il bot del gioco, a tutti i livelli, usa i due pesi di `bot_reliquie.patch` (è nel Project, dall’altra chat). Fra bot resta quello del simulatore, così quelle partite restano identiche. Se vuoi che Normale giochi esattamente come il simulatore, è una riga.
+- **Nomi.** «Bot facile», «Bot normale», «Bot difficile»; di partenza è normale.
+- **Per i tuoi numeri di bilanciamento.** Il bot del simulatore, nel pensare, usa la divisione vera fra mano e mazzo dell’avversario. Succede di rado che cambi mossa (59 volte su circa 14.700 prove). Online l’ho nascosta; il simulatore è com’era, e non ho misurato se i risultati si spostano.
+
 ## Domande
 
 - **La tua pagina delle carte** nel glossario dice ancora che il Bolster 4 dei generali prende fino a 4 carte Troop oppure 1 Leader. Rulebook e gioco ora dicono «in qualunque misto». **Vuoi che aggiorni la frase nella tua pagina?**

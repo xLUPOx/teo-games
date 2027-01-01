@@ -3,7 +3,7 @@
 // The game is the seed plus the list of choices; replaying them on a fresh engine gives the same state.
 // A viewer never receives the other player's hand: everything sent comes from stato(chi) of the engine.
 
-export const VERSIONE = '0.5.0';
+export const VERSIONE = '0.6.0';
 export const NOME_GIOCO = 'Undaunted 40K';
 
 export const SIGLE = ['SM', 'ORK', 'NEC', 'DRU', 'TAU', 'CHA', 'AEL', 'TYR', 'AM'];
@@ -12,6 +12,7 @@ export const MAPPA_DI_SCENARIO = { 1: 0, 2: 1, 4: 2, 6: 3, 12: 4, 3: 5, 5: 6, 7:
 // what can be played in this round of work (the others are shown greyed out)
 export const PRONTI = { scenari: Object.keys(MAPPA_DI_SCENARIO).map(Number).sort((a, b) => a - b), fazioni: SIGLE };
 export const VELOCITA = { lento: 1700, normale: 950, veloce: 420, subito: 40 };
+export const LIVELLI = ['facile', 'normale', 'difficile'];      // the three bots of the engine, by number
 
 const TIPI_DOMANDA = ['perdita', 'guardia', 'casella', 'fiammata', 'ascensione', 'evacuazione', 'bombardamento', 'variante', 'entrata', 'gruppo', 'esarca'];
 const MOTIVI = ['', 'obiettivi', 'Full Rout', 'obiettivi tenuti', 'carte finite', 'nessun vincitore'];
@@ -57,10 +58,11 @@ export class Partita {
     const contro = imp.contro === 'bot' ? 'bot' : 'amico';
     const posti = [0, 1].map(() => ({ nome: null, fazione: null, bot: false, pronto: false }));
     posti[lato] = { nome: pulisci(imp.nome, 24) || 'Player ' + (lato + 1), fazione: fazioneValida(imp.fazione), bot: false, pronto: false };
-    if (contro === 'bot') posti[1 - lato] = { nome: 'Bot', fazione: fazioneValida(imp.fazioneBot) || (posti[lato].fazione === 'SM' ? 'NEC' : 'SM'), bot: true, pronto: true };
+    const livello = [0, 1, 2].includes(imp.livello) ? imp.livello : 1;
+    if (contro === 'bot') posti[1 - lato] = { nome: 'Bot ' + LIVELLI[livello], fazione: fazioneValida(imp.fazioneBot) || (posti[lato].fazione === 'SM' ? 'NEC' : 'SM'), bot: true, pronto: true };
     const dati = {
       formato: 1, versione: VERSIONE, id, creata: new Date().toISOString(), scenario, mappa: MAPPA_DI_SCENARIO[scenario],
-      contro, velocita: 'normale', livello: 1, regole: pulisci(imp.regole, 2000), obiettivo: pulisci(imp.obiettivo, 500), ospite: lato,
+      contro, velocita: 'normale', livello, regole: pulisci(imp.regole, 2000), obiettivo: pulisci(imp.obiettivo, 500), ospite: lato,
       posti, fase: 'attesa', seme: 0, risposte: '', comandi: [], sospesa: null, tiriVisti: 0, dadoCoperto: [true, true],
       annullabili: { lato: -1, n: 0 }, registro: [], moduli: [], spettatori: [], inizio: null, fine: null, passo: 0,
     };
@@ -222,6 +224,7 @@ export class Partita {
     } else if (ev.t === 'fine') {
       this.d.fase = 'fine';
       this.d.fine = new Date().toISOString();
+      this.d.dadoCoperto = [false, false];      // nothing is left to roll: the finished game reads like its replay
       this.scrivi(ev.vincitore >= 0 ? `Fine della partita: vince ${this.chi(ev.vincitore)} (${MOTIVI[ev.motivo] ?? ''})` : 'Fine della partita senza vincitore', ev.vincitore >= 0 ? ev.vincitore : null, 'fine');
     }
   }
@@ -426,7 +429,7 @@ export class Partita {
     }
     const q = this.motore.stato(2);
     if (q.fase === 'puntata') {
-      for (const i of [0, 1]) if (d.posti[i].bot && !q.lati[i].haPuntato) return { tipo: 'punta', fai: () => this.eseguiBot(i) };
+      for (const i of [0, 1]) if (d.posti[i].bot && !q.lati[i].haPuntato) return { tipo: 'punta', lato: i, fai: (mossa) => this.eseguiBot(i, mossa) };
       // Low Morale and Lost Synapse offer themselves for initiative: nobody has to click them
       for (const i of [0, 1]) {
         const k = q.lati[i].haPuntato ? null : this.motore.opzioni(i).obbligata;
@@ -434,11 +437,12 @@ export class Partita {
       }
       return null;
     }
-    if (q.fase === 'turno' && d.posti[q.tocca].bot) return { tipo: 'mossa', fai: () => this.eseguiBot(q.tocca) };
+    if (q.fase === 'turno' && d.posti[q.tocca].bot) return { tipo: 'mossa', lato: q.tocca, fai: (mossa) => this.eseguiBot(q.tocca, mossa) };
     return null;
   }
-  eseguiBot(lato) {
-    const c = this.motore.bot(lato, this.d.livello);
+  // `mossa` is given when the bot has already thought about it elsewhere (the browser version thinks beside the page)
+  eseguiBot(lato, mossa = null) {
+    const c = mossa ? { ok: true, mossa } : this.motore.bot(lato, this.d.livello);
     if (!c.ok || !c.mossa) throw new Error('il bot non sa che fare: ' + JSON.stringify(c));
     const r = this.esegui(lato, c.mossa, { bot: true });
     if (r.errore) throw new Error(`il bot ha proposto una mossa non valida (${c.mossa}): ${r.errore}`);

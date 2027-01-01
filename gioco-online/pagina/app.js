@@ -105,7 +105,7 @@ function nuovoTavolo(v) {
   // who created the game keeps the links at hand: a spectator can be invited at any moment, also against the bot
   if (inviti) lato.push(bottone('Link', () => schermate.finestraLink(comuni(), inviti)));
   if (v.contro === 'bot' && ruolo !== 's') {
-    const sel = da('<label class="g-velocita">Bot <select class="g-campo"><option value="lento">lento</option><option value="normale">normale</option><option value="veloce">veloce</option><option value="subito">subito</option></select></label>');
+    const sel = da('<label class="g-velocita">Velocità bot <select class="g-campo"><option value="lento">lento</option><option value="normale">normale</option><option value="veloce">veloce</option><option value="subito">subito</option></select></label>');
     sel.querySelector('select').value = v.velocita;
     sel.querySelector('select').onchange = (e) => rete.manda({ t: 'velocita', v: e.target.value });
     lato.push(sel);

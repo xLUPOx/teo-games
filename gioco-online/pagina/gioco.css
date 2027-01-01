@@ -30,7 +30,7 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-crea .g-opzioni .g-scelta-b { font-size: .85rem; padding: .2rem .5rem; gap: .35rem; }
 .g-crea .g-opzioni .g-emblema-b svg { width: 1.4rem; height: 1.4rem; }
 .g-affianco { display: flex; flex-wrap: wrap; gap: 0 1rem; }
-.g-crea-corpo { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 20rem; gap: 1.2rem; align-items: start; }
+.g-crea-corpo { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 22rem; gap: 1.2rem; align-items: start; }
 .g-scenari-lista { display: flex; flex-direction: column; gap: .4rem; max-height: 72vh; overflow: auto; padding: .6rem .2rem; }
 .g-voce-scenario { display: flex; gap: .6rem; align-items: center; text-align: left; font: inherit; color: inherit; background: var(--g-riquadro); border: 1.5px solid var(--g-bordo); border-radius: var(--g-raggio-piccolo); padding: .45rem .6rem; cursor: pointer; }
 .g-voce-scenario small { display: block; color: var(--g-inchiostro-tenue); font-size: .78rem; line-height: 1.2; }
