@@ -1,4 +1,4 @@
-UNDAUNTED 40K - prototipo 0.3.1 (15 scenari, 9 fazioni)
+UNDAUNTED 40K - prototipo 0.4.0 (15 scenari, 9 fazioni)
 Unofficial pitch prototype. File scritto con l'IA.
 
 CHE COSA SERVE
@@ -22,6 +22,7 @@ COME SI GIOCA
 - Con un amico: "Nuova partita", "Un amico", "Crea la partita". Nella schermata di attesa ci sono
   due link: uno per l'amico, uno per chi vuole guardare. Mandagli quelli.
 - Il pulsante "Link" sul tavolo li fa rivedere in qualsiasi momento (anche contro il bot).
+- Il pulsante "Suoni" accende e spegne i suoni.
 - Il link pubblico finisce con trycloudflare.com e cambia a ogni avvio. La finestra del programma
   deve restare aperta finché giocate.
 - Se il link pubblico non si apre, potete giocare sulla stessa rete Wi-Fi con l'indirizzo scritto

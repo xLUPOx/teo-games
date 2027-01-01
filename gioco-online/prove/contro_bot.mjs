@@ -78,11 +78,14 @@ while (Date.now() - inizio < 105_000) {
 }
 const v = await p.evaluate(() => window.g.vista());
 await scatta('fine');
-// the faction sheet opens from the table
+// the faction sheet opens from the table (on a phone it is in the side drawer, opened first as a player does)
 let scheda = null;
 if (v.fase === 'fine') await p.locator('.g-finestra-fine .g-chiudi').click().catch(() => {});
 const bottone = p.locator('.g-apri-scheda').first();
-if (await bottone.count()) { await bottone.click().catch(() => {}); scheda = await p.locator('.g-la-scheda').count() ? (await p.locator('.g-la-scheda').innerText()).length : 0; await scatta('scheda'); }
+if (await bottone.count()) {
+  const cassetto = p.locator('.g-cassetto-apri');
+  if (await cassetto.isVisible()) { await cassetto.click(); await p.waitForTimeout(300); }
+  await bottone.click().catch(() => {}); scheda = await p.locator('.g-la-scheda').count() ? (await p.locator('.g-la-scheda').innerText()).length : 0; await scatta('scheda'); }
 
 const esito = [
   [v.fase === 'fine' && !bloccata, 'la partita finisce'],

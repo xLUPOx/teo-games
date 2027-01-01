@@ -120,7 +120,7 @@ for (let m = 0; m < 15; m++) {
 
 writeFileSync(qui('../pagina/scenari.json'), JSON.stringify(libro.map((l) => ({ n: l.n, mappa: SCENARI.indexOf(l.n), nome: l.nome, etichette: l.etichette, racconto: l.racconto, obiettivi: l.obiettivi, speciali: l.speciali, lati: l.lati.map((x) => ({ mazzo: x.mazzo, note: x.note, entrata: x.entrata })) }))));
 // the board of every scenario, for the previews of the menus (the game itself asks the engine)
-writeFileSync(qui('../pagina/mappe.json'), JSON.stringify(mappe.map((m) => ({ nome: m.nome, caselle: m.caselle.map((c) => ({ t: c.t, nome: c.nome, col: c.col, y: c.y, cop: c.cop, punti: c.punti, collina: c.collina, invalicabile: c.invalicabile })), entrate: m.entrate }))));
+writeFileSync(qui('../pagina/mappe.json'), JSON.stringify(mappe.map((m) => ({ nome: m.nome, caselle: m.caselle.map((c) => ({ t: c.t, nome: c.nome, col: c.col, y: c.y, cop: c.cop, punti: c.punti, collina: c.collina, invalicabile: c.invalicabile })), entrate: m.entrate, faro: m.faro, pad: m.pad }))));
 const unici = [...new Set(diff)];
 console.log(`${libro.length} scenari, ${prove} partenze controllate, differenze: ${unici.length}`);
 for (const x of unici.slice(0, 80)) console.log('  ' + x);

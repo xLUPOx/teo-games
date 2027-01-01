@@ -1,5 +1,20 @@
 # Modifiche
 
+## 0.4.0 · Giro 4: bellezza
+- Tessere dipinte dal programma: sei disegni diversi per ogni valore di Copertura, tre colline, quattro tessere non attraversabili, tredici luoghi per gli obiettivi; ogni scenario ha il suo paesaggio e ogni tessera il suo tono.
+- Pedine con spessore, ombra e bisello. Quando sono troppo piccole per il nome restano il disegno della carta, la Difesa e la lettera della squadra, più grandi; toccando una pedina nemica la riga ne dice il nome.
+- Dadi in tre dimensioni (d10 e Fate Die) che rotolano e rimbalzano; un clic li ferma.
+- Le carte si muovono tra mazzo, mano, giocate e scarti; la carta dell’avversario si vede mentre la gioca, con l’azione evidenziata; uno scoppio sulla pedina colpita.
+- Suoni (carte, dadi, colpi, pedine, turno, vittoria), fatti dal programma: si spengono col bottone «Suoni».
+- Segni di ingresso delle reclute più grandi, con una freccia.
+- Telefono: round, punti, iniziativa e il tuo Fate Die in alto; i mazzi su una riga sola.
+- La striscia del round e del turno passa sopra l’intestazione, non più sopra la mappa.
+- Prima schermata: un ventaglio di cinque eroi presi dalle carte, ogni volta di fazioni diverse.
+- Colori corretti dove il contrasto non bastava, anche per il daltonismo.
+- Le tessere si dipingono un attimo dopo il clic: lo schermo risponde subito anche a una partita nuova.
+- Tra due tiri di fila la finestra dei dadi si chiude un attimo prima di riaprirsi, così si vede che è un altro tiro.
+- Prove nuove `prove/bellezza.mjs` e `prove/suoni.mjs`.
+
 ## 0.3.1 · Le regole cambiate la notte del 1 gennaio
 - Scenario 15, The high ground: niente più colpo a fine round; D2 parte esplorata anche per il Player 1. La stella resta: con 5 vince il Player 2.
 - Bolster prende carte di tutti e due i mazzi, Leader e Troop, in qualunque misto; Support (e la carta che arriva con uno Spawn) solo Troop.

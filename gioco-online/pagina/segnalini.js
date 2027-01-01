@@ -14,6 +14,8 @@ export async function preparaSegnalini() {
   const d = document.createElement('div');
   d.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <clipPath id="g-disco"><circle r="47"/></clipPath>
+    <radialGradient id="g-ombra-disco"><stop offset=".72" stop-color="#140f08" stop-opacity=".55"/><stop offset="1" stop-color="#140f08" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g-lucido" cx=".32" cy=".24" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></radialGradient>
     <radialGradient id="g-nube"><stop offset="0" stop-color="#8b929a"/><stop offset=".55" stop-color="#4b5159"/><stop offset="1" stop-color="#2a2d33"/></radialGradient>
   </defs></svg>`;
   document.body.prepend(d.firstElementChild);
@@ -67,9 +69,9 @@ function nomeSuPedina(nome) {
 }
 
 const SCUDO = 'M0-9l8 2.6v6.400C8 5 4.500 8 0 10-4.500 8-8 5-8 0v-6.400z';
-function lettera(x, y, sq) {
+function lettera(x, y, sq, r = 10) {
   const l = { 1: 'A', 2: 'B', 4: 'C' }[sq];
-  return l ? `<g transform="translate(${x} ${y})"><circle r="8.200" style="fill:var(--g-sq${l})" stroke="#fff" stroke-width="1.400"/><text class="g-stencil" y="4.300" font-size="12" text-anchor="middle" fill="#fff">${l}</text></g>` : '';
+  return l ? `<g transform="translate(${x} ${y})"><circle r="${r}" style="fill:var(--g-sq${l})" stroke="#fff" stroke-width="1.500"/><text class="g-stencil" y="${(r * .53).toFixed(1)}" font-size="${(r * 1.47).toFixed(1)}" text-anchor="middle" fill="#fff">${l}</text></g>` : '';
 }
 
 /**
@@ -78,24 +80,25 @@ function lettera(x, y, sq) {
  */
 export function pedina({ sigla, nome, sq = 0, df = 0, carta, lato = 0, soppressa = false, rotta = false, ascesa = false }) {
   const pieno = lato === 1;
-  const fondo = pieno ? 'var(--f)' : 'var(--g-pedina-carta)';
-  const inchiostro = pieno ? '#fff' : 'var(--f)';
+  const fondo = pieno ? 'color-mix(in srgb, var(--f) 90%, #000)' : 'var(--g-pedina-carta)';
+  const inchiostro = pieno ? '#fff' : 'color-mix(in srgb, var(--f) 72%, #000)';
   const arte = carta ? `${ascesa && F.back[carta.t] ? F.back[carta.t] : ''}<g class="pic">${F.pic[carta.p]}</g>` : '';
   const righe = nomeSuPedina(nome);
-  const yNome = righe.length === 1 ? [20] : [16, 26];
-  const lettere = sq === 3 ? lettera(9, 36, 1) + lettera(24, 33, 2) : sq ? lettera(14, 35, sq) : '';
-  const xScudo = sq === 3 ? -14 : sq ? -12 : 0;
-  return `<svg class="g-pedina${soppressa ? ' g-soppressa' : ''}${rotta ? ' g-rotta' : ''}" viewBox="-52 -52 104 107" role="img" aria-label="${nome}${soppressa ? ', soppressa' : ''}${rotta ? ', in rotta' : ''}" style="${tema(sigla)}">
-<circle r="48" cy="3" style="fill:var(--g-bordo-cartone)"/><circle r="48" style="fill:${ascesa ? '#1c0b0c' : 'var(--g-pedina-carta)'}"/>
+  const yNome = righe.length === 1 ? [18] : [13, 23];
+  const lettere = sq === 3 ? lettera(8, 35, 1, 9.4) + lettera(26, 31, 2, 9.4) : sq ? lettera(14, 34, sq) : '';
+  const xScudo = sq === 3 ? -15 : sq ? -12 : 0;
+  return `<svg class="g-pedina${soppressa ? ' g-soppressa' : ''}${rotta ? ' g-rotta' : ''}" viewBox="-52 -52 104 112" role="img" aria-label="${nome}${soppressa ? ', soppressa' : ''}${rotta ? ', in rotta' : ''}" style="${tema(sigla)}">
+<circle r="53" cx="2" cy="7" fill="url(#g-ombra-disco)"/><circle r="48" cy="7" fill="#6d5b40"/><circle r="48" cy="5" fill="#8c7753"/><circle r="48" style="fill:${ascesa ? '#1c0b0c' : 'var(--g-pedina-carta)'}"/>
 <g clip-path="url(#g-disco)">
 <ellipse cx="3" cy="-17" rx="37" ry="23" style="fill:var(--m)" opacity=".42"/><ellipse cx="-13" cy="-8" rx="25" ry="15" style="fill:var(--m)" opacity=".30"/>
-${carta ? disegno(`u:${sigla}:${carta.p}:${ascesa}`, arte, 0, -18, 66, 40) : ''}
-<rect x="-50" y="5" width="100" height="50" style="fill:${fondo}"/><rect x="-50" y="3.500" width="100" height="2" style="fill:var(--f)"/>
+${carta ? `<g class="g-pedina-arte">${disegno(`u:${sigla}:${carta.p}:${ascesa}`, arte, 0, -20, 64, 38)}</g>` : ''}
+<g class="g-pedina-fascia"><rect x="-50" y="1.500" width="100" height="53" style="fill:${fondo}"/><rect x="-50" y="0" width="100" height="2" style="fill:var(--f)"/></g>
 </g>
-${righe.map((r, i) => `<text class="g-stencil" y="${yNome[i]}" font-size="${r.s.toFixed(1)}" text-anchor="middle" style="fill:${inchiostro}">${r.t}</text>`).join('')}
-${df ? `<g transform="translate(${xScudo} ${righe.length === 1 ? 34 : 37}) scale(${righe.length === 1 ? 1 : .88})"><path d="${SCUDO}" style="fill:${pieno ? '#fff' : 'var(--f)'}"/><text class="g-stencil" y="4.200" font-size="12.500" text-anchor="middle" style="fill:${pieno ? 'var(--f)' : '#fff'}">${df}</text></g>` : ''}
-${lettere}
 ${soppressa ? righeSoppressa(lato) : ''}
+${righe.map((r, i) => `<text class="g-stencil g-pedina-nome" y="${yNome[i]}" font-size="${r.s.toFixed(1)}" text-anchor="middle" style="fill:${inchiostro}">${r.t}</text>`).join('')}
+<g class="g-pedina-bassi">${df ? `<g transform="translate(${xScudo} 34) scale(1.2)"><path d="${SCUDO}" style="fill:${pieno ? '#fff' : 'color-mix(in srgb, var(--f) 80%, #000)'}"/><text class="g-stencil" y="4.600" font-size="13.500" text-anchor="middle" style="fill:${pieno ? 'color-mix(in srgb, var(--f) 72%, #000)' : '#fff'}">${df}</text></g>` : ''}
+${lettere}</g>
+<circle r="47" fill="url(#g-lucido)" pointer-events="none"/><path d="M-45.500 10A46.500 46.500 0 0 1 10-45.500" fill="none" stroke="#fffdf2" stroke-opacity=".75" stroke-width="2"/><path d="M45.500-10A46.500 46.500 0 0 1-10 45.500" fill="none" stroke="#1a1208" stroke-opacity=".35" stroke-width="2"/>
 ${rotta ? rottaSegno() : ''}
 </svg>`;
 }
@@ -111,7 +114,7 @@ const BINOCOLO = '<path d="M-23-14h14l3 8h12l3-8h14l6 25a13 13 0 01-25 5l-1-7H-1
 
 const disco = (sigla, lato, dentro, etichetta, r = 46) => {
   const pieno = lato === 1;
-  return `<svg class="g-segnalino" viewBox="-52 -52 104 107" role="img" aria-label="${etichetta}" style="${tema(sigla)};--g-fondo-segno:${pieno ? 'var(--f)' : 'var(--g-pedina-carta)'}"><circle r="${r}" cy="3" style="fill:var(--g-bordo-cartone)"/><circle r="${r}" style="fill:${pieno ? 'var(--f)' : 'var(--g-pedina-carta)'}"/><circle r="${r - 4}" fill="none" stroke="${pieno ? '#fff' : 'var(--f)'}" stroke-opacity=".35" stroke-width="1.500"/>${dentro}</svg>`;
+  return `<svg class="g-segnalino" viewBox="-52 -52 104 107" role="img" aria-label="${etichetta}" style="${tema(sigla)};--g-fondo-segno:${pieno ? 'var(--f)' : 'var(--g-pedina-carta)'}"><circle r="${r}" cy="6" fill="#6d5b40"/><circle r="${r}" cy="4" style="fill:var(--g-bordo-cartone)"/><circle r="${r}" style="fill:${pieno ? 'var(--f)' : 'var(--g-pedina-carta)'}"/><circle r="${r - 4}" fill="none" stroke="${pieno ? '#fff' : 'var(--f)'}" stroke-opacity=".35" stroke-width="1.500"/>${dentro}</svg>`;
 };
 
 /** Control marker: binoculars on the explored side, the faction emblem on the controlled side. */
@@ -135,11 +138,13 @@ export function iniziativa(sigla, lato) {
   return disco(sigla, lato, `<g style="fill:${c}">${foglie.join('')}</g><path d="M-10 33q10 8 20 0" fill="none" stroke-width="3.500" stroke-linecap="round" style="stroke:${c}"/>${emblema(sigla, c, fondo, 0, -1, 34)}`, 'iniziativa', 49);
 }
 
-/** Where recruits enter: a rounded square with ALL or the letters of the squads. */
+/** Where recruits enter: a rounded square with an arrow coming in, and under it ALL or the letter of the squad. */
 export function entrata(sigla, lato, squadre) {
   const pieno = lato === 1, c = pieno ? '#fff' : 'var(--f)';
-  const dentro = !squadre || squadre === 3 ? `<text class="g-stencil" y="11" font-size="31" text-anchor="middle" style="fill:${c}">ALL</text>` : lettera(0, 0, squadre).replace('r="8.200"', 'r="20"').replace('y="4.300" font-size="12"', 'y="10" font-size="28"').replace('r="20" style', 'r="20" style');
-  return `<svg class="g-segnalino" viewBox="-52 -52 104 107" role="img" aria-label="entrata" style="${tema(sigla)}"><rect x="-42" y="-39" width="84" height="84" rx="13" style="fill:var(--g-bordo-cartone)"/><rect x="-42" y="-42" width="84" height="84" rx="13" style="fill:${pieno ? 'var(--f)' : 'var(--g-pedina-carta)'}"/>${dentro}</svg>`;
+  const chi = !squadre || squadre === 3 ? `<text class="g-stencil" y="33" font-size="33" text-anchor="middle" style="fill:${c}">ALL</text>` : lettera(0, 21, squadre, 19);
+  const freccia = `<path d="M-10-36H10V-19H23L0 3-23-19H-10z" style="fill:${c}"/>`;
+  const titolo = !squadre || squadre === 3 ? 'Da qui entrano le reclute' : `Da qui entrano le reclute della squadra ${{ 1: 'A', 2: 'B', 4: 'C' }[squadre] ?? ''}`;
+  return `<svg class="g-segnalino g-entrata" viewBox="-52 -52 104 107" role="img" aria-label="entrata" style="${tema(sigla)}"><title>${titolo}</title><rect x="-43" y="-40" width="86" height="87" rx="14" style="fill:var(--g-bordo-cartone)"/><rect x="-43" y="-43" width="86" height="87" rx="14" style="fill:${pieno ? 'var(--f)' : 'var(--g-pedina-carta)'}"/>${freccia}${chi}</svg>`;
 }
 
 /** Objective: swallow-tailed flag, the number in a circle with as many rings as points. */
@@ -165,7 +170,7 @@ export function mina(sigla, lato, sq = 0) {
   return `<svg class="g-segnalino" viewBox="-50 -50 100 106" role="img" aria-label="mina" style="${tema(sigla)}"><path d="${esa}" transform="translate(0 3)" style="fill:var(--g-bordo-cartone)"/><path d="${esa}" style="fill:${fondo}"/><circle r="31" fill="none" stroke-width="3" style="stroke:${c}" stroke-opacity=".5"/><circle r="23" fill="none" stroke-width="3" style="stroke:${c}"/><circle r="14" fill="#1b1d22"/><text class="g-stencil" y="7" font-size="20" text-anchor="middle" fill="#fff">1</text>${lettera(22, -18, sq)}</svg>`;
 }
 
-export const fumo = () => `<svg class="g-segnalino" viewBox="-52 -52 104 107" role="img" aria-label="fumo, Difesa +2"><circle r="44" cy="3" style="fill:var(--g-bordo-cartone)"/><circle r="44" fill="url(#g-nube)"/><g fill="#c9ced4" opacity=".35"><circle cx="-17" cy="-10" r="17"/><circle cx="12" cy="-18" r="14"/><circle cx="18" cy="12" r="18"/><circle cx="-10" cy="17" r="13"/></g><text class="g-stencil" y="10" font-size="31" text-anchor="middle" fill="#fff">+2</text></svg>`;
+export const fumo = () => `<svg class="g-segnalino" viewBox="-52 -52 104 107" role="img" aria-label="fumo, Difesa +2"><circle r="44" cy="3" style="fill:var(--g-bordo-cartone)"/><circle r="44" fill="url(#g-nube)"/><g fill="#c9ced4" opacity=".35"><circle cx="-17" cy="-10" r="17"/><circle cx="12" cy="-18" r="14"/><circle cx="18" cy="12" r="18"/><circle cx="-10" cy="17" r="13"/></g><circle r="22" fill="#23262c" opacity=".92"/><text class="g-stencil" y="10" font-size="29" text-anchor="middle" fill="#fff">+2</text></svg>`;
 
 /** Beacon or generator: a square with an antenna; the stars on a beacon are written on it. */
 export function faro(stelle = 0) {
@@ -178,7 +183,7 @@ export const reliquia = () => `<svg class="g-segnalino" viewBox="-52 -52 104 107
 export function stella(punti) {
   const punte = Array.from({ length: 16 }, (_, i) => { const r = i % 2 ? 34 : 47, a = i * Math.PI / 8; return `${(r * Math.sin(a)).toFixed(1)},${(-r * Math.cos(a)).toFixed(1)}`; }).join(' ');
   const s = punti >= 6 ? 1 : .72;
-  return `<svg class="g-segnalino" viewBox="-52 -52 104 107" role="img" aria-label="${punti} punti vittoria"><g transform="scale(${s})"><polygon points="${punte}" transform="translate(0 3)" style="fill:var(--g-bordo-cartone)"/><polygon points="${punte}" fill="#f0a81f"/><circle r="24" fill="#f9c04a"/><text class="g-stencil" y="12" font-size="34" text-anchor="middle" fill="#7a4a05">${punti}</text></g></svg>`;
+  return `<svg class="g-segnalino" viewBox="-52 -52 104 107" role="img" aria-label="${punti} punti vittoria"><g transform="scale(${s})"><polygon points="${punte}" transform="translate(0 3)" style="fill:var(--g-bordo-cartone)"/><polygon points="${punte}" fill="#f0a81f"/><circle r="24" fill="#f9c04a"/><text class="g-stencil" y="12" font-size="34" text-anchor="middle" fill="#5a3603">${punti}</text></g></svg>`;
 }
 
 export function markerlight(lato = 0, sigla = 'TAU') {

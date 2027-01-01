@@ -80,7 +80,8 @@ await pagina.goto(S.locale);
 await pagina.evaluate(async () => {
   const [c, s, m] = await Promise.all([import('/carte.js'), import('/segnalini.js'), import('/mappa.js')]);
   await Promise.all([c.preparaCarte(), s.preparaSegnalini()]);
-  window.disegna = (caso, stato) => {
+  // the tiles get their picture a moment after the map is drawn: wait for it, so what is compared is what is seen
+  window.disegna = async (caso, stato) => {
     document.querySelector('#prova-mappa')?.remove();
     const box = document.createElement('div');
     box.id = 'prova-mappa';
@@ -88,6 +89,7 @@ await pagina.evaluate(async () => {
     document.body.append(box);
     const mappa = m.creaMappa(box, caso.mappa, { carte: caso.carte, sigle: caso.sigle, seme: caso.scenario });
     mappa.aggiorna(stato);
+    while (document.documentElement.dataset.dipinge) await new Promise((ok) => setTimeout(ok, 10));
     // what the eye sees: without the words for the screen reader and the classes of the entrance animation
     return box.querySelector('svg').innerHTML.replace(/<title>[\s\S]*?<\/title>/g, '').replace(/ g-nuovo/g, '').replace(/aria-label="[^"]*"/g, '');
   };
@@ -96,7 +98,7 @@ let passati = 0;
 for (const g of GETTONI) {
   const caso = trovati.get(g.nome);
   if (!caso) { console.log(`✗ ${g.nome}: mai visto in ${partite} partite`); continue; }
-  const [a, b, c] = await pagina.evaluate(([caso]) => [window.disegna(caso, caso.senza), window.disegna(caso, caso.con), window.disegna(caso, caso.con)], [caso]);
+  const [a, b, c] = await pagina.evaluate(async ([caso]) => [await window.disegna(caso, caso.senza), await window.disegna(caso, caso.con), await window.disegna(caso, caso.con)], [caso]);
   const chi = `${caso.sigle.join('-')}, scenario ${caso.scenario}`;
   if (b !== c) console.log(`✗ ${g.nome}: la stessa posizione si disegna in due modi (la prova non vale) — ${chi}`);
   else if (a === b) console.log(`✗ ${g.nome}: sulla mappa non si vede — ${chi}`);

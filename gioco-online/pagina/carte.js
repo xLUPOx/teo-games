@@ -63,6 +63,12 @@ export function carta(sigla, id, { nera = false } = {}) {
   return modello(`${sigla}:${id}:${nera && mappa[sigla].nere[id] !== undefined}`, sigla, () => htmlCarta(sigla, id, nera));
 }
 
+/** The first card of a faction as the cards page lists them, its hero: for the title screen. */
+export function primaCarta(sigla) {
+  const fz = fazione(sigla);
+  return modello(`raccolta:${sigla}:0`, sigla, () => F.card(fz.cards[0], 0));
+}
+
 /** Every card of a faction as the cards page lists them, plus Fog of War and Low Morale: for the documents panel. */
 export function raccolta(sigla) {
   const fz = fazione(sigla);

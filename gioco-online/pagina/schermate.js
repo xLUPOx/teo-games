@@ -1,5 +1,5 @@
 // The screens before and after the table: home, new game, waiting room, preparation, saved games, the end.
-import { carta, colori, nomeFazione } from './carte.js';
+import { carta, primaCarta, colori, nomeFazione, SIGLE } from './carte.js';
 import * as S from './segnalini.js';
 import { creaMappa } from './mappa.js';
 import { d10 } from './dadi.js';
@@ -28,7 +28,15 @@ export function home(ctx) {
   if (ctx.soloBot) menu.append(da('<p class="g-tenue">Qui si gioca contro il bot e le partite restano in questo browser. Per giocare con un amico serve il programma da scaricare.</p>'));
   if (ctx.ultima) menu.append(bottone('Riprendi l’ultima partita', () => ctx.entra(ctx.ultima), 'g-bottone-2'));
   menu.append(bottone('Regolamento e carte', () => ctx.documenti('rulebook'), 'g-bottone-2'));
-  return pagina('g-home', barraModi(), da(titolo(ctx.nomeGioco, 'Due mazzi, una mappa di caselle quadrate, i dadi da dieci. Prototipo non ufficiale.')), menu);
+  return pagina('g-home', barraModi(), da(titolo(ctx.nomeGioco, 'Due mazzi, una mappa di caselle quadrate, i dadi da dieci. Prototipo non ufficiale.')), menu, ventaglio());
+}
+
+// a hand of five heroes under the menu, each time from five different factions: only to be looked at
+function ventaglio() {
+  const box = da('<div class="g-ventaglio" aria-hidden="true"></div>');
+  const sigle = [...SIGLE].sort(() => Math.random() - .5).slice(0, 5);
+  box.append(...sigle.map((s) => primaCarta(s)));
+  return box;
 }
 
 /** The first thing a friend sees with their link: just their name and one button. */

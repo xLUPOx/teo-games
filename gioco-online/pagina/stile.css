@@ -27,7 +27,7 @@
   --g-sqA: #3d6b32;
   --g-sqB: #a1302a;
   --g-sqC: #2a7197;
-  --g-bandiera: #a9762f;
+  --g-bandiera: #86591c;
   --g-nero: #1b1d22;
   --g-raggio: .7rem;
   --g-raggio-piccolo: .4rem;
@@ -64,7 +64,7 @@
   --g-banda-4: #8a5200;
   --g-riquadro-2: #cfdbe8;
   --g-sqA: #1f5fa8;
-  --g-sqB: #b35a00;
+  --g-sqB: #9c4e00;
   --g-sqC: #111318;
   --g-valido: #005fb8;
   --g-errore: #a34d00;
@@ -149,9 +149,10 @@ textarea.g-campo { min-height: 4.5rem; resize: vertical; }
 @keyframes g-sali { from { opacity: 0; transform: translateY(.8rem); } }
 
 /* pieces and tiles */
-.g-pedina, .g-segnalino, .g-obiettivo { display: block; width: 100%; height: auto; overflow: visible; filter: var(--g-ombra-pedina); }
-.g-righe-1 { fill: var(--f); opacity: .3; }
-.g-righe-2 { fill: #fff; opacity: .42; }
+.g-pedina, .g-segnalino, .g-obiettivo { display: block; width: 100%; height: auto; overflow: visible; }
+.g-segnalino, .g-obiettivo { filter: var(--g-ombra-pedina); }
+.g-righe-1 { fill: var(--f); opacity: .17; }
+.g-righe-2 { fill: #000; opacity: .3; }
 .g-tessera { display: block; width: 100%; height: 100%; }
 .g-d10, .g-fato { display: block; width: 100%; height: auto; overflow: visible; }
 :root[data-tema="scuro"] .g-d10-corpo { stroke: #8a867a; stroke-width: 2; }
@@ -160,8 +161,6 @@ textarea.g-campo { min-height: 4.5rem; resize: vertical; }
 .g-fato-wrath { color: #b3261e; }
 .g-fato-strat { color: #96650a; }
 .g-fato-warp { color: #6b3fa0; }
-.g-gira { animation: g-scuoti .14s linear infinite; }
-@keyframes g-scuoti { 25% { transform: rotate(-9deg) translateY(-2px); } 75% { transform: rotate(9deg) translateY(2px); } }
 .g-dorso { display: block; width: 100%; height: auto; border-radius: 6%; box-shadow: var(--g-ombra); }
 .g-emblema .d, .g-emblema .m, .g-emblema .r { fill: var(--g-emblema); }
 .g-emblema .h { fill: var(--g-emblema-fondo); }

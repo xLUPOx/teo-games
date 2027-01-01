@@ -5,6 +5,8 @@ import { creaMappa } from './mappa.js';
 import { carta, celle, nomeSullaCarta, colori, nomeFazione, scheda } from './carte.js';
 import * as S from './segnalini.js';
 import { d10, fato, tira } from './dadi.js';
+import { fotografa, muovi, giocata, gira } from './animazioni.js';
+import { suona } from './suoni.js';
 import * as P from './parole.js';
 import * as C from './scelte.js';
 import { finestra, chiudi as chiudiFinestra, da, testo } from './finestre.js';
@@ -198,7 +200,7 @@ export function creaTavolo(radice, ctx) {
         sel = null;
         return disegna();
       }
-      if (h.tipo === 'pezzo') return flash('Per attaccare: prima tocca una tua carta, poi l’azione.');
+      if (h.tipo === 'pezzo') return flash(`${nomeUnita(h.lato, h.u)} di ${nome(h.lato)}. Per attaccare: prima tocca una tua carta, poi l’azione.`);
       if (sel?.armato) return flash('Ora tocca l’azione da potenziare, sulla carta.');
       if (sel) return flash('Prima tocca un’azione sulla carta.');
       return flash('Tocca una carta della tua mano, o una tua pedina.');
@@ -226,7 +228,7 @@ export function creaTavolo(radice, ctx) {
     avanza();
   });
   // while the dice are on screen a click closes their result, or says that they are still rolling
-  let chiudiEsito = null;
+  let chiudiEsito = null, tiroChiuso = -1e9;
   function dadiInScena() {
     if (!q('.g-sopra-mappa').dataset.animazione) return false;
     if (chiudiEsito) chiudiEsito(); else flash('I dadi stanno rotolando…');
@@ -485,9 +487,12 @@ export function creaTavolo(radice, ctx) {
   function disegnaDock() {
     const dock = q('.g-dock');
     const d = domandaMia();
-    if (d && (d.tipo === 'perdita' || d.tipo === 'evacuazione')) return dockScelta(dock, d);
+    // the other player's card, shown in this column, leaves as soon as the column is needed
+    const sgombra = () => q('.g-centro > .g-giocata')?.remove();
+    if (d && (d.tipo === 'perdita' || d.tipo === 'evacuazione')) { sgombra(); return dockScelta(dock, d); }
     // while dice wait to be rolled, or the game asks for a tile or a piece, the card steps aside
     if (!sel || spettatore || tiroAperto() || d) { dock.hidden = true; dock.replaceChildren(); dock.dataset.firma = ''; return; }
+    sgombra();
     dock.hidden = false;
     const def = defCarta(io, sel.carta);
     const firma = `${sel.carta}|${def.nome}`;
@@ -679,7 +684,7 @@ export function creaTavolo(radice, ctx) {
     const box = q('.g-avversario');
     const l = stato().lati[altro], p = vista.posti[altro];
     box.style.cssText = colori(sigle[altro]);
-    box.innerHTML = `<div class="g-fazione-nome"><span class="g-pallino${p.connesso ? ' g-acceso-si' : ''}" title="${p.connesso ? 'collegato' : 'non collegato'}"></span><b>${testo(nome(altro))}</b><span>${nomeFazione(sigle[altro])}${p.bot ? ' · bot' : ''}</span></div><div class="g-mano-sua"></div><div class="g-pile-sue"></div>`;
+    box.innerHTML = `<div class="g-fazione-nome"><span class="g-pallino${p.connesso ? ' g-acceso-si' : ''}" title="${p.connesso ? 'collegato' : 'non collegato'}"></span><b>${testo(nome(altro))}</b><span>${nomeFazione(sigle[altro])}${p.bot ? ' · bot' : ''}</span>${statoStretto()}</div><div class="g-mano-sua"></div><div class="g-pile-sue"></div>`;
     const mano = box.querySelector('.g-mano-sua');
     if (spettatore && l.mano) for (const k of l.mano) {
       const b = da(`<button class="g-carta-mini" aria-label="${testo(carte.fazioni[altro].carte[k].nome)}"></button>`);
@@ -691,6 +696,16 @@ export function creaTavolo(radice, ctx) {
     }
     if (!l.nMano) mano.append(da('<span class="g-tenue">nessuna carta in mano</span>'));
     disegnaPile(box.querySelector('.g-pile-sue'), altro);
+  }
+
+  // on a phone the side panel is closed: round, points, initiative and your Fate Die are said here
+  function statoStretto() {
+    const s = stato();
+    const punti = (i) => { const t = mappaDati.obiettivo[i], l = s.lati[i]; return `<span class="g-numero">${l.punti}${t > 0 && t < 90 ? `/${t}` : ''}</span>${l.stelle ? ` <span title="punti vittoria">★${l.stelle}</span>` : ''}`; };
+    const iniz = (i) => (s.iniziativa === i ? `<i class="g-mini" title="ha l’iniziativa">${S.iniziativa(sigle[i], i)}</i>` : '');
+    const coperto = vista.dadoCoperto?.[io];
+    const dado = spettatore ? '' : `<i class="g-mini g-mini-dado" title="il tuo Fate Die: ${coperto ? 'da tirare' : P.DADO[s.lati[io].dado]}">${fato(coperto ? null : s.lati[io].dado)}</i>`;
+    return `<div class="g-stato-stretto"><b class="g-stencil">Round ${s.round}</b><span>${spettatore ? testo(nome(io)) : 'tu'} ${punti(io)}${iniz(io)}</span><span>${testo(nome(altro))} ${punti(altro)}${iniz(altro)}</span>${dado}</div>`;
   }
 
   function disegnaPile(box, lato) {
@@ -838,14 +853,18 @@ export function creaTavolo(radice, ctx) {
     // the button keeps its place, unseen: the second click of a double click must not fall through to the map
     box.querySelector('.g-tira')?.style.setProperty('visibility', 'hidden');
     const dadi = [...box.querySelectorAll('.g-dado')];
-    await Promise.all(t.valori.map((v, i) => tira(dadi[i], (x) => d10(x), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], v, 420 + i * 120).then(() => { dadi[i].innerHTML = d10(v, { esito: P.dadoColpisce(v, t.serve) ? 'g-dado-colpisce' : 'g-dado-manca' }); })));
+    suona('dadi');
+    await Promise.all(t.valori.map((v, i) => tira(dadi[i], d10, v, 620 + i * 140).then(() => { dadi[i].innerHTML = d10(v, { esito: P.dadoColpisce(v, t.serve) ? 'g-dado-colpisce' : 'g-dado-manca' }); })));
     box.classList.add('g-mostrato');
     box.append(da(`<p class="g-esito ${t.colpito ? 'g-colpito' : 'g-mancato'}">${t.colpito ? 'Colpito!' : 'Mancato'}</p>`));
+    suona(t.colpito ? 'colpito' : 'mancato');
+    if (t.colpito && t.u >= 0) mappa.colpo(t.lato, t.u);
     // time to read the result: "reduce motion" stills the dice, it does not shorten this. A click closes it at once,
     // but not the second one of a double click on «Tira»
     await new Promise((ok) => { const fine = () => { clearTimeout(k); chiudiEsito = null; ok(); }; const k = setTimeout(fine, 1100); chiudiEsito = fine; box.addEventListener('click', (e) => { if (e.detail < 2) fine(); }); });
     delete sopra.dataset.animazione;
     box.remove();
+    tiroChiuso = performance.now();
   }
 
   // ---------------------------------------------------------------- what to do now
@@ -931,9 +950,10 @@ export function creaTavolo(radice, ctx) {
   }
 
   // ---------------------------------------------------------------- what happens between two views
+  // on the header, not on the map: for a second it covers the opponent's cards and nothing that is being played
   function striscia(html, classe = '', ms = 1500) {
     const s = da(`<div class="g-striscia ${classe}">${html}</div>`);
-    q('.g-mappa-box').append(s);
+    q('.g-su').append(s);
     const via = () => s.remove();
     s.onclick = via;
     setTimeout(via, ms);
@@ -943,14 +963,29 @@ export function creaTavolo(radice, ctx) {
     if (!a || !b) return;
     if (b.round !== a.round) striscia(`<span class="g-stencil">Round ${b.round}</span>`, 'g-striscia-round', 1300);
     if (a.fase === 'puntata' && b.fase !== 'puntata') rivelazione(b);
-    else if (b.fase === 'turno' && (a.tocca !== b.tocca || a.fase !== 'turno') && b.tocca === io && !spettatore) striscia('<span class="g-stencil">Il tuo turno</span>', 'g-striscia-turno', 1200);
+    else if (b.fase === 'turno' && (a.tocca !== b.tocca || a.fase !== 'turno') && b.tocca === io && !spettatore) { striscia('<span class="g-stencil">Il tuo turno</span>', 'g-striscia-turno', 1200); suona('turno'); }
+    const mossa = v.ultimaMossa;
+    if (mossa && mossa.n !== (prima.ultimaMossa?.n ?? 0) && mossa.carta >= 0 && (spettatore || mossa.lato !== io)) { mostraGiocata(mossa); suona('carta'); }
+    const posti = (s) => s.lati.map((l) => l.pedine.map((p) => `${p.u}@${p.t}`).join()).join('|');
+    const segni = (s) => s.lati.map((l) => [l.segni.join(''), l.portali.join(), l.mine.join(), l.fumo.join()].join('/')).join('|');
+    if (posti(a) !== posti(b)) suona('pedina');
+    if (segni(a) !== segni(b)) suona('segnalino');
     for (const i of [0, 1]) if (prima.dadoCoperto?.[i] && !v.dadoCoperto?.[i]) {
       requestAnimationFrame(() => {
         const f = q('.g-lato-giocatori').children[i === io ? 1 : 0]?.querySelector('.g-fato-suo');
         const s = f?.querySelector('svg');
-        if (s) { const box = da('<span class="g-fato-gira"></span>'); s.replaceWith(box); tira(box, (x) => fato(x), [0, 1, 2, 0, 1, 2], v.stato.lati[i].dado, 600); }
+        if (s) { const box = da('<span class="g-fato-gira"></span>'); s.replaceWith(box); tira(box, fato, v.stato.lati[i].dado, 750); }
       });
     }
+  }
+  // the other player's card turns up beside the map, with the action they took marked on it
+  function mostraGiocata(m) {
+    const nera = defCarta(m.lato, m.carta) !== carte.fazioni[m.lato].carte[m.carta];
+    const c = carta(sigle[m.lato], m.carta, { nera });
+    celle(c).righe.find((r) => r.nome === nomeSullaCarta(m.azione, c))?.el.classList.add('g-cella-scelta');
+    // in the column of my own card when that is free, else small in a corner of the map
+    const dock = q('.g-dock'), libera = !dock.childElementCount && dock.offsetWidth > 180;
+    giocata(q(libera ? '.g-centro' : '.g-mappa-box'), c, q(m.lato === io ? '.g-mano' : '.g-mano-sua')?.getBoundingClientRect());
   }
   function rivelazione(s) {
     const box = da('<div class="g-rivela"></div>');
@@ -964,22 +999,31 @@ export function creaTavolo(radice, ctx) {
     const velo = da('<div class="g-velo-leggero"></div>');
     velo.append(box);
     q('.g-mappa-box').append(velo);
+    gira([...box.querySelectorAll('.tue')]);
+    suona('carte', 2);
     const via = () => velo.remove();
     velo.onclick = via;
     setTimeout(via, 2600);
   }
 
   async function mostra(v) {
+    // two rolls in a row: the next window opens a moment after the first has closed, even with motion reduced, or
+    // the click that closed the first would seem to have done nothing
+    const altroTiro = v.tiro || (v.ultimoTiro && v.ultimoTiro.n !== visto.tiro);
+    const manca = tiroChiuso + 300 - performance.now();
+    if (altroTiro && manca > 0) await new Promise((ok) => setTimeout(ok, manca));
     const prima = vista;
     if (v.ultimoTiro && prima?.stato && v.ultimoTiro.n !== visto.tiro) { visto.tiro = v.ultimoTiro.n; await animaTiro(v.ultimoTiro); }
     else if (v.ultimoTiro) visto.tiro = v.ultimoTiro.n;
+    const foto = prima?.stato && v.stato ? fotografa(el) : null;
     vista = v;
     libera();
     if (prima && (prima.fase !== v.fase || prima.stato?.tocca !== v.stato?.tocca || prima.stato?.round !== v.stato?.round)) { sel = null; attorePrima = -1; confermaFine = 0; }
     if (sel?.opzione && prima && v.seq !== prima.seq) { sel = { carta: sel.carta, indice: sel.indice, azione: null, fatte: [] }; attorePrima = -1; }
     disegna();
+    if (foto) { const m = muovi(el, foto); if (m.arrivate) suona('carte', m.arrivate); if (m.lasciate) suona('carta'); }
     if (prima) eventi(prima, v);
-    if (v.fase === 'fine' && !v.tiro && !finitaMostrata) { finitaMostrata = true; setTimeout(() => ctx.finita(v), 900 * PAUSA()); }
+    if (v.fase === 'fine' && !v.tiro && !finitaMostrata) { finitaMostrata = true; suona(spettatore || v.stato.vincitore === io ? 'vittoria' : 'sconfitta'); setTimeout(() => ctx.finita(v), 900 * PAUSA()); }
   }
   async function smaltisci() {
     occupato = true;

@@ -98,6 +98,14 @@ Il 1° gennaio un’altra chat ha portato nel simulatore del Project sei di ques
 - **Muster con la prima pedina fuori.** Il rulebook dice che le carte arrivano in mano «come Support»: Support prende solo Troop, quindi non puoi prendere la carta del Commissar. Va bene?
 - **Partite salvate.** Quelle della 0.3.0 possono non riaprirsi se dentro era capitato uno dei casi cambiati.
 
+## Giro 4: scelte prese senza chiedere
+
+- **Suoni.** Li crea il programma: il pacchetto Kenney «Casino Audio» (CC0) da qui non si scarica. Se lo vuoi, allega lo zip e li sostituisco.
+- **Paesaggi.** L’ambiente di ogni scenario (sotterraneo, santuario, fango, cenere…) l’ho scelto dal suo racconto. È solo disegno: Copertura, colline e tessere non attraversabili sono quelle dello scenario book.
+- **Pedine piccole.** Quando il nome non si leggerebbe restano disegno, Difesa e lettera della squadra; il nome si vede toccando la pedina.
+- **Carta dell’avversario.** Si vede per meno di due secondi mentre la gioca (era già scritta nel registro).
+- **Prima schermata.** Sotto i bottoni c’è un ventaglio di cinque tue carte (l’eroe di cinque fazioni a caso), solo da guardare. Le carte non sono toccate.
+
 ## Domande
 
 - **La tua pagina delle carte** nel glossario dice ancora che il Bolster 4 dei generali prende fino a 4 carte Troop oppure 1 Leader. Rulebook e gioco ora dicono «in qualunque misto». **Vuoi che aggiorni la frase nella tua pagina?**

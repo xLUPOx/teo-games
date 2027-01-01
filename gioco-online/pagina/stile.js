@@ -4,6 +4,7 @@ import { applicaModi, interruttori } from './modi.js';
 import { preparaCarte, carta, scheda, nomeFazione } from './carte.js';
 import * as S from './segnalini.js';
 import { tessera } from './tessere.js';
+import { DISEGNI, COLLINE, INVALICABILI, LUOGHI, BIOMI, BIOMA_DI_SCENARIO, riempi } from './pittura.js';
 import { d10, fato } from './dadi.js';
 
 applicaModi();
@@ -93,9 +94,19 @@ for (const sigla of FAZIONI) pezzo(g, S.dorso(sigla), nomeFazione(sigla));
 g = sezione('Carte e schede', 'g-banda-2');
 for (const el of [carta('SM', 0), carta('CHA', 0, { nera: true }), scheda('ORK')]) { const d = document.createElement('div'); d.className = 'g-prova-carta'; d.append(el); g.append(d); }
 
-g = sezione('Tessere', 'g-banda-4');
-const tessere = [...[0, 1, 2, 3].flatMap((cop) => [1, 2, 3].map((s) => ({ cop, seme: cop * 10 + s, nome: 'ABC'[s - 1] + (cop + 1) }))), { cop: 3, collina: true, seme: 51, nome: 'C3' }, { cop: 1, collina: true, seme: 52, nome: 'D2' }, { invalicabile: true, seme: 61, nome: 'C4' }, { invalicabile: true, seme: 62, nome: 'D1' }];
-for (const t of tessere) pezzo(g, `<div style="aspect-ratio:1">${tessera(t)}</div>`, t.invalicabile ? 'invalicabile' : t.collina ? 'collina' : `copertura ${t.cop}`, 'g-prova-grande');
+// the tiles: six layouts for each Cover, hills, what cannot be crossed, the places and the landscape of each scenario
+const tassello = (t, sotto) => pezzo(g, `<div style="aspect-ratio:1">${tessera(t)}</div>`, sotto, 'g-prova-grande g-prova-tessera');
+for (let cop = 0; cop < 4; cop++) {
+  g = sezione(`Tessere · copertura ${cop}`, 'g-banda-4');
+  DISEGNI[cop].forEach((nome, d) => tassello({ cop, disegno: d, seme: 11 + cop * 7 + d, nome: 'ABCDEF'[d] + (cop + 1) }, nome));
+}
+g = sezione('Tessere · colline e invalicabili', 'g-banda-4');
+COLLINE.forEach((nome, d) => tassello({ cop: [0, 2, 3][d], collina: true, disegno: d, seme: 51 + d, bioma: ['campi', 'fango', 'vetro'][d], nome: 'C' + (d + 1) }, `collina · ${nome}`));
+INVALICABILI.forEach((nome, d) => tassello({ invalicabile: true, disegno: d, seme: 61 + d, bioma: ['rovine', 'deposito', 'relitto', 'piazza'][d], nome: 'D' + (d + 1) }, `invalicabile · ${nome}`));
+g = sezione('Tessere · luoghi degli obiettivi', 'g-banda-4');
+LUOGHI.forEach((luogo, i) => tassello({ cop: 1, disegno: i % 6, luogo, seme: 5 + i, bioma: Object.values(BIOMA_DI_SCENARIO)[i % 15], nome: 'E' + (i + 1) }, luogo));
+g = sezione('Tessere · il paesaggio di ogni scenario', 'g-banda-4');
+for (const [n, b] of Object.entries(BIOMA_DI_SCENARIO)) tassello({ cop: 2, disegno: 0, seme: 70 + Number(n), bioma: b, nome: 'F' + n }, `${n} · ${BIOMI[b].nome}`);
 
 g = sezione('Dadi');
 for (const v of [null, 1, 6, 10]) pezzo(g, d10(v), v === null ? 'da tirare' : `${v}`);
@@ -110,4 +121,5 @@ g.insertAdjacentHTML('beforeend', `
   <div class="g-riquadro g-riquadro-verde" style="max-width:24rem">Tocca a te: scegli un’azione su una carta.</div>
   <input class="g-campo" style="max-width:16rem" placeholder="Il tuo nome">
   <div class="g-finestra" style="max-width:26rem"><h3 class="g-banda">Finestra</h3><div class="g-finestra-corpo">Testo di una finestra: scarti, riserva, documenti, modulo di fine partita.</div></div>`);
+riempi(document.body);
 document.body.dataset.pronto = 'si';

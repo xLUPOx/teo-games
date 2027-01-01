@@ -23,7 +23,7 @@ for (const [misura, viewport] of Object.entries(MISURE)) {
     const p = await contesto.newPage();
     p.setDefaultTimeout(8000);
     p.on('pageerror', (e) => errori.push(`${misura} ${modo}: ${e.message}`));
-    const scatta = (n) => p.screenshot({ path: join(dir, `${misura}-${modo}-${n}.png`) });
+    const scatta = async (n) => { await p.waitForFunction(() => !document.documentElement.dataset.dipinge); await p.screenshot({ path: join(dir, `${misura}-${modo}-${n}.png`) }); };
     await p.goto(`${S.locale}/?chiave=${S.chiave}`);
     await p.getByRole('button', { name: 'Nuova partita' }).waitFor();
     await scatta('1-home');

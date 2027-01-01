@@ -298,6 +298,50 @@ Fatto, con il risultato:
 - Resto delle prove nel browser: `tiro` 14/14, `controlli_mirati` 6/6, `gioca_in_tre` 1, 2, 4 11/11, `uscita_e_documenti` 16/16, `sicurezza` 29/29, `senza_websocket` 5/5, `gettoni` 18/18, `artifact` 11/11, `contro_bot` 25 partite (15 scenari con SM, le altre otto fazioni, TYR e AM anche sul 15) 5/5; `schermate.mjs` 72 senza errori.
 - Consegnato: `undaunted40k.zip` (783 KB; partita contro il bot dalla copia scompattata 5/5); artifact «Undaunted 40K» aggiornato, versione `1798778660-222c`.
 
-## Giro 4 · Bellezza · DA FARE
+## Giro 4 · Bellezza · FATTO (1 gennaio)
 «Almeno 5 disegni diversi di tessera per ogni valore di Copertura, più colline, tessere non attraversabili e luoghi speciali; pezzi con spessore e ombra; dadi, carte che si muovono, suoni. Chiedimi qui i permessi per gli strumenti. Voglio una grafica molto curata, non quella minima.»
 Prova: `/stile` nelle tre modalità, testo con contrasto almeno 4,5 a 1, simulazione dei tre tipi di daltonismo. In più le voci 7 e 8 dell’elenco del giro 3.
+
+Fatto:
+- Tessere dipinte dal programma (`pagina/pittura.js`): 6 disegni per ogni Copertura, 3 colline, 4 invalicabili, 13 luoghi degli obiettivi, un paesaggio per scenario (14 ambienti), ogni tessera con un suo tono. Si dipingono un attimo dopo il clic (prima il clic su una partita nuova rispondeva in 254 ms).
+- Pedine con spessore, ombra e bisello; dadi d10 e Fate Die in 3D (`dadi.js`); carte che vanno da mazzo, mano, giocate e scarti, carta dell’avversario mostrata mentre la gioca, scoppio sul colpo (`animazioni.js`); suoni fatti dal programma, si spengono col bottone «Suoni» (`suoni.js`). Nessun file esterno, nessuno strumento a pagamento.
+- Pedine troppo piccole per il nome: disegno grande, Difesa e lettera. Segni d’ingresso con la freccia. Telefono: round, punti, iniziativa e Fate Die in alto, mazzi su una riga. Toccando una pedina nemica la riga ne dice il nome.
+- Striscia del round e del turno sopra l’intestazione. Ventaglio di cinque eroi (tue carte, non toccate) nella prima schermata.
+- Trovato dalle prove e corretto: tra due tiri di fila il tocco che chiudeva il primo sembrava perso, perché la finestra dopo era identica. Ora si chiude un attimo prima di riaprirsi.
+
+### Fine giro 4 · prove (1 gennaio)
+| prova | risultato |
+|---|---|
+| `bellezza.mjs` | 26/26 (disegni diversi tra loro; contrasto ≥ 4,5 in chiaro, scuro, daltonici e nelle tre simulazioni; colori delle squadre distinti) |
+| `giro3.mjs` | 12/12 (clic: il più lento 93 ms su 428) |
+| `tiro` · `controlli_mirati` · `gioca_in_tre` 1, 2, 4 | 14/14 · 6/6 · 11/11 ciascuna |
+| `uscita_e_documenti` · `sicurezza` · `senza_websocket` · `artifact` | 16/16 · 29/29 · 5/5 · 11/11 |
+| `gettoni` | 18/18 (ora aspetta che le tessere siano dipinte) |
+| `suoni.mjs` | 12/12: ogni suono si sente e non distorce, da spento non suona niente (ha trovato il «mancato» quasi muto, corretto) |
+| `contro_bot` | 25 partite (15 col PC, 10 col telefono): 5/5 ciascuna |
+| `schermate.mjs` | 72 schermate (chiaro, scuro, daltonici; PC e telefono), nessun errore |
+| `regole.mjs` · `rules.cpp` | 269 + 3 passano · 7128, 0 falliti |
+| `impronte` · `flusso_online` · `clicca_a_caso` · `scelte` | 200 uguali · 15 uguali · 200 finite, 0 rifiutate · 634944 mosse, 0 difetti |
+| `carte_righe` · `tre_finti` · `ricostruzione` | 0 difetti · 0 violazioni · 0 guasti |
+
+`contro_bot` sul telefono falliva «la scheda di fazione si apre» in 5 partite su 10: sul telefono la scheda sta nel menu laterale, che la prova non apriva. Ora lo apre come farebbe una persona; il controllo è lo stesso.
+Dopo le ultime rifiniture (striscia, ventaglio, pausa tra tiri) sono ripassate le prove nel browser, tutte: le altre riguardano motore e server, non toccati.
+
+### Fine giro 4 · le dieci cose più brutte viste nelle schermate
+1. Pedine piccole illeggibili nelle caselle piene e sul telefono. CORRETTO.
+2. Segni d’ingresso minuscoli. CORRETTO.
+3. Telefono: round, punti, iniziativa e Fate Die nascosti nel menu. CORRETTO.
+4. Telefono: i mazzi su tre righe. CORRETTO.
+5. La carta giocata dal bot copriva quella che stavi scegliendo. CORRETTO.
+6. Tessere tutte dello stesso tono. CORRETTO.
+7. Toccando una pedina nemica non si sapeva chi fosse. CORRETTO.
+8. La striscia del round copriva la prima fila della mappa. CORRETTO.
+9. Prima schermata mezza vuota. CORRETTO.
+10. A 1280×800 la mappa è limitata in altezza e ai lati resta spazio vuoto (peggio negli scenari alti). NON corretto: per allargarla bisogna spostare la mano di fianco alla mappa.
+
+Minore, non corretto: sul telefono la carta dell’avversario copre un angolo della mappa per meno di due secondi.
+
+Non provato: `avvia.bat` e `avvia.command`; il link pubblico da fuori; nessuna persona ha ancora giocato; i suoni li ho misurati ma non ascoltati.
+
+## Giro 5 · Online che non si rompe · DA FARE
+«Connessione persa, scheda chiusa e riaperta, due schede con lo stesso posto, rete lenta, doppio clic, programma riavviato a metà partita. Prova: in ogni caso la partita riprende dallo stesso punto.»

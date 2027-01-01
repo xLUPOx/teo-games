@@ -1,4 +1,5 @@
-// Light, dark and colour blind (on top of either). Kept for each viewer in the browser.
+// Light, dark and colour blind (on top of either), and sounds on or off. Kept for each viewer in the browser.
+import { suoniAccesi, cambiaSuoni } from './suoni.js';
 const leggi = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const scrivi = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } };
 
@@ -12,12 +13,12 @@ export function cambiaTema() { scrivi('tema', modi().tema === 'scuro' ? 'chiaro'
 export function cambiaDaltonici() { scrivi('daltonici', modi().daltonici ? 'no' : 'si'); applicaModi(); }
 
 /** The two switches, as buttons. */
-export function interruttori() {
+export function interruttori() {  // light or dark, colour blind, sounds
   const box = document.createElement('div');
   box.style.cssText = 'display:flex;gap:.5rem;flex-wrap:wrap';
   const disegna = () => {
     box.innerHTML = '';
-    for (const [testo, fai, attivo] of [[modi().tema === 'scuro' ? 'Chiaro' : 'Scuro', cambiaTema, false], ['Daltonici', cambiaDaltonici, modi().daltonici]]) {
+    for (const [testo, fai, attivo] of [[modi().tema === 'scuro' ? 'Chiaro' : 'Scuro', cambiaTema, false], ['Daltonici', cambiaDaltonici, modi().daltonici], ['Suoni', cambiaSuoni, suoniAccesi()]]) {
       const b = document.createElement('button');
       b.className = 'g-bottone g-bottone-2 g-bottone-piccolo';
       b.textContent = testo + (attivo ? ' ✓' : '');
