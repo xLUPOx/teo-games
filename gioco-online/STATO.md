@@ -273,3 +273,12 @@ Il motore, il server e `pagina/scelte.js` non sono cambiati dopo le prove che li
 10. A 1280×800, nuova partita: elenco scenari (8 su 15) e obiettivi si vedono solo scorrendo. NON corretto: si scorre normalmente.
 
 Non provato: `avvia.bat` e `avvia.command`; il link pubblico da fuori; nessuna persona ha ancora giocato.
+
+### Consegnato a fine giro 3
+- Zip `undaunted40k-giro3.zip` (783 KB): partita intera contro il bot giocata dalla copia scompattata (5/5); `avvia.sh` da lì si accende e qui dice che il link pubblico non si apre (rete chiusa).
+- Artifact «Undaunted 40K» (privato) aggiornato: https://claude.ai/artifact/UjMSotXYX4PGscHVLAeiXz, versione `1798775262-ae78`, 44 file. Si apre nel visore senza errori.
+- Sorgenti: commit `014f9df` del ramo `gioco-online`.
+
+## Giro 4 · Bellezza · DA FARE
+«Almeno 5 disegni diversi di tessera per ogni valore di Copertura, più colline, tessere non attraversabili e luoghi speciali; pezzi con spessore e ombra; dadi, carte che si muovono, suoni. Chiedimi qui i permessi per gli strumenti. Voglio una grafica molto curata, non quella minima.»
+Prova: `/stile` nelle tre modalità, testo con contrasto almeno 4,5 a 1, simulazione dei tre tipi di daltonismo. In più le voci 7 e 8 dell’elenco del giro 3.
