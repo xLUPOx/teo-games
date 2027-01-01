@@ -1,6 +1,6 @@
 // The controls that random games in the browser rarely reach: a game is played on the server until one of them is
 // offered, then a real browser does it as a person would, and the server must accept it.
-//   node prove/controlli_mirati.mjs [cartella per le schermate]
+//   node prove/controlli_mirati.mjs [cartella per le schermate] [solo i casi con queste parole nel nome]
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,7 +16,7 @@ import { chiavi, etichetta } from '../pagina/parole.js';
 const R = new URL('..', import.meta.url);
 const mazzi = ['mazzi_approvati.txt', 'correzioni_dalle_carte.txt'].map((f) => readFileSync(new URL('motore/' + f, R), 'utf8')).join('\n');
 const modulo = await WebAssembly.compile(readFileSync(new URL('motore/motore.wasm', R)));
-const [foto] = process.argv.slice(2);
+const [foto, solo] = process.argv.slice(2);
 if (foto) mkdirSync(foto, { recursive: true });
 
 // ---------------------------------------------------------------- looking for the position
@@ -89,6 +89,41 @@ const CASI = [
       }
       return null;
     } },
+  // the only choice asked in the middle of a card that random games almost never reach
+  { nome: 'Exarch con Wrath: si tocca l’unità che prende il +1', fazione: 'AEL', nemica: 'SM', tante: 300, scenari: [3, 9, 15],      // these start with Banshees and Reapers cards
+    cerca(p, v, io) {
+      const carte = p.statici().carte.fazioni[io].carte;
+      for (const x of voci(p, v, io)) {
+        if (!x.azione.su || x.def.nome !== 'Exarch') continue;
+        // two cards of two different units played this turn: the clicks that give this move, one for each card
+        const o = x.cand.find((q) => q.tt >= 0 && carte[q.tu].u >= 0 && carte[q.tt].u >= 0 && carte[q.tu].u !== carte[q.tt].u);
+        if (o) return { k: x.k, nome: x.nome, clic: [...x.clic, ...chiavi(o, io, v.stato).map((c) => ({ id: C.idBase(c) }))] };
+      }
+      return null;
+    },
+    // it does not come by itself: the Aeldari side recruits the Exarch, plays its squad's cards first and keeps it back
+    guida(p, v, io, r) {
+      const o = v.opzioni;
+      if (o?.fase !== 'turno' || v.tiro || v.domanda || v.dadoCoperto[io]) return null;
+      const carte = p.statici().carte.fazioni[io].carte, squadra = ['Howling Banshees', 'Dark Reapers', 'Warp Spiders'];
+      const ex = carte.findIndex((c) => c.nome === 'Exarch');
+      const arruola = o.opz.find((x) => x.reclute?.carte.some(([k]) => k === ex));
+      if (arruola) return { t: 'mossa', i: arruola.i, reclute: [ex] };
+      const giocate = new Set(v.stato.lati[io].giocate.map((k) => carte[k].unita));
+      const nuove = o.opz.filter((x) => squadra.includes(carte[x.carta]?.unita) && !giocate.has(carte[x.carta].unita) && !x.su);
+      const opz = squadra.filter((u) => giocate.has(u)).length < 2 && nuove.length ? nuove : o.opz.filter((x) => x.carta !== ex);
+      return mossaACaso({ ...v, opzioni: { ...o, opz } }, p.statici(), io, r);
+    },
+    async dopo(v, io, pagina) {
+      if (v.domanda?.tipo !== 'esarca' || v.domanda.chi !== io) return 'la domanda dell’Exarch non è arrivata: ' + JSON.stringify(v.domanda ?? null);
+      const riga = await pagina.locator('.g-riga').innerText();
+      if (!riga.includes('Exarch')) return `la riga non dice la domanda: ${riga}`;
+      const b = await pagina.locator(`.g-mappa [data-pezzo="${io}:${v.domanda.opzioni[1]}"]`).first().boundingBox();
+      await pagina.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      await pagina.waitForFunction((seq) => window.g.vista().seq !== seq, v.seq);
+      const poi = await pagina.evaluate(() => window.g.vista());
+      return poi.domanda ? 'dopo il clic la domanda è ancora lì' : await avviso(pagina);
+    } },
   { nome: '«Basta così» con gli Orks (Mine, una sola)', fazione: 'ORK', nemica: 'SM', cerca: cercaBasta },
   { nome: '«Basta così» con gli Aeldari (Portal)', fazione: 'AEL', nemica: 'SM', cerca: cercaBasta },
   { nome: 'Order: risponde un’altra carta della mano', fazione: 'AM', nemica: 'ORK', tante: 400,
@@ -108,7 +143,7 @@ async function posizione(caso) {
     const stessa = caso.partita !== undefined;
     const io = n % 2;
     const f = stessa ? [SIGLE[n % 9], SIGLE[(Math.floor(n / 9) + n) % 9]] : (io ? [caso.nemica, caso.fazione] : [caso.fazione, caso.nemica]);
-    const scenario = PRONTI.scenari[n % PRONTI.scenari.length];
+    const scenari = caso.scenari ?? PRONTI.scenari, scenario = scenari[n % scenari.length];
     const p = Partita.nuova(await caricaMotore(modulo), mazzi, { scenario, lato: io, contro: 'amico', nome: 'Uno', fazione: f[io] }, (stessa ? 'x' : 'mirata') + n, (stessa ? 7000 : 4000) + n);
     for (const i of [0, 1]) { p.entra(i, 'x'); p.comando(i, { t: 'fazione', fazione: f[i] }); p.comando(i, { t: 'pronto' }); }
     const r = generatore((stessa ? 5000 : 900) + n);
@@ -121,7 +156,8 @@ async function posizione(caso) {
       }
       let fatto = false;
       for (const i of [0, 1]) {
-        const m = mossaACaso(i === 0 ? viste[0] : p.vista(1), p.statici(), i, r);
+        const vista = i === 0 ? viste[0] : p.vista(1);
+        const m = (i === lato && caso.guida?.(p, vista, i, r)) || mossaACaso(vista, p.statici(), i, r);
         if (!m) continue;
         if (p.comando(i, m)?.errore) throw new Error('mossa rifiutata mentre si cercava la posizione');
         fatto = true; break;
@@ -135,9 +171,10 @@ async function posizione(caso) {
 // ---------------------------------------------------------------- doing it in the browser
 const browser = await apriBrowser();
 let passati = 0;
-for (const [i, caso] of CASI.entries()) {
+const scelti = CASI.filter((c) => !solo || c.nome.includes(solo));
+for (const [i, caso] of scelti.entries()) {
   const trovata = await posizione(caso);
-  if (!trovata) { console.log(`✗ ${caso.nome}: nessuna posizione in 60 partite`); continue; }
+  if (!trovata) { console.log(`✗ ${caso.nome}: nessuna posizione in ${caso.tante ?? 60} partite`); continue; }
   const { p, io, piano, scenario } = trovata;
   const codici = { 0: `provaUno${i}`, 1: `provaDue${i}`, s: `provaSta${i}` };
   p.dati().codici = codici;
@@ -170,7 +207,7 @@ for (const [i, caso] of CASI.entries()) {
         if (!nomi.includes(sulla)) throw new Error(`la riga ${sulla} non è sulla carta (${nomi.join(', ')})`);
         await pagina.locator('.g-dock .low .a').nth(nomi.indexOf(sulla)).click();
       } else if (c.variante) await pagina.locator('.g-dock [data-x="variante"]').getByText(c.variante, { exact: true }).click();
-      else if (c.id?.startsWith('c')) await pagina.locator('.g-dock [data-x="ripeti"].g-valida').first().click();
+      else if (c.id?.startsWith('c')) await pagina.locator(`.g-dock [data-x="ripeti"][data-k="${c.id.slice(1)}"]`).first().click();
       else if (c.id) {
         // where the mouse would go, as a person does: a piece standing on the tile takes the click for it
         const b = await pagina.locator(c.id.startsWith('p') ? `.g-mappa [data-pezzo="${c.id.slice(1)}"]` : `.g-mappa .g-casella[data-t="${c.id.slice(1)}"]`).first().boundingBox();
@@ -193,7 +230,7 @@ for (const [i, caso] of CASI.entries()) {
     const v = await pagina.evaluate(() => window.g.vista());
     if (v.seq === seq) perche = 'la mossa non è partita';
     else if (await avviso(pagina)) perche = `rifiutato: ${await avviso(pagina)}`;
-    else perche = caso.dopo?.(v, io) ?? (errori.length ? errori[0] : null);
+    else perche = (await caso.dopo?.(v, io, pagina)) ?? (errori.length ? errori[0] : null);
   } catch (e) {
     perche = e.message.split('\n')[0];
     if (foto) await pagina.screenshot({ path: join(foto, `mirata-${i}-errore.png`) });
@@ -203,6 +240,6 @@ for (const [i, caso] of CASI.entries()) {
   await contesto.close();
   await S.chiudi();
 }
-console.log(`${passati}/${CASI.length} controlli passati`);
+console.log(`${passati}/${scelti.length} controlli passati`);
 await browser.close();
-process.exit(passati === CASI.length ? 0 : 1);
+process.exit(passati === scelti.length ? 0 : 1);

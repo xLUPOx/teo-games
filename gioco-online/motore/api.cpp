@@ -193,7 +193,8 @@ static void statoJson(Js& j, const Game& g, int chi) {
 
 EXPORT("stato") const char* stato(int chi, int istantanea) { Js j; const Game& g = istantanea == -2 ? PRIMA_DELLA_DOMANDA : istantanea >= 0 && istantanea < (int)ISTANTANEE.size() ? ISTANTANEE[istantanea] : P.g; statoJson(j, g, chi); return give(j); }
 
-static void domandaJson(Js& j, const Domanda& d) { static const char* T[] = {"perdita", "guardia", "casella", "fiammata", "ascensione", "evacuazione", "bombardamento", "variante", "entrata", "gruppo"};
+static void domandaJson(Js& j, const Domanda& d) { static const char* T[] = {"perdita", "guardia", "casella", "fiammata", "ascensione", "evacuazione", "bombardamento", "variante", "entrata", "gruppo", "esarca"};
+  static_assert(sizeof T / sizeof *T == CH_BONUS + 1, "a name for every kind of question");
   j.obj().k("chi").n(d.chi).k("tipo").t(T[d.tipo]).k("ctx").n(d.ctx).k("copie").n(d.copie).k("predefinita").n(d.predef).k("opzioni").list(d.opzioni).k("eventi").n((long long)d.eventi).end(); }
 static const char* esito(bool fatto, const string& record) { Js j; j.obj().k("ok").b(true).k("fatto").b(fatto).k("record").t(record).k("annullabile").b(fatto && ANNULLABILE).k("eventi").arr(); for (size_t q = 0; q < EVENTI.size() && (fatto || q < MANCANTI[0].eventi); q++) j.c(), j.s += EVENTI[q]; j.enda(); if (!fatto) { j.k("domanda"); domandaJson(j, MANCANTI[0]); } j.end(); return give(j); }
 
@@ -254,7 +255,7 @@ EXPORT("scegli") const char* scegli(int lato, const char* mossa, const char* ris
   else if (m[0] == 'm') {
     HUMAN = P.umani; const vector<Opt> v = lista(lato); HUMAN = 0; const int q = atoi(testa.c_str()); if (q < 0 || q >= (int)v.size()) return give_error("quella mossa non c'è"); o = v[q];
     if (!via.empty()) { bool trovata = false; for (auto& x : vie(lato, o)) if ((int)via.size() == x.n) { bool uguale = true; for (int z = 0; z < x.n; z++) uguale &= x.p[z] == via[z]; if (uguale) { memcpy(o.path, x.p, 3); o.np = x.n; trovata = true; break; } } if (!trovata) return give_error("quel percorso non è possibile"); }
-    if (maschera >= 0) { if (o.k != LEAD) return give_error("solo Lead porta compagni"); const unsigned tutti = compagni(v, o); const int dest = o.path[o.np - 1]; if ((maschera & ~tutti) || P.g.crowd(lato, dest) + 1 + __builtin_popcount(maschera) > RULES.tile_limit) return give_error("quelle pedine non possono venire"); o.mask = maschera; }
+    if (maschera >= 0) { if (o.k != LEAD) return give_error("solo Lead porta compagni"); const unsigned tutti = compagni(v, o); const int dest = o.path[o.np - 1]; if (maschera & ~tutti) return give_error("quelle pedine non possono venire"); if (P.g.crowd(lato, dest) + 1 + __builtin_popcount(maschera) > RULES.tile_limit) return give_error("in quella tessera non ci stanno tutte: scegline di meno"); o.mask = maschera; }
     if (!recluteValide(lato, o, pk)) return give_error("quelle reclute non si possono prendere"); }
   else return give_error("mossa sconosciuta");
   int8_t pick[4] = {0, 0, 0, 0}; const int np = std::min<int>(pk.size(), 4); for (int z = 0; z < np; z++) pick[z] = pk[z];

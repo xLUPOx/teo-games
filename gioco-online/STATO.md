@@ -131,5 +131,31 @@ Scelte di questo giro:
 - `prove/controlli_mirati.mjs`: 5/5 (Fate Die del Chaos, bersaglio non in campo, «Basta così» con Orks e Aeldari, Order con un'altra carta).
 - Corretti giocando: la carta grande che cambiava larghezza durante l'offerta (il bottone «Offri» si spostava); bottoni di troppo quando si sceglie la carta da ripetere; bersaglio non in campo senza modo di sceglierlo; casella già scelta che sembrava ancora toccabile; ultimo bottone sotto la carta nascosto a 1280×800; Group Move in più dei Termagants e Hormagaunts.
 
-### 2.3 REGOLE.md · da fare
-### 2.4 clicca_a_caso e prove di fine giro · da fare
+### 2.3 REGOLE.md · FATTO (1 gennaio)
+- `motore/regole/`: 266 regole in C++ contro il motore online, più 2 tenute dal programma, in `prove/regole.mjs`. `node prove/regole.mjs` → 266 + 2 passano; `--scrivi` rifà `REGOLE.md` (266 + 5 righe, le ultime 3 con la loro prova a parte).
+- Corretti nel motore, solo per le partite online (le prove li coprono): rotta sulle mappe sfalsate mai in avanti; Ride Through (Together e colpi solo nelle tessere entrate); Markerlight anche su una sola unità; Dark Pact anche con più Mark del necessario; Control su un Portal nemico; Group Move fuori Synapse solo verso la fonte più vicina; mine contro la Defense del momento; Group Move toglie il Markerlight; Exarch con Wrath: scegli a chi va il +1; Wayseer e Haemonculus non usano la tessera di un’unità in rotta.
+- Trovati provando nel browser: mancava il nome della domanda «esarca» nel motore (la pagina riceveva una domanda vuota); nel registro Inspire, Force, Markerlight, Oath, Poison, Dark Pact e Fighting Juice mostravano «?» o un bersaglio sbagliato; il rifiuto per troppi compagni con Lead ora dice perché.
+- Libro e mappe: `node strumenti/estrai_mappe.mjs` → 15 scenari, 810 partenze, differenze 0.
+
+### 2.4 clicca_a_caso · FATTO (1 gennaio)
+- `prove/clicca_a_caso.mjs` ora fa le mosse del turno coi clic e con le funzioni della pagina (`strumenti/clicchi.mjs`): 200 partite, 200 finite, 0 mosse rifiutate, 0 guasti.
+
+### Prove col motore definitivo (1 gennaio)
+| prova | risultato |
+|---|---|
+| `rules.cpp` (simulatore) | 7128 controlli, 0 errori |
+| `impronte.mjs 0 2` e `1 2` | 200 uguali al nativo, 0 diverse |
+| `flusso_online.mjs` | 15 uguali, 0 diverse |
+| `regole.mjs` | 266 + 2 passano |
+| `clicca_a_caso.mjs` | 200 finite, 0 rifiutate, 0 guasti |
+| `scelte.mjs 0 200` | 25502 momenti, 621412 mosse, 0 difetti |
+| `carte_righe.mjs` | 257 carte, 909 celle, 256 righe del dado, 0 difetti |
+| `tre_finti.mjs` | 4038 messaggi, 0 violazioni |
+| `ricostruzione.mjs` | 6 partite, 1612 passi, 0 guasti |
+| `senza_websocket.mjs` | 5/5 |
+| `gioca_in_tre.mjs` 1, 2, 4 | 11/11 ciascuna |
+| `uscita_e_documenti.mjs` | 16/16 |
+| `contro_bot.mjs` | 15 scenari e 9 fazioni: 5/5 ciascuna |
+| `controlli_mirati.mjs` | 6/6 |
+| `gettoni.mjs` | 18/18 |
+| `artifact.mjs` | 11/11 |

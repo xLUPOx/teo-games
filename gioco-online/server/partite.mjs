@@ -13,7 +13,7 @@ export const MAPPA_DI_SCENARIO = { 1: 0, 2: 1, 4: 2, 6: 3, 12: 4, 3: 5, 5: 6, 7:
 export const PRONTI = { scenari: Object.keys(MAPPA_DI_SCENARIO).map(Number).sort((a, b) => a - b), fazioni: SIGLE };
 export const VELOCITA = { lento: 1700, normale: 950, veloce: 420, subito: 40 };
 
-const TIPI_DOMANDA = ['perdita', 'guardia', 'casella', 'fiammata', 'ascensione', 'evacuazione', 'bombardamento', 'variante', 'entrata', 'gruppo'];
+const TIPI_DOMANDA = ['perdita', 'guardia', 'casella', 'fiammata', 'ascensione', 'evacuazione', 'bombardamento', 'variante', 'entrata', 'gruppo', 'esarca'];
 const MOTIVI = ['', 'obiettivi', 'Full Rout', 'obiettivi tenuti', 'carte finite', 'nessun vincitore'];
 const COSE = { attacco: 'l’attacco', mina: 'la mina', overwatch: 'l’Overwatch', bombardamento: 'il bombardamento' };
 const ZONE = ['dalla mano', 'dagli scarti', 'dal mazzo', 'quella offerta', 'evacuata'];
@@ -187,9 +187,14 @@ export class Partita {
     if (chiMuove >= 0 && azione !== 'Skip') { const u = this.nomeUnita(lato, chiMuove, quadro); if (u !== nome) testo += ` con ${u}`; }
     const nemico = 1 - lato;
     const attacco = /Attack|Charge|Breach|Flame|Pierce|Demo|Grenade|Bomb|Suppress|Assault|Push|Pull/.test(azione);
-    if (attacco && m.tu >= 0) testo += ` su ${this.nomeUnita(nemico, m.tu, quadro)}`;
+    // for some actions the two targets are not "enemy unit, tile": cards to repeat, two enemy units, a unit of yours
+    const nemiche = azione === 'Markerlight' || azione === 'Oath' || azione === 'Poison Recon', tue = azione === 'Dark Pact' || azione === 'Fighting Juice';
+    const bersagli = azione === 'Inspire' || azione === 'Force' ? [m.tu, m.tt].filter((k) => k >= 0).map((k) => this.nomeCarta(lato, k))
+      : nemiche || tue ? [m.tu, m.tt].filter((u) => u >= 0).map((u) => this.nomeUnita(nemiche ? nemico : lato, u, quadro)) : null;
+    if (bersagli) { if (bersagli.length) testo += ` su ${bersagli.join(' e ')}`; }
+    else if (attacco && m.tu >= 0) testo += ` su ${this.nomeUnita(nemico, m.tu, quadro)}`;
     else if (m.tt >= 0) testo += ` su ${this.casella(m.tt)}`;
-    return { testo, lato, carta: m.card, k: m.k, azione, riga: m.row, u: chiMuove, via: m.via, tu: attacco ? m.tu : -1, tt: m.tt };
+    return { testo, lato, carta: m.card, k: m.k, azione, riga: m.row, u: chiMuove, via: m.via, tu: attacco ? m.tu : -1, tt: bersagli ? -1 : m.tt };
   }
 
   registraEvento(ev, quadro) {

@@ -228,7 +228,7 @@ export function creaTavolo(radice, ctx) {
   }
 
   function rispondiDaMappa(d, h) {
-    const tipi = { casella: 'casella', fiammata: 'casella', gruppo: 'casella', guardia: 'mia', ascensione: 'mia', bombardamento: 'nemica' };
+    const tipi = { casella: 'casella', fiammata: 'casella', gruppo: 'casella', guardia: 'mia', ascensione: 'mia', esarca: 'mia', bombardamento: 'nemica' };
     const che = tipi[d.tipo];
     if (che === 'casella') {
       const t = h.tipo === 'casella' || h.tipo === 'pezzo' ? h.t : undefined;
@@ -287,7 +287,7 @@ export function creaTavolo(radice, ctx) {
       if (t.u >= 0) pezzi.set(chiave, 'bersaglio');
     } else if (d) {
       if (['casella', 'fiammata', 'gruppo'].includes(d.tipo)) { attiva = true; for (const t of d.opzioni) if (t >= 0) caselle.set(t, 'valida'); const l = d.tipo === 'gruppo' ? io : Math.floor(d.ctx / 32), u = d.tipo === 'gruppo' ? d.ctx : d.ctx % 32; pezzi.set(`${l}:${u}`, 'scelto'); }
-      else if (d.tipo === 'guardia' || d.tipo === 'ascensione') for (const u of d.opzioni) pezzi.set(`${io}:${u}`, 'bersaglio');
+      else if (d.tipo === 'guardia' || d.tipo === 'ascensione' || d.tipo === 'esarca') for (const u of d.opzioni) pezzi.set(`${io}:${u}`, 'bersaglio');
       else if (d.tipo === 'bombardamento') for (const u of d.opzioni) pezzi.set(`${altro}:${u}`, 'bersaglio');
     } else if (mossaMia() && sel?.azione && !sel.fase && !daScegliere()) {
       const st = passo();
@@ -461,7 +461,7 @@ export function creaTavolo(radice, ctx) {
     const griglia = da('<div class="g-reclute g-ripeti"></div>');
     for (const k of [...st.fatte.filter((id) => id.startsWith('c')).map((id) => Number(id.slice(1))), ...st.chiedi.map((c) => c.k)]) {
       const presa = st.fatte.includes('c' + k);
-      const b = da(`<button class="g-recluta${presa ? ' g-presa' : ' g-valida'}" data-x="ripeti" aria-label="${testo(carte.fazioni[io].carte[k].nome)}">${presa ? '<span class="g-numero">1</span>' : ''}</button>`);
+      const b = da(`<button class="g-recluta${presa ? ' g-presa' : ' g-valida'}" data-x="ripeti" data-k="${k}" aria-label="${testo(carte.fazioni[io].carte[k].nome)}">${presa ? '<span class="g-numero">1</span>' : ''}</button>`);
       b.prepend(carta(sigle[io], k));
       b.onclick = () => { if (presa) return; sel.fatte = [...st.fatte, 'c' + k]; avanza(); };
       griglia.append(b);
@@ -728,7 +728,7 @@ export function creaTavolo(radice, ctx) {
         gruppo: `Muovi ${testo(nomeUnita(io, d.ctx))}: tocca la casella.`,
         guardia: 'Una guardia prende il colpo per l’eroe: scegli quale.',
         perdita: 'Scegli la carta che perdi (a sinistra).',
-        ascensione: 'Chaos: scegli chi ascende.', evacuazione: 'Scegli la carta da evacuare.', bombardamento: 'Scegli il bersaglio del bombardamento.',
+        ascensione: 'Chaos: scegli chi ascende.', esarca: 'Exarch: a quale unità va il +1 ai dadi d’attacco? Tocca la pedina.', evacuazione: 'Scegli la carta da evacuare.', bombardamento: 'Scegli il bersaglio del bombardamento.',
       };
       if (d.opzioni.includes(-1) && (d.tipo === 'fiammata' || d.tipo === 'gruppo')) b('Resta dov’è', () => manda({ t: 'scelta', valore: -1 }), 'g-bottone-2', 'resta');
       return scrivi(testi[d.tipo] ?? 'Fai la tua scelta.', 'g-tocca-a-te');

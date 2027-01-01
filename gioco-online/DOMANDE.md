@@ -33,6 +33,10 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 - WAAAGH!: contano solo le unità nemiche bersagliate (un attacco al solo Portal non ne dà).
 - Scenario 2: un'unità con più pedine segna 1 punto se una sua pedina pronta è su un obiettivo controllato.
 - Un Warboss che entra con il WAAAGH! carica per primo.
+- Ride Through non dà Pain (è scritto tra le scelte del simulatore). Il rulebook dice «per ogni azione di attacco che colpisce».
+- Un Control nemico su un Portal richiede, come ogni Control, di aver esplorato la tessera.
+- Il Markerlight si toglie quando l’unità si sposta con una sua azione: resta se la sposta il Lead o il Guide di un’altra.
+- Un’unità fuori dal tabellone la cui carta non ha nessuna azione possibile non può entrare (resta solo Hunker Down).
 
 ## Contrasti trovati costruendo il gioco
 
@@ -53,6 +57,19 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 - Lead: viene con l’unità chi vuoi tu (tutte le combinazioni).
 - Inspire e Force con due carte: scegli tu quale ripetere per prima (il rulebook non fissa un ordine; il simulatore ne usa uno solo).
 
+## Corretto nel motore online per seguire il rulebook (il simulatore resta com’è)
+
+- Unità in rotta sulle mappe sfalsate: mai in avanti.
+- Ride Through: il bonus Together conta come per le cariche, e colpisce solo nelle tessere in cui è davvero entrata.
+- Markerlight X: si può segnare anche una sola unità.
+- Dark Pact: si possono mettere più Mark di quelli che servono.
+- Control: si può usare anche per chiudere un Portal nemico.
+- Group Move fuori Synapse: solo verso la fonte di Synapse più vicina.
+- Mine: tirano contro la Defense che l’unità ha in quel momento (Warp compreso).
+- Group Move: il Markerlight si toglie a ogni pedina che si sposta.
+- Exarch con Wrath: delle due unità ispirate scegli tu quale ha il +1 (il simulatore lo dava sempre alla prima).
+- Wayseer e Haemonculus: la tessera di un’unità Control in rotta non vale, perché un’unità in rotta conta come fuori dal tabellone.
+
 ## Testi tuoi che non coincidono (nel gioco li mostro come sono, salvo il quick reference)
 
 - Il rulebook dice che lo scenario book «holds four scenarios»: ora sono quindici. **Vuoi che aggiorni la frase nella tua pagina?** (non la tocco senza il tuo sì)
@@ -66,3 +83,8 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 ## Domande
 
 - Il contrasto Broadsides e Fireblade qui sopra: correggo anche il simulatore?
+- **Punti del difensore (The bastion).** La tabella del Control nel rulebook, e la tua scelta del 25 dicembre (`DUBBI_APERTI`, C11), dicono che il difensore non segna una tessera con un’unità nemica pronta o soppressa; la regola dei punti dello scenario book non ha questa condizione. Il gioco oggi segue lo scenario book. Quale vale?
+- **Flame.** Oggi rialza un’unità soppressa e sposta anche chi non si può spingere (Dreadnought, Helbrute, Carnifex, Sentinels, Broadsides). Il rulebook vieta solo spinta e tiro. È quello che vuoi?
+- **Ride Through e Pain.** Deve dare il punto Pain quando colpisce?
+- **Due Commissari.** Dopo un colpo alla guardia di uno, oggi anche l’altro perde le guardie fino a fine turno. Deve valere per ogni Commissario da solo?
+- **Carte dell’avversario.** Il rulebook dice che mazzo, scarti e riserva si possono guardare. Vedere il mazzo dell’avversario direbbe che cosa ha in mano (regola 6): online resta nascosto. Va bene?

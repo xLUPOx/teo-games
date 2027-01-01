@@ -1,11 +1,13 @@
-// Giro 2, step 4: many games with random valid moves, sent through the same commands the page sends (Partita.comando),
-// with every faction against every faction on every scenario. A game must end; no command chosen among the offered ones
-// may be refused; the saved record, replayed, must give the same final picture.
+// Giro 2, step 4: many games with random valid moves. A turn move is made the way a person makes it, with the page's own
+// functions: a card, an action, random clicks on the board (strumenti/clicchi.mjs); the rest is sent through the same
+// commands the page sends (Partita.comando). Every faction plays every faction, on every scenario. A game must end; no
+// click may lead nowhere; no command may be refused; the saved record, replayed, must give the same final picture.
 //   node prove/clicca_a_caso.mjs [from] [to]      games from..to-1 of the 200 (default: all)
 import { readFileSync } from 'node:fs';
 import { caricaMotore } from '../motore/motore.mjs';
 import { Partita, SIGLE, PRONTI } from '../server/partite.mjs';
 import { mossaACaso, generatore } from '../strumenti/finto.mjs';
+import { mossaColClic } from '../strumenti/clicchi.mjs';
 
 const da = Number(process.argv[2] ?? 0), a = Number(process.argv[3] ?? 200);
 const qui = (p) => new URL(p, import.meta.url);
@@ -36,12 +38,11 @@ for (let n = da; n < a; n++) {
       let fatto = false;
       for (const i of r() < 0.5 ? [0, 1] : [1, 0]) {
         const v = p.vista(i);
-        let m = v.annulla && r() < 0.04 ? { t: 'annulla' } : mossaACaso(v, p.statici(), i, r);
+        const m = v.annulla && r() < 0.04 ? { t: 'annulla' } : mossaColClic(p, v, i, r) ?? mossaACaso(v, p.statici(), i, r);
         if (!m) continue;
         const opz = v.opzioni?.opz?.find((x) => x.i === m.i);
-        if (m.t === 'mossa' && opz?.compagni) m.compagni = [...Array(32).keys()].filter((u) => (opz.compagni >>> u & 1) && r() < 0.6).reduce((t, u) => t + (2 ** u), 0);
         let e = p.comando(i, m);
-        if (e.errore && m.compagni !== undefined) { delete m.compagni; conta('compagni rifiutati'); e = p.comando(i, m); }
+        if (m.compagni !== undefined && /non ci stanno tutte/.test(e.errore ?? '')) { delete m.compagni; conta('compagni di troppo'); e = p.comando(i, m); }      // the tile limit: the page says why
         if (e.errore) { rifiuti++; throw new Error(`rifiutata ${JSON.stringify(m)} (${opz?.nome ?? v.domanda?.tipo ?? ''}): ${e.errore}`); }
         conta(m.t === 'mossa' ? opz.nome : m.t === 'scelta' || m.t === 'prep' ? `${m.t}:${v.domanda.tipo}` : m.t);
         fatto = true;
