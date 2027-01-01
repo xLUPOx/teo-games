@@ -117,7 +117,6 @@ Il 1° gennaio un’altra chat ha portato nel simulatore del Project sei di ques
 ## Domande
 
 - **La tua pagina delle carte** nel glossario dice ancora che il Bolster 4 dei generali prende fino a 4 carte Troop oppure 1 Leader. Rulebook e gioco ora dicono «in qualunque misto». **Vuoi che aggiorni la frase nella tua pagina?**
-- **Unità in rotta colpita di nuovo.** Il gioco la sposta e basta. Alla voce «Eliminated» il rulebook non ha l’eccezione. **Vuoi che la scriva nel rulebook?** (se l’hai già chiesto nell’altra chat, basta quella)
 - **Punti del difensore (The bastion).** La tabella del Control nel rulebook, e la tua scelta del 25 dicembre (`DUBBI_APERTI`, C11), dicono che il difensore non segna una tessera con un’unità nemica pronta o soppressa; la regola dei punti dello scenario book non ha questa condizione. Il gioco oggi segue lo scenario book. Quale vale?
 - **Flame.** Oggi rialza un’unità soppressa e sposta anche chi non si può spingere (Dreadnought, Helbrute, Carnifex, Sentinels, Broadsides). Il rulebook vieta solo spinta e tiro. È quello che vuoi?
 - **Ride Through e Pain.** Deve dare il punto Pain quando colpisce?

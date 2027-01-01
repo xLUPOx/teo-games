@@ -15,6 +15,7 @@
 - Avvisi sul telefono a tutta larghezza; «il link è cambiato» sta in alto, non copre le carte, e si chiude con un tocco.
 - Telefono, a partita finita: il tasto «Risultato» riapre il riepilogo.
 - Nella schermata di creazione non c’è più il riquadro vuoto sopra «Crea la partita».
+- Regolamento nel gioco aggiornato alla tua ultima versione (voce «Eliminated»: un’unità già in rotta si sposta e basta, come il gioco faceva già).
 - Prova nuova `prove/rotture.mjs` (linea tagliata o muta, scheda chiusa, due schede, rete lenta, doppio clic, riavvio a metà, bot, rete senza WebSocket).
 
 ## 0.4.0 · Giro 4: bellezza

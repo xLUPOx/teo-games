@@ -370,6 +370,10 @@ Corretto tutto e sette (dettagli in CHANGELOG.md, 0.5.0). Sul codice di prima la
 - `contro_bot`: 25 partite (15 a 1280, 10 a 390) tutte 5/5, più 2 rifatte dopo le ultime modifiche.
 - `giro3` intera: 10/12. Non passavano «risposta al clic sotto 100 ms» (il più lento 106 ms) e «Move/Reposition già scelti» (0 casi capitati). La parte col mouse rifatta da sola: 7/7 (93 ms, 3 casi). Il codice del giro 4, sulla stessa macchina, sbaglia negli stessi due punti (103 ms, 0 casi): è il limite della macchina (2 processori) e il caso, non il giro 5. I criteri delle prove non sono cambiati: in `giro3` ho aggiunto un dettaglio al messaggio d’errore, `artifact` ha controlli in più.
 
+### Fonti ricontrollate alle 09:30
+Rulebook 1798788626-f161 (aggiunta una frase a «Eliminated», decisa da Matteo nell’altra chat: `SUMMARY.md` punto 230): `fonti/` e `pagina/documenti.json` aggiornati, `uscita_e_documenti` 16/16. Carte, scenario book e quick reference invariati.
+Dallo stesso punto 230, per il giro 6: il bot può conoscere scarti, riserva e la somma di mano e mazzo dell’altro, mai come sono divisi; il bot del simulatore non dà valore alle reliquie libere (scenari 5 e 11).
+
 ### Le dieci cose più brutte viste
 1. L’altro si scollega e lo dice solo un pallino → corretto: lo dice la riga sotto la mappa.
 2. Sul telefono gli avvisi erano larghi metà schermo → corretto.
