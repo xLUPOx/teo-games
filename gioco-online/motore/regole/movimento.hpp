@@ -11,6 +11,13 @@ REGOLA(scout_avanza, "Azioni di movimento", "Scout X: fino a X tessere, anche in
   const Opt o = cerca(v, SCOUT, [&](const Opt& q) { return q.np == 2 && q.path[0] == c.T("B3") && q.path[1] == c.T("C4"); }); c.fai(0, o);
   OK(c.dove(0, "Scouts A") == c.T("C4")); OK(c.segno(0, "B3") == 1); OK(c.segno(0, "C4") == 1); OK(c.segno(0, "B2") == 0);
 }
+REGOLA(scout_torna, "Azioni di movimento", "Scout può tornare sulla tessera appena lasciata: con Scout 2 esplori la tessera accanto e rientri", "Tornare dov’eri è proposto solo se esplora qualcosa di nuovo.") {
+  Campo c(2, SM, NEC); c.presidio(); c.metti(0, "Scouts A", "A2"); c.scoperta(0, "A2"); c.fog(0, "riserva", 3);
+  const Opt o = cerca(c.opz(0, "Scouts A"), SCOUT, [&](const Opt& q) { return q.np == 2 && q.path[0] == c.T("B3") && q.path[1] == c.T("A2"); }); c.fai(0, o);
+  OK(c.dove(0, "Scouts A") == c.T("A2")); OK(c.segno(0, "B3") == 1); OK(c.quanteFog(0, "scarti") == 1); OK(c.quanteFog(0, "riserva") == 2);
+  Campo d(2, SM, NEC); d.presidio(); d.metti(0, "Scouts A", "A2"); for (int t = 0; t < d.g.N(); t++) d.g.s[0].mk[t] = 1;      // nothing left to scout
+  for (auto& q : d.opz(0, "Scouts A")) if (q.k == SCOUT) OK(arrivo(q) != d.T("A2"));
+}
 REGOLA(stalk_silenzioso, "Azioni di movimento", "Stalk X: fino a X tessere anche inesplorate, senza segnalino e senza Fog of War", "") {
   Campo c(2, TAU, NEC); c.presidio(); c.metti(0, "Stealth Team", "A2"); c.fog(0, "riserva", 5); auto v = c.opz(0, "Stealth Team");
   const Opt o = cerca(v, STALK, [&](const Opt& q) { return q.np == 2 && q.path[0] == c.T("B3") && q.path[1] == c.T("C4"); }); c.fai(0, o);

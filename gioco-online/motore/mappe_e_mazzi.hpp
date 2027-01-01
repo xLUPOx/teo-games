@@ -44,7 +44,7 @@ static void loadV2() { typedef std::initializer_list<string> T; auto M = [](cons
   M("11 The drifting hulk", 0, 5, {{2, "2 1 2"}, {1, "1 0 2 1"}, {0, "1 x 3.1 0 1.1"}, {1, "2 0.2 0.2 2"}, {0, "1.1 0 3.1 x 1"}, {1, "1 2 0 1"}, {2, "2 1 2"}}, {"A1", "A3"}, {"G3", "G1"}, {"A1", "A2", "A3", "B1", "B2", "B3", "B4"}, {"F1", "F2", "F3", "F4", "G1", "G2", "G3"}, [](Scen& s) { s.lock = true; });
   M("13 The twin heights", 0, 7, {{2, "1 2 1"}, {1, "2 0 1 1.1"}, {0, "1.1 3.2h 0 3.2h"}, {1, "3.2h 0 3.2h 1.1"}, {0, "1.1 1 0 2"}, {1, "1 2 1"}}, {"A2"}, {"F2"}, {"A1", "A2", "A3"}, {"F1", "F2", "F3"}, [](Scen& s) { s.force[0] = s.force[1] = 16; });
   M("14 Duel on the ridge", 2, 0, {{2, "1 2"}, {1, "2 0 0"}, {0, "1 3h 1 3h"}, {1, "3h 1 3h 1"}, {2, "0 0 2"}, {3, "2 1"}}, {"A2"}, {"F1"}, {"A1", "A2"}, {"F1", "F2"}, [](Scen& s) { s.force[0] = s.force[1] = 17; });
-  M("15 The high ground", 7, 5, {{2, "1 1"}, {1, "1 0 2"}, {2, "3.1h 0 1"}, {1, "1 3.1h 1"}, {0, "1 0 3.1h"}, {1, "2 0 1"}, {2, "1 1"}}, {"A1", "G2"}, {"D1", "D3"}, {"A1", "A2", "C1", "E3", "G1", "G2"}, {"C1", "D1", "D2", "D3", "E3"}, [](Scen& s) { s.goal[0] = 3; s.force[0] = 19; s.control[0] = {"C1", "E3"}; s.startInit = 1; }); }
+  M("15 The high ground", 7, 5, {{2, "1 1"}, {1, "1 0 2"}, {2, "3.1h 0 1"}, {1, "1 3.1h 1"}, {0, "1 0 3.1h"}, {1, "2 0 1"}, {2, "1 1"}}, {"A1", "G2"}, {"D1", "D3"}, {"A1", "A2", "C1", "D2", "E3", "G1", "G2"}, {"C1", "D1", "D2", "D3", "E3"}, [](Scen& s) { s.goal[0] = 3; s.force[0] = 19; s.control[0] = {"C1", "E3"}; s.startInit = 1; }); }
 // Everything pg does before its games, with the approved decks given as text
 static void carica(const string& mazzi) {
   RULES = Rules(); MODDED = 0; NEED3 = 0; V2.clear(); loadData(); loadV2();

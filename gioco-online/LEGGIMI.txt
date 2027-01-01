@@ -1,4 +1,4 @@
-UNDAUNTED 40K - prototipo (giro 2: 15 scenari, 9 fazioni)
+UNDAUNTED 40K - prototipo 0.3.1 (15 scenari, 9 fazioni)
 Unofficial pitch prototype. File scritto con l'IA.
 
 CHE COSA SERVE

@@ -142,7 +142,8 @@ static vector<Via> vie(int i, const Opt& o) {
   std::function<void(int, int, bool)> go = [&](int x, int n, bool jumped) { if (n == steps) return; int c[8 + TN], m = 0;
     if (fly && q.xx) { for (int z = 0; z < q.naf[x]; z++) c[m++] = q.adf[x][z]; } else m = g.adj(x, c); const int plain = m;
     if (portals && !(a.f == AEL && jumped) && ((a.portals >> x) & 1)) for (int t = 0; t < g.N(); t++) if (t != x && ((a.portals >> t) & 1)) c[m++] = t;
-    for (int z = 0; z < m; z++) { const int y = c[z]; if (y == o.mvfrom || (!free && !a.mk[y] && !((q.xx >> y) & 1))) continue; bool seen = false; for (int w = 0; w < n; w++) seen |= cur[w] == y; if (seen) continue; cur[n] = y; if (y == dest) done(n + 1); else go(y, n + 1, jumped || z >= plain); } };
+    const int prima = n >= 2 ? cur[n - 2] : o.mvfrom;
+    for (int z = 0; z < m; z++) { const int y = c[z]; if (!free && !a.mk[y] && !((q.xx >> y) & 1)) continue; if (!(scout && n && y == prima)) { if (y == o.mvfrom) continue; bool seen = false; for (int w = 0; w < n; w++) seen |= cur[w] == y; if (seen) continue; } cur[n] = y; if (y == dest) done(n + 1); if (y != dest || scout) go(y, n + 1, jumped || z >= plain); } };      // a Scout may come back to the tile it has just left
   go(o.mvfrom, 0, false);
   if (best.size() < 2) return out;
   for (auto& kv : best) out.push_back(kv.second);

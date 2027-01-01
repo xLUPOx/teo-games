@@ -69,6 +69,8 @@ export function creaTavolo(radice, ctx) {
   const ilMio = () => !spettatore && vista.stato && vista.fase === 'gioco';
   const mossaMia = () => ilMio() && stato().fase === 'turno' && stato().tocca === io;
   const opz = () => (vista.opzioni?.fase === 'turno' ? vista.opzioni.opz : []);
+  // the card that has to be bid has a different name for the Tyranids
+  const obbligata = () => (sigle[io] === 'TYR' ? 'Lost Synapse' : 'Low Morale');
   const dadoDaTirare = () => ilMio() && vista.dadoCoperto?.[io];
   const domandaMia = () => (vista.domanda && vista.domanda.opzioni && !spettatore ? vista.domanda : null);
   const tiroAperto = () => vista.tiro ?? null;
@@ -420,8 +422,9 @@ export function creaTavolo(radice, ctx) {
     }
     for (const b of box.children) {
       const k = Number(b.dataset.k), i = Number(b.dataset.i);
-      b.classList.toggle('g-scelta', !!sel && sel.indice === i && sel.carta === k);
-      b.classList.toggle('g-giocabile', (mossaMia() && (pend ? inAttesaDi.has(k) : giocabili.has(k))) || (!!puntata && (puntata.obbligata === null || puntata.obbligata === k)));
+      // the card that offers itself (Low Morale) looks already chosen: there is nothing to click
+      b.classList.toggle('g-scelta', (!!sel && sel.indice === i && sel.carta === k) || (!!puntata && puntata.obbligata === k));
+      b.classList.toggle('g-giocabile', (mossaMia() && (pend ? inAttesaDi.has(k) : giocabili.has(k))) || (!!puntata && puntata.obbligata === null));
       b.classList.toggle('g-ferma', (mossaMia() && !(pend ? inAttesaDi.has(k) : giocabili.has(k))) || (!!puntata && puntata.obbligata !== null && puntata.obbligata !== k));
       b.classList.toggle('g-alzata', !!attivano?.has(k));
       // the printed cells that can be played now: lit when the mouse is on the card
@@ -436,7 +439,7 @@ export function creaTavolo(radice, ctx) {
         if (cella && (ev.detail > 1 || performance.now() - manoCambiata < 450)) cella = null;
         if (spettatore) return mostraCarta(io, k);
         if (puntata) {
-          if (puntata.obbligata !== null && k !== puntata.obbligata) return flash('Low Morale: devi offrire quella.');
+          if (puntata.obbligata !== null) return flash(`${obbligata()} si offre da sola: non c’è niente da scegliere.`);
           // the card already chosen for the initiative, touched again, is put back
           if (sel?.puntata && sel.carta === k && sel.indice === i && ev.detail < 2) return annullaScelta();
           return scegliCarta(k, i);
@@ -878,6 +881,7 @@ export function creaTavolo(radice, ctx) {
     if (s.fase === 'puntata') {
       if (spettatore) return scrivi('Si offrono le carte per l’iniziativa.');
       if (s.lati[io].haPuntato) return scrivi(`Offerta fatta. Aspetta ${testo(nome(altro))}.`);
+      if (vista.opzioni?.obbligata != null) return scrivi(`${obbligata()} si offre da sola per l’iniziativa.`);
       return scrivi(sel ? 'Offri questa carta, o toccane un’altra.' : 'Offri una carta per l’iniziativa: toccala. Vince il numero più alto.', 'g-tocca-a-te');
     }
     if (!mossaMia()) return scrivi(`Turno di <b>${testo(nome(s.tocca))}</b>.`);

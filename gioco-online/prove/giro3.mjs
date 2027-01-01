@@ -304,7 +304,10 @@ const firma = (p) => p.evaluate(() => JSON.stringify([
 async function ogniRifiuto(browser) {
   const GENERI = ['.g-mappa .g-casella', '.g-mappa .g-pezzo', '.g-carta-mano', '.g-carta-mano .low .a', '.g-carta-mano .over p.die', '.g-dock .low .a', '.g-dock .over p.die', '.g-dock-carta', '.g-pila', '.g-dorso-mini', '.g-fato-suo'];
   const muti = new Map(), provati = {};
-  for (const [opzioni, fazione, nemica, scenario, seme] of [[{ viewport: { width: 1280, height: 800 } }, 'CHA', 'TYR', 3, 13], [{ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, 'AM', 'DRU', 9, 17]]) {
+  const pc = { viewport: { width: 1280, height: 800 } }, dito = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+  // the first two games are always played; a game can end early, so more follow until the sample is large enough
+  for (const [n, [opzioni, fazione, nemica, scenario, seme]] of [[pc, 'CHA', 'TYR', 3, 13], [dito, 'AM', 'DRU', 9, 17], [pc, 'ORK', 'AEL', 2, 19], [dito, 'TYR', 'SM', 12, 23], [pc, 'TAU', 'CHA', 13, 29]].entries()) {
+    if (n >= 2 && Object.values(provati).reduce((a, b) => a + b, 0) > 170) break;
     const g = await partita(browser, { ...opzioni, reducedMotion: 'reduce' }, seme, fazione, nemica, scenario);
     await g.crea();
     const p = g.p, r = generatore(seme);

@@ -5,13 +5,13 @@
 #include "fine.hpp"
 #include "fazioni.hpp"
 
-REGOLA(sb_obiettivi, "Scenario book", "Il traguardo di ogni scenario: punti obiettivo, reliquie, punti vittoria, carte evacuate o bombardamenti, per ciascun giocatore", "") {
+REGOLA(sb_obiettivi, "Scenario book", "Il traguardo di ogni scenario: punti obiettivo, reliquie, punti vittoria, carte evacuate o stelle, per ciascun giocatore", "") {
   const std::vector<std::array<int, 3>> presa = {{2, 7, 7}, {4, 8, 4}, {5, 4, 4}, {7, 5, 6}, {10, 8, 4}, {11, 5, 5}, {12, 9, 9}, {13, 7, 7}};
   for (auto& q : presa) { Campo c(q[0], SM, NEC); OK(c.g.goal(0) == q[1] && c.g.goal(1) == q[2]); }
   { Campo c(3, SM, NEC); OK(c.g.goal(0) == 2 && SC[c.g.sc].target == 15); }      // the attacker takes 2 objectives, the defender reaches 15 points
   { Campo c(8, SM, NEC); OK(SC[c.g.sc].target == 18); }
   { Campo c(9, SM, NEC); OK(c.g.goal(0) == 2 && SC[c.g.sc].target == 8); }        // 2 objectives, or 8 cards evacuated
-  { Campo c(15, SM, NEC); OK(c.g.goal(0) == 3 && SC[c.g.sc].target == 5); }       // all 3 hills, or 5 strikes
+  { Campo c(15, SM, NEC); OK(c.g.goal(0) == 3 && SC[c.g.sc].target == 5); }       // all 3 hills, or 5 stars
   for (int n : {1, 6, 14}) { Campo c(n, SM, NEC); OK(obiettivi(c).empty()); }      // Deathmatch: no objective tiles
 }
 REGOLA(sb_cattura, "Scenario book", "Capture the flag: vince chi per primo controlla tessere che valgono i punti richiesti dallo scenario", "") {
@@ -69,11 +69,13 @@ REGOLA(sb_in_inferiorita, "Scenario book", "9 Outnumbered: l’attaccante prende
 REGOLA(sb_pad, "Scenario book", "9 Landing zone: finché il difensore controlla la Pad, le sue reclute possono entrare anche lì", "") {
   Campo c(9, SM, NEC); c.presidio(); const int pad = SC[c.g.sc].pad; c.g.s[1].u[c.U(1, "Deathmarks")] = Unit(); c.g.s[1].mk[pad] = 1; OK(!entra(c, 1, "Deathmarks").count(pad)); c.g.s[1].mk[pad] = 2; OK(entra(c, 1, "Deathmarks").count(pad));
 }
-REGOLA(sb_bombardamenti, "Scenario book", "15 The high ground: a fine round, se l’attaccante controlla meno di 2 colline, il difensore colpisce con 2 dadi un’unità nemica fuori dalle colline e prende 1 stella, anche senza bersaglio", "") {
+REGOLA(sb_stelle, "Scenario book", "15 The high ground: a fine round, se l’attaccante controlla meno di 2 colline, il difensore prende 1 stella, e nessuna unità viene colpita; con 5 stelle vince", "") {
   Campo c(15, SM, NEC); c.presidio(); std::vector<int> colline, piane; for (int t = 0; t < c.g.N(); t++) ((SC[c.g.sc].hills >> t) & 1 ? colline : piane).push_back(t); OK(colline.size() == 3);
-  const int a = c.metti(0, "Tactical Marines", nome(c, colline[0])); c.carta(0, "mazzo", "Tactical (Assault)", 2); c.g.s[0].u[c.U(0, "Assault Marines")] = Unit(); Mask m = 0; c.g.force = &m; endRound(c.g); OK(c.g.s[1].score == 1 && c.totale(0, "rimosse") == 0);      // the only unit is on a hill
-  c.g.s[0].u[a].t = piane[0]; c.g.s[0].mk[colline[0]] = 2; endRound(c.g); OK(c.g.s[1].score == 2 && c.totale(0, "rimosse") == 1);
-  c.g.s[0].mk[colline[1]] = 2; endRound(c.g); OK(c.g.s[1].score == 2 && c.totale(0, "rimosse") == 1); c.g.force = nullptr;      // two hills: no strike
+  const int a = c.metti(0, "Tactical Marines", nome(c, piane[0])); c.carta(0, "mazzo", "Tactical (Assault)", 2);
+  endRound(c.g); OK(c.g.s[1].score == 1 && c.totale(0, "rimosse") == 0 && c.g.on(0, a) && !c.g.s[0].u[a].sup);
+  c.g.s[0].mk[colline[0]] = 2; endRound(c.g); OK(c.g.s[1].score == 2);
+  c.g.s[0].mk[colline[1]] = 2; endRound(c.g); OK(c.g.s[1].score == 2);      // two hills: no star
+  c.g.s[0].mk[colline[1]] = 0; c.g.s[1].score = 4; endRound(c.g); OK(c.g.winner == 1);
 }
 REGOLA(sb_colline_difensore, "Scenario book", "15: il difensore non controlla mai una collina; il suo Control toglie solo il segnalino dell’attaccante; l’attaccante la prende anche con nemici sopra", "") {
   Campo c(15, SM, NEC); c.presidio(); int h = -1; for (int t = 0; t < c.g.N() && h < 0; t++) if ((SC[c.g.sc].hills >> t) & 1) h = t; c.metti(1, "Deathmarks", nome(c, h)); c.g.s[1].mk[h] = 1; OK(!ha(c.opz(1, "Deathmarks"), CONTROL));

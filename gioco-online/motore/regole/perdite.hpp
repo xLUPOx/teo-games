@@ -27,6 +27,13 @@ REGOLA(rotta, "Perdite", "Rout: chi colpisce muove l’unità di 1 tessera indie
   for (auto& q : p.r.chieste) if (q.first == CH_TILE) for (int t : q.second) { OK(c.g.dist(c.T("C2"), t) == 1); OK(c.g.dist(c.g.dep(0, 0), t) >= c.g.dist(c.g.dep(0, 0), c.T("C2"))); OK(t != c.T("B2")); }
   p.r.risposta = c.T("D1"); colpito(c, 1, tm); OK(c.dove(1, "Tactical Marines") == c.T("D1"));
 }
+REGOLA(rotta_ancora, "Perdite", "Un’unità già in rotta, colpita di nuovo, si sposta e basta: non esce dal gioco nemmeno se non ha più carte da nessuna parte", "Decisione del 1 gennaio. Vale per chi va in rotta; un Necron Fallen senza più carte esce.") {
+  Campo c(2, NEC, SM); const int tm = c.metti(1, "Tactical Marines", "C2"); c.carta(1, "riserva", "Tactical (Assault)"); Persona p(1); p.r.risposta = c.T("D2");
+  colpito(c, 1, tm); OK(c.g.s[1].u[tm].rout);
+  c.g.s[1].supply[c.K_(1, "Tactical (Assault)")] = 0; p.r.risposta = c.T("D1"); colpito(c, 1, tm);
+  OK(c.g.on(1, tm) && c.g.s[1].u[tm].rout); OK(c.dove(1, "Tactical Marines") == c.T("D1"));
+  Campo d(2, SM, NEC); const int de = d.metti(0 + 1, "Deathmarks", "B2"); d.g.s[1].u[de].rout = 1; colpito(d, 1, de); OK(!d.g.on(1, de));
+}
 REGOLA(rotta_non_agisce, "Perdite", "Un’unità in rotta non agisce finché non recluti una sua carta", "") {
   Campo c(2, SM, NEC); c.presidio(); const int tm = c.metti(0, "Tactical Marines", "B2"); c.g.s[0].u[tm].rout = 1; c.scoperta(0, "B3"); auto v = c.opz(0, "Tactical (Assault)"); for (auto& o : v) OK(o.k == HUNKER || o.k == SKIP);
 }

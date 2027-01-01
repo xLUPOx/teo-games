@@ -1,5 +1,14 @@
 # Modifiche
 
+## 0.3.1 · Le regole cambiate la notte del 1 gennaio
+- Scenario 15, The high ground: niente più colpo a fine round; D2 parte esplorata anche per il Player 1. La stella resta: con 5 vince il Player 2.
+- Bolster prende carte di tutti e due i mazzi, Leader e Troop, in qualunque misto; Support (e la carta che arriva con uno Spawn) solo Troop.
+- Scout può tornare sulla tessera appena lasciata.
+- Un’unità già in rotta, colpita di nuovo, si sposta e basta.
+- Low Morale e Lost Synapse si offrono da sole per l’iniziativa. All’altro giocatore non viene più detto che hai già offerto.
+- Rulebook e scenario book nel pannello dei documenti sono quelli nuovi.
+- Le partite salvate con la 0.3.0 possono non riaprirsi, se ci era capitato uno di questi casi.
+
 ## 0.3.0 · Giro 3: fluidità e chiarezza
 - Col mouse l'azione si clicca direttamente sulla cella della carta in mano (carta e azione in un clic solo).
 - Dopo la cella si può toccare subito la casella o il bersaglio, quando ci può arrivare una sola pedina o da una sola entrata.

@@ -50,8 +50,13 @@ async function lowMorale() {
             const prima = JSON.stringify(p.vista(0).stato);
             const no = p.comando(0, { t: 'punta', carta: altra });
             const uguale = JSON.stringify(p.vista(0).stato) === prima;
+            const copia = new Partita(await caricaMotore(modulo), mazzi, JSON.parse(JSON.stringify(p.dati())));
+            const passo = copia.passoBot();
+            const nascosto = copia.vista(1).stato.lati[0].haPuntato === false;
+            if (passo?.tipo === 'obbligata') passo.fai();
+            const daSola = passo?.tipo === 'obbligata' && copia.vista(0).stato.lati[0].haPuntato === true && nascosto && copia.vista(1).stato.lati[0].haPuntato === false;
             const si = p.comando(0, { t: 'punta', carta: o.obbligata });
-            return { ok: /Low Morale/.test(no.errore ?? '') && uguale && !si.errore, partite: n + 1 };
+            return { ok: /Low Morale/.test(no.errore ?? '') && uguale && !si.errore, daSola, partite: n + 1 };
           }
         }
         const m = mossaACaso(v, p.statici(), i, r);
@@ -78,6 +83,7 @@ async function pile() {
 
 const lm = await lowMorale();
 prova('Chi ha Low Morale in mano deve puntare quella', lm.ok, 'prove/regole.mjs');
+prova('Low Morale e Lost Synapse si offrono da sole per l’iniziativa, e l’altro giocatore non viene avvisato', !!lm.daSola, 'prove/regole.mjs');
 prova('Scarti, riserva e carte rimosse dell’avversario si possono guardare; la mano no', await pile(), 'prove/regole.mjs', 'il rulebook fa guardare anche il mazzo: online resta nascosto, vedi DOMANDE.md');
 
 // rules kept by parts that have their own proof: listed here, run with their own command

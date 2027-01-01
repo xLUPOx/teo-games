@@ -27,15 +27,25 @@ REGOLA(mazzi_relay, "Due mazzi", "Relay X pesca fino a X carte dal Leader deck, 
   Campo c(2, TYR, SM); c.presidio(); c.carta(0, "mazzo", "Warriors (Bolster)", 3); c.carta(0, "mazzo", "Termagants (Spawn)", 3);
   c.tira(0, cerca(c.opz(0, "Hive Mind"), RELAY)); OK(mazzi(c, 0, "mano") == std::make_pair(0, 2)); OK(mazzi(c, 0, "mazzo") == std::make_pair(4, 1));      // the fourth Troop card is the one presidio() leaves in the deck
 }
-REGOLA(mazzi_generale, "Due mazzi", "Solo i generali reclutano carte Leader: il loro Bolster 4 recluta fino a 4 carte Troop oppure 1 carta Leader; il loro Support 2 prende solo carte Troop", "") {
-  Campo c(2, TYR, SM); c.presidio(); c.carta(0, "riserva", "Warriors (Bolster)", 2); c.carta(0, "riserva", "Termagants (Spawn)", 4); const int w = c.K_(0, "Warriors (Bolster)"), t = c.K_(0, "Termagants (Spawn)");
-  auto v = c.opz(0, "Hive Mind"); OK(cerca(v, BOLSTER, [](const Opt& o) { return o.x == 4; }).sq == 0); const Opt capi = cerca(v, BOLSTER, [](const Opt& o) { return o.x == 1; }); OK(capi.sq == CMD_);
-  OK(c.g.recruitable(0, t, BOLSTER, 0) && !c.g.recruitable(0, w, BOLSTER, 0)); OK(c.g.recruitable(0, w, BOLSTER, CMD_) && !c.g.recruitable(0, t, BOLSTER, CMD_)); OK(!c.g.recruitable(0, w, SUPPORT, 0) && c.g.recruitable(0, t, SUPPORT, 0));
-  c.g.s[0].die = STRAT; c.g.s[0].upused = 0; OK(cerca(c.opz(0, "Hive Mind"), SUPPORT).x == 2);
+REGOLA(mazzi_bolster, "Due mazzi", "Bolster prende carte di tutti e due i mazzi, Leader e Troop, mescolate come vuoi (con Bolster 4 anche quattro sergenti); una lettera di squadra lo limita alle carte di quella squadra, sergente compreso", "") {
+  Campo c(2, TYR, SM); c.presidio(); c.carta(0, "riserva", "Warriors (Bolster)", 2); c.carta(0, "riserva", "Termagants (Spawn)", 4); c.carta(0, "riserva", "Hormagaunts (Assault)");
+  const int w = c.K_(0, "Warriors (Bolster)"), t = c.K_(0, "Termagants (Spawn)"), h = c.K_(0, "Hormagaunts (Assault)");
+  auto v = c.opz(0, "Hive Mind"); OK(conta(v, BOLSTER) == 1); const Opt o = cerca(v, BOLSTER); OK(o.x == 4 && o.sq == 0);
+  OK(c.g.recruitable(0, w, BOLSTER, 0) && c.g.recruitable(0, t, BOLSTER, 0) && c.g.recruitable(0, h, BOLSTER, 0));
+  OK(c.g.recruitable(0, w, BOLSTER, A_) && c.g.recruitable(0, t, BOLSTER, A_) && !c.g.recruitable(0, h, BOLSTER, A_));
+  int8_t pk[4] = {(int8_t)w, (int8_t)w, (int8_t)t, (int8_t)t}; Mask m = 0; c.g.apply(0, o, &m, pk, 4); c.g.force = nullptr;
+  OK(c.quante(0, "scarti", "Warriors (Bolster)") == 2 && c.quante(0, "scarti", "Termagants (Spawn)") == 2);
+}
+REGOLA(mazzi_support, "Due mazzi", "Support prende solo carte Troop, e così la carta che arriva con uno Spawn", "") {
+  Campo c(2, TYR, SM); c.presidio(); c.carta(0, "riserva", "Warriors (Bolster)"); c.carta(0, "riserva", "Termagants (Spawn)");
+  const int w = c.K_(0, "Warriors (Bolster)"), t = c.K_(0, "Termagants (Spawn)");
+  c.g.s[0].die = STRAT; c.g.s[0].upused = 0; const Opt o = cerca(c.opz(0, "Hive Mind"), SUPPORT); OK(o.x == 2);
+  OK(c.g.recruitable(0, t, SUPPORT, o.sq) && !c.g.recruitable(0, w, SUPPORT, o.sq));
+  const Opt s = cerca(c.opz(0, "Warriors (Bolster)"), SPAWN); OK(c.g.recruitable(0, t, BOLSTER, s.sq) && !c.g.recruitable(0, w, BOLSTER, s.sq));
 }
 REGOLA(sergente_rotta, "Due mazzi", "Un sergente con pedina in rotta conta come fuori dal tabellone: niente Synapse o Vox e nessuna azione delle sue carte; reclutare non toglie la rotta, giocare la carta la toglie e basta", "") {
   Campo c(2, TYR, SM); c.presidio(); const int w = c.metti(0, "Warriors", "B2"), t = c.metti(0, "Termagants", "B2"); c.g.s[0].u[w].rout = 1; OK(!c.g.inSyn(0, t));
-  c.carta(0, "riserva", "Warriors (Bolster)"); auto g = c.opz(0, "Hive Mind"); const Opt o = cerca(g, BOLSTER, [](const Opt& x) { return x.x == 1; }); int8_t pk[1] = {(int8_t)c.K_(0, "Warriors (Bolster)")}; Mask m = 0; c.g.apply(0, o, &m, pk, 1); c.g.force = nullptr; OK(c.g.s[0].u[w].rout);
+  c.carta(0, "riserva", "Warriors (Bolster)"); auto g = c.opz(0, "Hive Mind"); const Opt o = cerca(g, BOLSTER); int8_t pk[1] = {(int8_t)c.K_(0, "Warriors (Bolster)")}; Mask m = 0; c.g.apply(0, o, &m, pk, 1); c.g.force = nullptr; OK(c.g.s[0].u[w].rout);
   auto v = c.opz(0, "Warriors (Bolster)"); OK(tipi(v) == std::set<int>{READYSELF, HUNKER}); c.fai(0, cerca(v, READYSELF)); OK(!c.g.s[0].u[w].rout && c.dove(0, "Warriors") == c.T("B2"));
   Campo d(2, AM, SM); d.presidio(); const int cm = d.metti(0, "Commissar A", "B2"), gd = d.metti(0, "Guardsmen A", "B2"); OK(d.g.inVox(0, gd)); d.g.s[0].u[cm].rout = 1; OK(!d.g.inVox(0, gd));
 }

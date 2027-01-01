@@ -3,7 +3,7 @@
 // The game is the seed plus the list of choices; replaying them on a fresh engine gives the same state.
 // A viewer never receives the other player's hand: everything sent comes from stato(chi) of the engine.
 
-export const VERSIONE = '0.3.0';
+export const VERSIONE = '0.3.1';
 export const NOME_GIOCO = 'Undaunted 40K';
 
 export const SIGLE = ['SM', 'ORK', 'NEC', 'DRU', 'TAU', 'CHA', 'AEL', 'TYR', 'AM'];
@@ -423,6 +423,11 @@ export class Partita {
     const q = this.motore.stato(2);
     if (q.fase === 'puntata') {
       for (const i of [0, 1]) if (d.posti[i].bot && !q.lati[i].haPuntato) return { tipo: 'punta', fai: () => this.eseguiBot(i) };
+      // Low Morale and Lost Synapse offer themselves for initiative: nobody has to click them
+      for (const i of [0, 1]) {
+        const k = q.lati[i].haPuntato ? null : this.motore.opzioni(i).obbligata;
+        if (k != null) return { tipo: 'obbligata', fai: () => this.esegui(i, 'p ' + k) };
+      }
       return null;
     }
     if (q.fase === 'turno' && d.posti[q.tocca].bot) return { tipo: 'mossa', fai: () => this.eseguiBot(q.tocca) };
@@ -469,6 +474,8 @@ export class Partita {
     const tiro = this.tiroAperto();
     v.stato = this.motore.stato(chi, this.indiceIstantanea());
     for (const i of [0, 1]) if (d.dadoCoperto[i]) v.stato.lati[i].dado = null;
+    // a player is not told that the other has bid: a card that offers itself (Low Morale) would give itself away
+    if (ruolo !== 's') v.stato.lati[1 - ruolo].haPuntato = false;
     v.dadoCoperto = d.dadoCoperto;
     if (tiro) v.tiro = { chi: tiro.chi, lato: tiro.lato, u: tiro.u, serve: tiro.serve, dadi: tiro.dadi, p: tiro.p, cosa: tiro.cosa };
     v.ultimoTiro = this.ultimoTiro;

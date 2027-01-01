@@ -92,8 +92,6 @@ export function etichetta(o, tipi, sigla) {
   let t = o.nome === '+1' ? '+1 all’attacco' : o.nome === 'Skip' ? 'Salta' : o.nome === 'Move' && o.posto >= 0 ? 'Entra in campo' : o.nome;
   if (o.x > 1 && COL_NUMERO.includes(o.nome)) t += ' ' + o.x;
   else if (o.x === 1 && ['Bolster', 'Support', 'Command'].includes(o.nome)) t += ' 1';
-  // the general of a two-deck faction: the second Bolster takes cards for the command deck
-  if ((o.nome === 'Bolster' || o.nome === 'Support') && o.sq & 8) t += ' (mazzo Comando)';
   return t + costo;
 }
 

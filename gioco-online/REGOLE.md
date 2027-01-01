@@ -4,7 +4,7 @@ Ogni riga è una regola del rulebook o dello scenario book, con la prova automat
 Questo file lo scrive `node prove/regole.mjs --scrivi`: non si modifica a mano. `node prove/regole.mjs` rifà le prove
 e si ferma se una non passa o se il file non è più quello giusto.
 
-266 regole del motore (`motore/regole/`) e 5 tenute dal resto del programma.
+269 regole del motore (`motore/regole/`) e 6 tenute dal resto del programma.
 
 ## Cosa serve
 
@@ -100,6 +100,7 @@ e si ferma se una non passa o se il file non è più quello giusto.
 |---|---|
 | Move X: fino a X tessere, tutte esplorate o controllate | `muovi_esplorate` in `movimento.hpp` |
 | Scout X: fino a X tessere, anche inesplorate; le nuove si marcano esplorate | `scout_avanza` in `movimento.hpp` |
+| Scout può tornare sulla tessera appena lasciata: con Scout 2 esplori la tessera accanto e rientri *(Tornare dov’eri è proposto solo se esplora qualcosa di nuovo.)* | `scout_torna` in `movimento.hpp` |
 | Stalk X: fino a X tessere anche inesplorate, senza segnalino e senza Fog of War | `stalk_silenzioso` in `movimento.hpp` |
 | Guide X: muove una pedina qualunque già sul tavolo, non soppressa né in rotta, fino a X tessere esplorate; la lettera la limita a una squadra | `guide_pedina` in `movimento.hpp` |
 | Teleport: in qualunque tessera esplorata o controllata che non sia un obiettivo; non fa scattare mine | `teleport` in `movimento.hpp` |
@@ -219,6 +220,7 @@ e si ferma se una non passa o se il file non è più quello giusto.
 | Perdere l’ultima carta non cambia niente: l’unità resta in gioco finché un colpo non trova carte | `ultima_carta` in `perdite.hpp` |
 | Le carte in riserva non contano come perdite possibili | `riserva_non_conta` in `perdite.hpp` |
 | Rout: chi colpisce muove l’unità di 1 tessera indietro o di lato (mai avanti) rispetto al suo schieramento; colpita ancora, si muove ancora | `rotta` in `perdite.hpp` |
+| Un’unità già in rotta, colpita di nuovo, si sposta e basta: non esce dal gioco nemmeno se non ha più carte da nessuna parte *(Decisione del 1 gennaio. Vale per chi va in rotta; un Necron Fallen senza più carte esce.)* | `rotta_ancora` in `perdite.hpp` |
 | Un’unità in rotta non agisce finché non recluti una sua carta | `rotta_non_agisce` in `perdite.hpp` |
 | Return (Orks, Drukhari, Necron lontani dal Ruler): la pedina esce dal campo e torna quando giochi una sua carta | `return_` in `perdite.hpp` |
 | Necron: entro 2 tessere dal Ruler l’unità senza carte resta dov’è con il segnalino di rotta (Fallen); più lontano o senza Ruler fa Return | `fallen` in `perdite.hpp` |
@@ -398,7 +400,8 @@ e si ferma se una non passa o se il file non è più quello giusto.
 | Le Fog of War stanno tutte nel Troop deck | `mazzi_fog` in `duemazzi.hpp` |
 | Command e Recon pescano solo dal Troop deck | `mazzi_command` in `duemazzi.hpp` |
 | Relay X pesca fino a X carte dal Leader deck, giocabili nel turno | `mazzi_relay` in `duemazzi.hpp` |
-| Solo i generali reclutano carte Leader: il loro Bolster 4 recluta fino a 4 carte Troop oppure 1 carta Leader; il loro Support 2 prende solo carte Troop | `mazzi_generale` in `duemazzi.hpp` |
+| Bolster prende carte di tutti e due i mazzi, Leader e Troop, mescolate come vuoi (con Bolster 4 anche quattro sergenti); una lettera di squadra lo limita alle carte di quella squadra, sergente compreso | `mazzi_bolster` in `duemazzi.hpp` |
+| Support prende solo carte Troop, e così la carta che arriva con uno Spawn | `mazzi_support` in `duemazzi.hpp` |
 | Un sergente con pedina in rotta conta come fuori dal tabellone: niente Synapse o Vox e nessuna azione delle sue carte; reclutare non toglie la rotta, giocare la carta la toglie e basta | `sergente_rotta` in `duemazzi.hpp` |
 | Lost Synapse entra nel Troop deck appena non hai in campo, non in rotta, nessuna pedina Warriors, Zoanthrope, Lictor o Hive Tyrant | `lost_synapse` in `duemazzi.hpp` |
 | Low Morale entra nel Leader deck appena non hai in campo, non in rotta, nessuna pedina Commissar | `low_morale` in `duemazzi.hpp` |
@@ -435,7 +438,7 @@ e si ferma se una non passa o se il file non è più quello giusto.
 
 | Regola | Prova |
 |---|---|
-| Il traguardo di ogni scenario: punti obiettivo, reliquie, punti vittoria, carte evacuate o bombardamenti, per ciascun giocatore | `sb_obiettivi` in `scenari.hpp` |
+| Il traguardo di ogni scenario: punti obiettivo, reliquie, punti vittoria, carte evacuate o stelle, per ciascun giocatore | `sb_obiettivi` in `scenari.hpp` |
 | Capture the flag: vince chi per primo controlla tessere che valgono i punti richiesti dallo scenario | `sb_cattura` in `scenari.hpp` |
 | 3 The bastion: un obiettivo preso dall’attaccante non si può riprendere | `sb_bastione_presa` in `scenari.hpp` |
 | 3 The bastion: a fine round il difensore segna 1 punto per tessera obiettivo tenuta (al massimo 3); a 15 vince; l’attaccante vince appena controlla 2 dei 3 obiettivi | `sb_bastione_punti` in `scenari.hpp` |
@@ -447,7 +450,7 @@ e si ferma se una non passa o se il file non è più quello giusto.
 | 9 Evacuation: dalla round 4, a fine round, se il difensore controlla la Pad può togliere dal gioco 1 carta di un suo lì, non soppresso né in rotta: dagli scarti o, se non ne ha, dal mazzo (poi mescolato); finite le carte dell’unità la pedina esce | `sb_evacuazione` in `scenari.hpp` |
 | 9 Outnumbered: l’attaccante prende un obiettivo anche con nemici sulla tessera, se ha più unità di loro (quelle in rotta o Fallen non contano) | `sb_in_inferiorita` in `scenari.hpp` |
 | 9 Landing zone: finché il difensore controlla la Pad, le sue reclute possono entrare anche lì | `sb_pad` in `scenari.hpp` |
-| 15 The high ground: a fine round, se l’attaccante controlla meno di 2 colline, il difensore colpisce con 2 dadi un’unità nemica fuori dalle colline e prende 1 stella, anche senza bersaglio | `sb_bombardamenti` in `scenari.hpp` |
+| 15 The high ground: a fine round, se l’attaccante controlla meno di 2 colline, il difensore prende 1 stella, e nessuna unità viene colpita; con 5 stelle vince | `sb_stelle` in `scenari.hpp` |
 | 15: il difensore non controlla mai una collina; il suo Control toglie solo il segnalino dell’attaccante; l’attaccante la prende anche con nemici sopra | `sb_colline_difensore` in `scenari.hpp` |
 | Colline (12-15): da collina a collina la Cover del bersaglio non conta, da qualsiasi altra tessera sì | `sb_colline` in `scenari.hpp` |
 | Due segnalini d’ingresso: la squadra A entra da uno e la B dall’altro; le altre unità scelgono | `sb_due_ingressi` in `scenari.hpp` |
@@ -457,6 +460,7 @@ e si ferma se una non passa o se il file non è più quello giusto.
 | Regola | Prova |
 |---|---|
 | Chi ha Low Morale in mano deve puntare quella | `prove/regole.mjs` |
+| Low Morale e Lost Synapse si offrono da sole per l’iniziativa, e l’altro giocatore non viene avvisato | `prove/regole.mjs` |
 | Scarti, riserva e carte rimosse dell’avversario si possono guardare; la mano no *(il rulebook fa guardare anche il mazzo: online resta nascosto, vedi DOMANDE.md)* | `prove/regole.mjs` |
 | Le carte puntate restano coperte finché non hanno puntato tutti e due | `prove/tre_finti.mjs` |
 | Mappe, coperture, obiettivi e partenze dei 15 scenari sono quelli dello scenario book | `strumenti/estrai_mappe.mjs` |
