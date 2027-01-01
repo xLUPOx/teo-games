@@ -486,3 +486,7 @@ Telefoni veri su reti vere, `avvia.bat` / `avvia.command`, il link pubblico da f
 - Il controllo «Move e Reposition già scelti» di `giro3 mouse` dipendeva dal caso (0 casi in certe passate): ora, se il caso non capita, la prova gioca altre partite (T’au e Drukhari) finché capita. Soglia invariata.
 - `rotture lenta` ha fallito una volta (4/5) nella prima passata del giro; poi 5/5 ogni volta.
 - Più lunghi di un minuto, perché sono partite intere: `gioca_in_tre 4` 84 s, `giro3 mouse` 70–90 s, `giro3 rifiuti` fra 195 e 271 s, `rotture riavvio` 156 s.
+
+### Consegnato a fine giro 8
+- Zip `undaunted40k.zip` (837 KB), mandato: dalla copia scompattata una partita intera contro il bot, poi il rapporto e la revisione, nessun errore; `avvia.sh` da lì si accende e qui dice che il link pubblico non si apre (rete chiusa).
+- Artifact «Undaunted 40K» (privato) aggiornato alla 0.8.0: https://claude.ai/artifact/UjMSotXYX4PGscHVLAeiXz, versione `1798824955-9c0f` (8 file cambiati). Controllato prima nel visore vero: partita d’esempio rivista, rapporto, partita nuova fino al tavolo, anche a misura di tablet; nessun errore.
