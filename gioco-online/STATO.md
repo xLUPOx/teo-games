@@ -432,3 +432,7 @@ Fatto (1 gennaio):
 
 ### Non provato
 Telefoni veri su reti vere, `avvia.bat` / `avvia.command`, il link pubblico da fuori. Nessuna persona ha giocato contro i tre livelli: sono misurati solo fra bot.
+
+### Consegnato a fine giro 6
+- Zip `undaunted40k.zip` (821 KB): dalla copia scompattata una partita intera contro il bot difficile (97 clic, 7 round, finita, nessun errore); `avvia.sh` da lì si accende e qui dice che il link pubblico non si apre (rete chiusa).
+- Artifact «Undaunted 40K» aggiornato, versione `1798806272-be47`. Provato nel visore vero: il secondo filo del bot parte (16 risposte, nessun errore, nessun blocco della pagina oltre 150 ms).
