@@ -348,5 +348,40 @@ Non provato: `avvia.bat` e `avvia.command`; il link pubblico da fuori; nessuna p
 - Artifact «Undaunted 40K» (privato) aggiornato: https://claude.ai/artifact/UjMSotXYX4PGscHVLAeiXz, versione `1798785910-c256`, 47 file. Guardato nel visore vero prima di aggiornarlo: prima schermata, preparazione e tavolo con le tessere dipinte, nessun errore.
 - Sorgenti: commit `e19288c` del ramo `gioco-online`.
 
-## Giro 5 · Online che non si rompe · DA FARE
-«Connessione persa, scheda chiusa e riaperta, due schede con lo stesso posto, rete lenta, doppio clic, programma riavviato a metà partita. Prova: in ogni caso la partita riprende dallo stesso punto.»
+## Giro 5 · Online che non si rompe · FATTO (versione 0.5.0)
+«Connessione persa, scheda chiusa e riaperta, due schede con lo stesso posto, rete lenta, doppio clic, programma riavviato a metà partita.» Prova: in ogni caso la partita riprende dallo stesso punto.
+
+Letto il codice, i guasti possibili sono questi (da correggere e provare):
+1. La mossa è un numero nell'elenco di ciò che si vede: da una seconda scheda, da una rete lenta o da un doppio clic può valere per uno stato diverso e fare un'altra mossa.
+2. Una linea che muore senza chiudersi (telefono che cambia rete) non viene notata: il tavolo resta bloccato.
+3. Dopo due tentativi falliti la pagina passa per sempre alle richieste semplici, e lì un solo errore lascia la scritta «Connessione persa» per sempre.
+4. Un clic fatto a linea caduta viene spedito prima di rientrare in partita: rifiutato con un avviso che non si capisce.
+5. Il secondo clic di un doppio clic cade su ciò che è appena comparso.
+6. Dopo un riavvio del programma i tiri ricominciano da 1: un tiro può non mostrarsi. Il bot gioca anche se chi gioca con lui se n'è andato.
+7. Con il link pubblico un riavvio cambia indirizzo, e nessuno lo dice.
+
+Corretto tutto e sette (dettagli in CHANGELOG.md, 0.5.0). Sul codice di prima la prova nuova falliva in: linea tagliata, linea muta, scheda chiusa, due schede, rete lenta, doppio clic, senza WebSocket; il riavvio già passava.
+
+### Prove, 1 gennaio 2027
+- `rotture.mjs` 56/56 (tutte le parti insieme).
+- `regole` 269 + 3 passano · `impronte` 200 uguali · `flusso_online` 15 uguali · `carte_righe` 0 difetti · `sicurezza` 29/29 · `suoni` 12/12 · `ricostruzione` 0 guasti.
+- `clicca_a_caso` 200/200 finite, 0 mosse rifiutate · `scelte` 0 difetti · `tiro` 14/14 · `senza_websocket` 5/5 · `uscita_e_documenti` 16/16 · `controlli_mirati` 6/6 · `gettoni` 18/18.
+- `gioca_in_tre` 1, 2, 4: 11/11 · `tre_finti` 0 violazioni · `artifact` 16/16 · `bellezza` 26/26.
+- `contro_bot`: 25 partite (15 a 1280, 10 a 390) tutte 5/5, più 2 rifatte dopo le ultime modifiche.
+- `giro3` intera: 10/12. Non passavano «risposta al clic sotto 100 ms» (il più lento 106 ms) e «Move/Reposition già scelti» (0 casi capitati). La parte col mouse rifatta da sola: 7/7 (93 ms, 3 casi). Il codice del giro 4, sulla stessa macchina, sbaglia negli stessi due punti (103 ms, 0 casi): è il limite della macchina (2 processori) e il caso, non il giro 5. I criteri delle prove non sono cambiati: in `giro3` ho aggiunto un dettaglio al messaggio d’errore, `artifact` ha controlli in più.
+
+### Le dieci cose più brutte viste
+1. L’altro si scollega e lo dice solo un pallino → corretto: lo dice la riga sotto la mappa.
+2. Sul telefono gli avvisi erano larghi metà schermo → corretto.
+3. «Il link è cambiato» copriva le carte in mano → corretto: in alto, si tocca per chiuderlo.
+4. Due avvisi uno sopra l’altro → corretto: a linea caduta resta solo quello.
+5. Riquadro vuoto sopra «Crea la partita» → corretto.
+6. Telefono: chiuso «Partita finita», il risultato si riapriva solo dal menu → corretto: tasto «Risultato».
+7. Telefono: la carta appena giocata dall’avversario copre la tessera d’angolo → resta: dura meno di due secondi ed è ciò che dice che cosa ha fatto.
+8. La finestra dei dadi copre il centro della mappa → resta: sta lì solo durante il tiro.
+9. PC, creazione: l’ottavo scenario si vede a metà → resta: l’elenco scorre, e il taglio lo fa capire.
+10. Sotto i link c’è la riga con gli indirizzi di rete → resta: serve per giocare sulla stessa Wi-Fi senza link pubblico.
+
+### Non provato
+Telefoni veri su reti vere, il doppio clic su `avvia.bat` / `avvia.command`, il link pubblico (da qui non si raggiunge).
+

@@ -10,7 +10,9 @@ export function finestra(titolo, contenuto, { chiudibile = true, alla_chiusura, 
   const chiusura = () => { if (aperta !== velo) return; velo.remove(); aperta = null; removeEventListener('keydown', tasto); alla_chiusura?.(); };
   const tasto = (e) => { if (e.key === 'Escape' && chiudibile) chiusura(); };
   if (chiudibile) {
-    velo.addEventListener('pointerdown', (e) => { if (e.target === velo) chiusura(); });
+    // (not at once: the second press of the double click that opened the window would close it)
+    const aperto = performance.now();
+    velo.addEventListener('pointerdown', (e) => { if (e.target === velo && performance.now() - aperto > 450) chiusura(); });
     velo.querySelector('.g-chiudi').addEventListener('click', chiusura);
     addEventListener('keydown', tasto);
   }

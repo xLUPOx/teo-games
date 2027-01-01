@@ -3,7 +3,7 @@
 // The game is the seed plus the list of choices; replaying them on a fresh engine gives the same state.
 // A viewer never receives the other player's hand: everything sent comes from stato(chi) of the engine.
 
-export const VERSIONE = '0.4.0';
+export const VERSIONE = '0.5.0';
 export const NOME_GIOCO = 'Undaunted 40K';
 
 export const SIGLE = ['SM', 'ORK', 'NEC', 'DRU', 'TAU', 'CHA', 'AEL', 'TYR', 'AM'];
@@ -45,7 +45,6 @@ export class Partita {
     this.ultimoTiro = null;
     this.ultimaMossa = null;
     this.domandaPrep = null;
-    this.contaTiri = 0;
     this.presenti = { 0: 0, 1: 0, s: [] };
     if (dati.fase !== 'attesa') this.ricostruisci();
   }
@@ -63,7 +62,7 @@ export class Partita {
       formato: 1, versione: VERSIONE, id, creata: new Date().toISOString(), scenario, mappa: MAPPA_DI_SCENARIO[scenario],
       contro, velocita: 'normale', livello: 1, regole: pulisci(imp.regole, 2000), obiettivo: pulisci(imp.obiettivo, 500), ospite: lato,
       posti, fase: 'attesa', seme: 0, risposte: '', comandi: [], sospesa: null, tiriVisti: 0, dadoCoperto: [true, true],
-      annullabili: { lato: -1, n: 0 }, registro: [], moduli: [], spettatori: [], inizio: null, fine: null,
+      annullabili: { lato: -1, n: 0 }, registro: [], moduli: [], spettatori: [], inizio: null, fine: null, passo: 0,
     };
     const p = new Partita(motore, mazzi, dati);
     p.semeProva = semeProva;
@@ -72,6 +71,10 @@ export class Partita {
   }
 
   dati() { return this.d; }
+
+  // `passo` numbers the state of the game, and is saved with it: a command says which state it was decided on, so that
+  // one from a second tab, a slow line or a double click is never carried out on a state its player has not seen
+  cambiato() { this.d.passo = (this.d.passo ?? 0) + 1; this.seq++; }
 
   // ---------------------------------------------------------------- who is here
   entra(ruolo, nome) {
@@ -116,7 +119,7 @@ export class Partita {
   }
   avviaPreparata() {
     const d = this.d, r = this.chiamaNuova();
-    this.seq++;
+    this.cambiato();
     if (!r.fatto) { d.fase = 'preparazione'; this.domandaPrep = r.domande[0]; return; }
     d.fase = 'gioco'; this.domandaPrep = null; d.dadoCoperto = [true, true]; d.tiriVisti = 0; d.inizio = d.inizio || new Date().toISOString();
     this.ultimo = { eventi: r.eventi, dadi: [], pos: 0, loggati: 0 };
@@ -259,14 +262,14 @@ export class Partita {
     this.registraCambi(prima, dopo);
     for (let i = u.loggati; i < fino; i++) this.registraEvento(u.eventi[i], dopo);
     u.loggati = Math.max(u.loggati, fino);
-    this.seq++;
+    this.cambiato();
   }
 
   rivelaTiro() {
     const u = this.ultimo, ev = this.tiroAperto(), d = this.d;
     const prima = this.quadro();
     const { istantanea, ...visto } = ev;       // the snapshot number stays here
-    this.ultimoTiro = { ...visto, n: ++this.contaTiri };
+    this.ultimoTiro = { ...visto, n: d.passo + 1 };      // a number never used before, also after a restart
     this.comandoCorrente = d.sospesa ? d.comandi.length : d.comandi.length - 1;
     this.registraEvento(ev, prima);
     u.loggati = u.dadi[u.pos] + 1;
@@ -285,7 +288,7 @@ export class Partita {
     this.comandoCorrente = d.comandi.length;
     if (primaVolta && e.record !== 'f' && !e.record.startsWith('p ')) {
       const descr = this.descrivi(lato, e.record, prima);
-      this.ultimaMossa = { ...descr, n: (this.ultimaMossa?.n ?? 0) + 1 };
+      this.ultimaMossa = { ...descr, n: d.passo + 1 };
       this.scrivi(`${this.chi(lato)} — ${descr.testo}`, lato, 'azione');
     }
     if (e.record.startsWith('p ') && primaVolta) this.scrivi(`${this.chi(lato)} ha offerto una carta`, lato);
@@ -315,7 +318,7 @@ export class Partita {
     this.ricostruisci();
     // everything before was already seen, also for whoever opens the saved game again
     this.ultimo.pos = d.tiriVisti = this.ultimo.dadi.length;
-    this.seq++;
+    this.cambiato();
     return {};
   }
 
@@ -324,6 +327,7 @@ export class Partita {
     const d = this.d;
     if (m.t === 'modulo') return this.modulo(ruolo, m);
     if (ruolo === 's') return errore('Chi guarda non muove: può solo compilare il modulo all’uscita.');
+    if (m.passo !== undefined && m.passo !== (d.passo ?? 0)) return { ...errore('La partita è andata avanti: guarda il tavolo e ripeti, se serve.'), vecchia: true };
     if (m.t === 'velocita') { if (!(m.v in VELOCITA)) return errore('velocità sconosciuta'); d.velocita = m.v; this.seq++; return {}; }
     if (d.fase === 'attesa') return this.inAttesa(ruolo, m);
     if (d.fase === 'preparazione') {
@@ -335,7 +339,7 @@ export class Partita {
       this.avviaPreparata();
       return {};
     }
-    if (m.t === 'fato') { if (!d.dadoCoperto[ruolo]) return errore('Il tuo Fate Die è già tirato.'); d.dadoCoperto[ruolo] = false; this.seq++; return {}; }
+    if (m.t === 'fato') { if (!d.dadoCoperto[ruolo]) return errore('Il tuo Fate Die è già tirato.'); d.dadoCoperto[ruolo] = false; this.cambiato(); return {}; }
     if (d.fase === 'fine' && !this.tiroAperto()) return errore('La partita è finita.');
     const tiro = this.tiroAperto();
     if (m.t === 'tira') {
@@ -414,7 +418,7 @@ export class Partita {
     if (d.fase !== 'gioco' && !(d.fase === 'fine' && this.tiroAperto())) return null;
     const tiro = this.tiroAperto();
     if (tiro) return d.posti[tiro.chi].bot ? { tipo: 'tiro', fai: () => this.rivelaTiro() } : null;
-    for (const i of [0, 1]) if (d.posti[i].bot && d.dadoCoperto[i]) return { tipo: 'fato', fai: () => { d.dadoCoperto[i] = false; this.seq++; } };
+    for (const i of [0, 1]) if (d.posti[i].bot && d.dadoCoperto[i]) return { tipo: 'fato', fai: () => { d.dadoCoperto[i] = false; this.cambiato(); } };
     if (d.sospesa) {
       const s = d.sospesa;
       if (!d.posti[s.domanda.chi].bot) return null;
@@ -461,7 +465,7 @@ export class Partita {
   vista(ruolo) {
     const d = this.d, chi = ruolo === 's' ? 2 : ruolo;
     const v = {
-      seq: this.seq, versione: d.versione, id: d.id, scenario: d.scenario, contro: d.contro, velocita: d.velocita,
+      seq: this.seq, passo: d.passo ?? 0, versione: d.versione, id: d.id, scenario: d.scenario, contro: d.contro, velocita: d.velocita,
       regole: d.regole, obiettivo: d.obiettivo, ospite: d.ospite, fase: d.fase, ruolo,
       posti: d.posti.map((p, i) => ({ nome: p.nome, fazione: p.fazione, bot: p.bot, pronto: p.pronto, connesso: p.bot || this.presenti[i] > 0 })),
       spettatori: [...this.presenti.s],

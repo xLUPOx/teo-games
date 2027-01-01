@@ -106,6 +106,14 @@ Il 1° gennaio un’altra chat ha portato nel simulatore del Project sei di ques
 - **Carta dell’avversario.** Si vede per meno di due secondi mentre la gioca (era già scritta nel registro).
 - **Prima schermata.** Sotto i bottoni c’è un ventaglio di cinque tue carte (l’eroe di cinque fazioni a caso), solo da guardare. Le carte non sono toccate.
 
+## Giro 5: scelte prese senza chiedere
+
+- **Chi se ne va.** La partita aspetta senza scadenza; chi resta lo legge sotto la mappa.
+- **Contro il bot.** Il bot si ferma finché non torni.
+- **Doppio clic.** Vale come un clic solo, ovunque tranne quando si prendono carte dalla riserva (due clic, due copie).
+- **Link pubblico.** È gratuito e senza account, e cambia a ogni riavvio del programma: chi ospita viene avvisato e lo rimanda.
+- **Risultato sul telefono.** A partita finita c’è un tasto «Risultato» sotto la mappa.
+
 ## Domande
 
 - **La tua pagina delle carte** nel glossario dice ancora che il Bolster 4 dei generali prende fino a 4 carte Troop oppure 1 Leader. Rulebook e gioco ora dicono «in qualunque misto». **Vuoi che aggiorni la frase nella tua pagina?**

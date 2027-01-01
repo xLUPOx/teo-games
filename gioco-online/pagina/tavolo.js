@@ -81,18 +81,28 @@ export function creaTavolo(radice, ctx) {
   const carteDiUnita = (lato, u) => (stato().lati[lato].mano ?? []).filter((k) => gruppo(lato, defCarta(lato, k).u) === gruppo(lato, u));
 
   // ---------------------------------------------------------------- sending
+  let timerViaggio = null;
   function manda(m) {
     if (inAttesa) return;
-    inAttesa = true;
+    // sent with the number of the state it was decided on: the program refuses what was decided on an old one
+    inAttesa = { passo: vista.passo };
     el.classList.add('g-in-attesa');
-    ctx.manda(m);
+    ctx.manda({ ...m, passo: vista.passo });
+    timerViaggio = setTimeout(() => { if (inAttesa) flash('Un attimo: la mossa è in viaggio…', true, true); }, 900);
   }
-  function libera() { inAttesa = false; el.classList.remove('g-in-attesa'); }
-  /** A word about the last click, on the instruction line: a refusal, or with `nota` a plain remark. */
-  function flash(t, nota = false) {
-    avviso = { t, classe: nota ? 'g-ribadito' : 'g-avviso' };
+  // the answer has come (the state has changed, or a refusal), or the line has been opened again
+  function libera() {
+    if (!inAttesa) return;
+    inAttesa = false; el.classList.remove('g-in-attesa');
+    clearTimeout(timerViaggio);
+    if (avviso?.viaggio) { avviso = null; riga(); sistemaFoglio(); }
+  }
+  /** A word about the last click, on the instruction line: a refusal, or with `nota` a plain remark. It goes by itself,
+   *  unless `viaggio`: then it stays until the move arrives. */
+  function flash(t, nota = false, viaggio = false) {
+    avviso = { t, classe: nota ? 'g-ribadito' : 'g-avviso', viaggio };
     clearTimeout(timerAvviso);
-    timerAvviso = setTimeout(() => { avviso = null; riga(); sistemaFoglio(); }, 3200);
+    if (!viaggio) timerAvviso = setTimeout(() => { avviso = null; riga(); sistemaFoglio(); }, 3200);
     riga();
     sistemaFoglio();
     const p = q('.g-riga p'); p.classList.remove('g-scuoti'); void p.offsetWidth; p.classList.add('g-scuoti');
@@ -645,7 +655,8 @@ export function creaTavolo(radice, ctx) {
     const griglia = da('<div class="g-reclute"></div>');
     for (const [k, n] of r.carte) {
       const presi = sel.scelte.filter((z) => z === k).length;
-      const b = da(`<button class="g-recluta${presi ? ' g-presa' : ''}" aria-label="${testo(carte.fazioni[io].carte[k].nome)}"><span class="g-numero">${presi}/${n}</span></button>`);
+      // clicking the same card again takes another copy: here two quick clicks are two clicks
+      const b = da(`<button class="g-recluta${presi ? ' g-presa' : ''}" data-piu-volte aria-label="${testo(carte.fazioni[io].carte[k].nome)}"><span class="g-numero">${presi}/${n}</span></button>`);
       b.prepend(carta(sigle[io], k));
       b.onclick = () => {
         if (presi < n && sel.scelte.length < r.max) sel.scelte.push(k);
@@ -876,11 +887,17 @@ export function creaTavolo(radice, ctx) {
     const b = (testoB, fai, classe = '', x_ = '') => { const x = da(`<button class="g-bottone g-bottone-piccolo ${classe}" data-x="${x_}">${testoB}</button>`); x.onclick = fai; bb.append(x); };
     if (avviso) return scrivi(testo(avviso.t), avviso.classe);
     const s = stato(), t = tiroAperto();
+    // waiting for someone who has gone: say so, or it looks as if the game were stuck
+    const via = (i) => (vista.posti[i].connesso ? '' : ' Non è collegato: la partita aspetta.');
     if (t) {
       if (!spettatore && t.chi === io) return scrivi(`Tira i dadi: serve ${P.serve(t.serve)}, ${P.nDadi(t.dadi)}, ${P.percento(t.p)}.`, 'g-tocca-a-te');
-      return scrivi(`${testo(nome(t.chi))} deve tirare i dadi…`);
+      return scrivi(`${testo(nome(t.chi))} deve tirare i dadi…${via(t.chi)}`);
     }
-    if (vista.fase === 'fine') return scrivi(s.vincitore >= 0 ? `Partita finita: vince <b>${testo(nome(s.vincitore))}</b>.` : 'Partita finita senza vincitore.', 'g-fine');
+    if (vista.fase === 'fine') {
+      // on a phone the side column is folded away: the result can be opened again from here
+      b('Risultato', () => ctx.finita(vista), 'g-acceso g-solo-stretto', 'risultato');
+      return scrivi(s.vincitore >= 0 ? `Partita finita: vince <b>${testo(nome(s.vincitore))}</b>.` : 'Partita finita senza vincitore.', 'g-fine');
+    }
     if (dadoDaTirare()) { b('Tira il Fate Die', () => manda({ t: 'fato' }), 'g-acceso', 'fato'); return scrivi('Tira il tuo Fate Die.', 'g-tocca-a-te'); }
     const d = domandaMia();
     if (d) {
@@ -896,14 +913,14 @@ export function creaTavolo(radice, ctx) {
       if (d.opzioni.includes(-1) && (d.tipo === 'fiammata' || d.tipo === 'gruppo')) b('Resta dov’è', () => manda({ t: 'scelta', valore: -1 }), 'g-bottone-2', 'resta');
       return scrivi(testi[d.tipo] ?? 'Fai la tua scelta.', 'g-tocca-a-te');
     }
-    if (vista.domanda) return scrivi(`${testo(nome(vista.domanda.chi))} sta scegliendo…`);
+    if (vista.domanda) return scrivi(`${testo(nome(vista.domanda.chi))} sta scegliendo…${via(vista.domanda.chi)}`);
     if (s.fase === 'puntata') {
       if (spettatore) return scrivi('Si offrono le carte per l’iniziativa.');
-      if (s.lati[io].haPuntato) return scrivi(`Offerta fatta. Aspetta ${testo(nome(altro))}.`);
+      if (s.lati[io].haPuntato) return scrivi(`Offerta fatta. Aspetta ${testo(nome(altro))}.${via(altro)}`);
       if (vista.opzioni?.obbligata != null) return scrivi(`${obbligata()} si offre da sola per l’iniziativa.`);
       return scrivi(sel ? 'Offri questa carta, o toccane un’altra.' : 'Offri una carta per l’iniziativa: toccala. Vince il numero più alto.', 'g-tocca-a-te');
     }
-    if (!mossaMia()) return scrivi(`Turno di <b>${testo(nome(s.tocca))}</b>.`);
+    if (!mossaMia()) return scrivi(`Turno di <b>${testo(nome(s.tocca))}</b>.${via(s.tocca)}`);
     if (sel?.fase === 'via') return scrivi('Scegli la strada.', 'g-tocca-a-te');
     if (sel?.fase === 'reclute') return scrivi(`Scegli ${P.fino(sel.opzione.reclute.max)} e conferma col bottone verde.`, 'g-tocca-a-te');
     if (sel?.fase === 'compagni') return scrivi('Tocca chi viene con lui, poi «Muovi».', 'g-tocca-a-te');
@@ -942,7 +959,8 @@ export function creaTavolo(radice, ctx) {
     if (mossaMia() && !tiroAperto() && !vista.domanda && !dadoDaTirare() && !opz().some((o) => o.pendente)) {
       const utili = opz().some((o) => o.nome !== 'Hunker');
       const chiede = confermaFine && Date.now() - confermaFine < 4000;
-      b(chiede ? 'Confermi?' : 'Fine turno', () => {
+      b(chiede ? 'Confermi?' : 'Fine turno', (e) => {
+        if (e.detail > 1) return;       // a double click does not answer its own question
         if (utili && !(confermaFine && Date.now() - confermaFine < 4000)) { confermaFine = Date.now(); bottoniTurno(); setTimeout(() => { confermaFine = 0; if (vista) bottoniTurno(); }, 4000); return; }
         confermaFine = 0; sel = null; attorePrima = -1; manda({ t: 'fine-turno' });
       }, chiede ? 'g-bottone-4' : utili ? '' : 'g-acceso', 'fine-turno');
@@ -1017,7 +1035,7 @@ export function creaTavolo(radice, ctx) {
     else if (v.ultimoTiro) visto.tiro = v.ultimoTiro.n;
     const foto = prima?.stato && v.stato ? fotografa(el) : null;
     vista = v;
-    libera();
+    if (inAttesa && v.passo !== inAttesa.passo) libera();
     if (prima && (prima.fase !== v.fase || prima.stato?.tocca !== v.stato?.tocca || prima.stato?.round !== v.stato?.round)) { sel = null; attorePrima = -1; confermaFine = 0; }
     if (sel?.opzione && prima && v.seq !== prima.seq) { sel = { carta: sel.carta, indice: sel.indice, azione: null, fatte: [] }; attorePrima = -1; }
     disegna();
@@ -1034,7 +1052,8 @@ export function creaTavolo(radice, ctx) {
   return {
     elemento: el,
     aggiorna(v) { coda.push(v); if (!occupato) smaltisci().catch((e) => { occupato = false; console.error(e); }); },
-    errore(t) { libera(); flash(t); },
+    errore(t, vecchia = false) { libera(); flash(t, vecchia); },
+    libera,
     bottoni(lista) { q('.g-lato-bottoni').replaceChildren(...lista); },
     vista: () => vista,
     distruggi() { chiudiFinestra(); clearTimeout(timerAvviso); removeEventListener('resize', alRidimensionare); el.remove(); },

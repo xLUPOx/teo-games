@@ -114,14 +114,15 @@ function scegliNellaPagina(numeri) {
  * `numero` picks among what is offered: the same number on the same screen picks the same thing.
  * `coperti` collects the things the screen offers that the mouse cannot reach.
  */
-export async function passo(p, numero, coperti = null) {
+export async function passo(p, numero, coperti = null, doppio = false) {
   const r = generatore(numero);
   const scelta = await p.evaluate(scegliNellaPagina, Array.from({ length: 8 }, () => r()));
   if (!scelta) return null;
   if (scelta.coperto) { coperti?.push(scelta.coperto); return null; }
   // a card in hand lifts under the mouse: its cell is clicked where it ends up, as a person does
-  if (scelta.che === 'cella in mano') await p.locator('[data-pilota]').click({ timeout: 3000 });
-  else await p.mouse.click(scelta.x, scelta.y);
+  // `doppio`: every click is a double click, as an impatient player does (see prove/rotture.mjs)
+  if (scelta.che === 'cella in mano') await p.locator('[data-pilota]')[doppio ? 'dblclick' : 'click']({ timeout: 3000 });
+  else await p.mouse[doppio ? 'dblclick' : 'click'](scelta.x, scelta.y);
   // closing a dice result is not a choice: it is not counted, so a seed plays the same game as before
   return scelta.che === 'salta esito' ? null : scelta.che;
 }

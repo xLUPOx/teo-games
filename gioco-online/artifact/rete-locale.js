@@ -72,13 +72,31 @@ export function connetti({ suMessaggio, suStato }) {
     if (st && statici !== segno) { invia({ t: 'statici', ...st }); statici = segno; }
     invia({ t: 'vista', ...p.vista(ruolo) });
   }
+  // the same game open in another tab: the one that moved last is right. Before doing anything, and when told of a
+  // change, this tab takes the saved game if it is further on than its own
+  function salvataAltrove() {
+    try { const d = JSON.parse(localStorage.getItem(voce(p.dati().id))); return (d?.passo ?? 0) > (p.dati().passo ?? 0) ? d : null; } catch { return null; }
+  }
+  async function pari() {
+    const d = p && ruolo !== null && salvataAltrove();
+    if (!d) return false;
+    const nuova = new Partita(await caricaMotore(wasm), mazzi, d);
+    ferma();
+    p = nuova;
+    nome = p.entra(ruolo, nome);
+    return true;
+  }
+  const allinea = () => { coda = coda.then(async () => { if (await pari()) { manda(); muovi(); } }).catch((e) => console.error(e)); };
+
   function muovi() {
-    if (timer || !p) return;
+    // the bot plays only while its page is in view: nothing happens behind the player's back
+    if (timer || !p || document.hidden) return;
     const passo = p.passoBot();
     if (!passo) return;
     timer = setTimeout(() => {
       timer = null;
-      const q = p?.passoBot();
+      if (p && salvataAltrove()) return allinea();
+      const q = document.hidden ? null : p?.passoBot();
       if (!q) return;
       try { q.fai(); } catch (e) { console.error(e); return invia({ t: 'errore', testo: 'Il bot si è fermato: ' + e.message }); }
       dopo();
@@ -104,7 +122,7 @@ export function connetti({ suMessaggio, suStato }) {
         ferma();
         try { p = new Partita(await caricaMotore(wasm), mazzi, JSON.parse(testo)); } catch (e) { p = null; console.error(e); return invia({ t: 'errore', testo: 'La partita salvata non si apre: ' + e.message, fatale: true }); }
         ruolo = null;
-      }
+      } else await pari();
       if (ruolo !== null) p.lascia(ruolo, nome);
       ruolo = p.dati().ospite;
       nome = p.entra(ruolo, m.nome);
@@ -121,11 +139,17 @@ export function connetti({ suMessaggio, suStato }) {
     if (m.t === 'esci') { ferma(); if (p && ruolo !== null) p.lascia(ruolo, nome); p = null; ruolo = null; return; }
     if (m.t === 'ping') return invia({ t: 'pong' });
     if (!p || ruolo === null) return invia({ t: 'errore', testo: 'Prima entra in una partita.' });
+    await pari();
     let r;
     try { r = p.comando(ruolo, m); } catch (e) { console.error(e); r = { errore: 'Errore del gioco: ' + e.message }; }
-    if (r?.errore) { invia({ t: 'errore', testo: r.errore, su: m.t }); return manda(); }
+    if (r?.errore) { invia({ t: 'errore', testo: r.errore, su: m.t, vecchia: r.vecchia }); return manda(); }
     dopo();
   }
+
+  const altraScheda = (e) => { if (!e.key) return; memoria.delete(e.key); allinea(); };
+  addEventListener('storage', altraScheda);
+  const inVista = () => { if (!document.hidden) muovi(); };
+  document.addEventListener('visibilitychange', inVista);
 
   // the engine and the decks are files of the page
   const file = async (f) => { const r = await fetch(new URL(f, import.meta.url)); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r; };
@@ -142,6 +166,7 @@ export function connetti({ suMessaggio, suStato }) {
       coda = coda.then(() => gestisci(copia)).then(() => { if (Number.isInteger(copia.n)) invia({ t: 'fatto', n: copia.n }); }).catch((e) => { console.error(e); invia({ t: 'errore', testo: 'Errore del gioco: ' + e.message }); });
     },
     scarica: (codice, che) => `#scarica/${codice}/${che ?? ''}`,
-    chiudi() { chiuso = true; ferma(); },
+    riprendi() {},       // there is no line to lose: nothing ever waits
+    chiudi() { chiuso = true; ferma(); removeEventListener('storage', altraScheda); document.removeEventListener('visibilitychange', inVista); },
   };
 }

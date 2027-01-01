@@ -335,10 +335,12 @@ async function ogniRifiuto(browser) {
           }).catch(() => null);
           if (punto) {
             const prima = await firma(p);
+            // if the click turns out to do nothing, say where it landed
+            await p.evaluate(() => { window.__dove = 'nessun clic arrivato'; addEventListener('click', (e) => { window.__dove = `arrivato a ${e.target.tagName.toLowerCase()}.${(e.target.getAttribute('class') || '').split(' ').join('.')} di ${e.target.closest('button')?.className ?? 'nessun bottone'}`; }, { capture: true, once: true }); });
             await p.mouse.click(punto.x, punto.y);
             await p.waitForTimeout(120);
             provati[genere] = (provati[genere] ?? 0) + 1;
-            if (prima === await firma(p)) muti.set(`${genere} · ${await p.evaluate(({ x, y }) => `${document.querySelector('.g-riga p')?.textContent} · sotto il puntatore ${document.elementFromPoint(x, y)?.closest('[class]')?.getAttribute('class')}`, punto)}`, 1);
+            if (prima === await firma(p)) muti.set(`${genere} · ${await p.evaluate(({ x, y }) => `${document.querySelector('.g-riga p')?.textContent} · sotto il puntatore ${document.elementFromPoint(x, y)?.closest('[class]')?.getAttribute('class')} · ${window.__dove}`, punto)}`, 1);
             await p.keyboard.press('Escape');
           }
         }

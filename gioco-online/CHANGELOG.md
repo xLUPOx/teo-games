@@ -1,5 +1,22 @@
 # Modifiche
 
+## 0.5.0 · Giro 5: online che non si rompe
+- Ogni mossa dice su quale stato è stata decisa: da una seconda scheda, da una linea lenta o da un doppio clic non può più valere per uno stato diverso (il programma risponde che la partita è andata avanti).
+- Una linea che muore senza chiudersi (il telefono che cambia rete) viene notata in meno di 25 secondi e la pagina si ricollega da sola; tornando sulla pagina o in rete controlla subito.
+- Dopo due tentativi falliti col WebSocket passa alle richieste semplici; se falliscono anche quelle, riprova tutti e due.
+- Un clic fatto a linea caduta parte al ritorno, dopo essere rientrati nella partita.
+- Un doppio clic vale come un clic solo (fa eccezione la scelta delle carte da prendere, dove due clic sono due copie).
+- Mentre una mossa è in viaggio il tavolo lo dice.
+- Chi riapre il suo link torna subito al tavolo, senza riscrivere il nome; una finestra ricollegata non conta due volte.
+- Contro il bot, il bot aspetta che tu sia al tavolo.
+- Dopo un riavvio del programma i tiri si vedono ancora tutti; se il link pubblico è cambiato, chi ospita viene avvisato.
+- Versione nel browser: due schede aperte sulla stessa partita restano in pari.
+- Se l’altro giocatore non è collegato, sotto la mappa si legge che la partita lo aspetta.
+- Avvisi sul telefono a tutta larghezza; «il link è cambiato» sta in alto, non copre le carte, e si chiude con un tocco.
+- Telefono, a partita finita: il tasto «Risultato» riapre il riepilogo.
+- Nella schermata di creazione non c’è più il riquadro vuoto sopra «Crea la partita».
+- Prova nuova `prove/rotture.mjs` (linea tagliata o muta, scheda chiusa, due schede, rete lenta, doppio clic, riavvio a metà, bot, rete senza WebSocket).
+
 ## 0.4.0 · Giro 4: bellezza
 - Tessere dipinte dal programma: sei disegni diversi per ogni valore di Copertura, tre colline, quattro tessere non attraversabili, tredici luoghi per gli obiettivi; ogni scenario ha il suo paesaggio e ogni tessera il suo tono.
 - Pedine con spessore, ombra e bisello. Quando sono troppo piccole per il nome restano il disegno della carta, la Difesa e la lettera della squadra, più grandi; toccando una pedina nemica la riga ne dice il nome.

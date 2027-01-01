@@ -1,4 +1,4 @@
-UNDAUNTED 40K - prototipo 0.4.0 (15 scenari, 9 fazioni)
+UNDAUNTED 40K - prototipo 0.5.0 (15 scenari, 9 fazioni)
 Unofficial pitch prototype. File scritto con l'IA.
 
 CHE COSA SERVE
@@ -27,6 +27,13 @@ COME SI GIOCA
   deve restare aperta finché giocate.
 - Se il link pubblico non si apre, potete giocare sulla stessa rete Wi-Fi con l'indirizzo scritto
   nella finestra del programma.
+
+SE QUALCOSA SI INTERROMPE
+- Cade la connessione: la pagina riprova da sola. Un clic fatto nel frattempo parte al ritorno.
+- Hai chiuso la scheda: riapri lo stesso link. Chi ospita può anche usare "Partite salvate".
+- Il programma si è spento: riaccendilo. Con il link pubblico il link è nuovo: premi "Link" (o
+  "Partite salvate", poi "Link") e rimandalo all'amico.
+In tutti i casi si riprende dallo stesso punto. Contro il bot, il bot aspetta che tu torni.
 
 LE PARTITE
 Stanno nella cartella server/salvataggi, salvate a ogni passo: chiudendo e riaprendo si riprende

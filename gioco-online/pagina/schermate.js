@@ -184,6 +184,9 @@ export function preparazione(ctx, v, statici) {
     return main;
   }
   const lato = v.ruolo, sigla = v.posti[lato].fazione, faz = statici.carte.fazioni[lato];
+  // one answer for each question: a second click before the next one arrives would be sent as well
+  let scelto = false;
+  const scegli = (k) => { if (scelto) return; scelto = true; main.classList.add('g-in-attesa'); ctx.manda({ t: 'prep', valore: k, passo: v.passo }); };
   if (q.tipo === 'variante') {
     const c = faz.carte[q.opzioni[0]];
     // a squad with two such cards in its starting deck is asked twice: say so, or it looks like the click was lost
@@ -193,7 +196,7 @@ export function preparazione(ctx, v, statici) {
     for (const k of q.opzioni) {
       const b = da(`<button class="g-carta-scelta" aria-label="${testo(faz.carte[k].nome)}"></button>`);
       b.append(carta(sigla, k));
-      b.onclick = () => ctx.manda({ t: 'prep', valore: k });
+      b.onclick = () => scegli(k);
       griglia.append(b);
     }
     corpo.append(griglia, da('<p class="g-tenue">Tocca la carta che vuoi. Le altre restano nella riserva: potrai reclutarle durante la partita.</p>'));
@@ -205,9 +208,9 @@ export function preparazione(ctx, v, statici) {
     const mm = creaMappa(box, statici.mappa, { carte: statici.carte, sigle, seme: s.n, anteprima: true });
     mm.aggiorna({ faroStelle: 0, lati: [0, 1].map(() => ({ pedine: [], segni: [], portali: [], fumo: [], mine: [], oath: -1 })) });
     mm.segnala({ caselle: new Map(q.opzioni.map((t) => [t, 'valida'])), attiva: true });
-    mm.suClick((h) => { if (h.t !== undefined && q.opzioni.includes(h.t)) ctx.manda({ t: 'prep', valore: h.t }); });
+    mm.suClick((h) => { if (h.t !== undefined && q.opzioni.includes(h.t)) scegli(h.t); });
     const bb = da('<p class="g-scelta-caselle"></p>');
-    for (const t of q.opzioni) bb.append(bottone(statici.mappa.caselle[t].nome, () => ctx.manda({ t: 'prep', valore: t }), 'g-bottone-3'));
+    for (const t of q.opzioni) bb.append(bottone(statici.mappa.caselle[t].nome, () => scegli(t), 'g-bottone-3'));
     corpo.append(bb);
   }
   return main;

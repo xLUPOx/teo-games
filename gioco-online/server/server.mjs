@@ -33,6 +33,7 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
 
   const aperte = new Map();    // id -> {p, clienti:Set, timer}
   const codici = new Map();    // code -> {id, ruolo}
+  const linee = new Set();     // every open connection
   const fileDi = (id) => join(salvataggi, `partita-${id}.json`);
   for (const f of readdirSync(salvataggi)) {
     if (!/^partita-[\w-]+\.json$/.test(f)) continue;
@@ -62,12 +63,15 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
     c.invia({ t: 'vista', ...g.p.vista(c.ruolo) });
   }
   const trasmetti = (g) => { for (const c of g.clienti) manda(c, g); };
+  // against the bot, nothing is played while the person is not there to see it
+  const attende = (g) => g.p.d.contro === 'bot' && !g.p.presenti[g.p.d.ospite];
   function muovi(g) {
-    if (g.timer) return;
+    if (g.timer || attende(g)) return;
     const passo = g.p.passoBot();
     if (!passo) return;
     g.timer = setTimeout(() => {
       g.timer = null;
+      if (attende(g)) return;
       const q = g.p.passoBot();
       if (!q) return;
       try { q.fai(); } catch (e) { console.error(e); for (const c of g.clienti) c.invia({ t: 'errore', testo: 'Il bot si è fermato: ' + e.message }); return; }
@@ -79,9 +83,13 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
   // ---------------------------------------------------------------- receiving
   const indirizzi = () => Object.values(networkInterfaces()).flat().filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => `http://${i.address}:${porta}`);
   let pubblico = null;     // the address of the tunnel, when there is one
+  const recapiti = (c) => ({ indirizzi: c.ospite ? [...(pubblico ? [pubblico] : []), ...indirizzi()] : [], pubblico: c.ospite ? pubblico : null });
 
   const nuovoCodice = () => { let c; do c = randomBytes(7).toString('base64url'); while (codici.has(c)); return c; };
   const invitiDi = (d) => ({ amico: d.contro === 'amico' ? d.codici[1 - d.ospite] : null, guarda: d.codici.s });
+
+  // one message at a time for each connection, in the order they came: opening a saved game takes a moment
+  const inFila = (c, m) => (c.fila = (c.fila ?? Promise.resolve()).then(() => ricevi(c, m)).catch((e) => console.error(e)));
 
   // every request with a number is answered with { t: 'fatto', n } once it has been dealt with
   async function ricevi(c, m) {
@@ -92,7 +100,7 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
   async function gestisci(c, m) {
     if (m.t === 'ciao') {
       c.ospite = m.chiave === chiave;
-      c.invia({ t: 'ciao', nome: NOME_GIOCO, versione: VERSIONE, ospite: c.ospite, pronti: PRONTI, fazioni: SIGLE.map((s) => ({ sigla: s, nome: NOMI_FAZIONI[s] })), indirizzi: c.ospite ? [...(pubblico ? [pubblico] : []), ...indirizzi()] : [] });
+      c.invia({ t: 'ciao', nome: NOME_GIOCO, versione: VERSIONE, ospite: c.ospite, pronti: PRONTI, fazioni: SIGLE.map((s) => ({ sigla: s, nome: NOMI_FAZIONI[s] })), ...recapiti(c) });
       return;
     }
     if (m.t === 'crea') {
@@ -116,6 +124,9 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
       let g;
       try { g = await apri(dove.id); } catch (e) { console.error(e); return c.invia({ t: 'errore', testo: 'La partita salvata non si apre: ' + e.message, fatale: true }); }
       if (c.g) stacca(c);
+      // the same window back after a dead line: its old connection goes, or it would count twice
+      c.scheda = typeof m.scheda === 'string' ? m.scheda.slice(0, 40) : null;
+      if (c.scheda) for (const x of [...g.clienti]) if (x.scheda === c.scheda) { stacca(x); x.chiudi?.(); }
       c.g = g; c.ruolo = dove.ruolo; c.statici = '';
       c.nome = g.p.entra(dove.ruolo, m.nome);
       g.clienti.add(c);
@@ -142,7 +153,7 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
     if (!c.g) return c.invia({ t: 'errore', testo: 'Prima entra in una partita.' });
     let r;
     try { r = c.g.p.comando(c.ruolo, m); } catch (e) { console.error(e); r = { errore: 'Errore del gioco: ' + e.message }; }
-    if (r?.errore) { c.invia({ t: 'errore', testo: r.errore, su: m.t }); return manda(c, c.g); }
+    if (r?.errore) { c.invia({ t: 'errore', testo: r.errore, su: m.t, vecchia: r.vecchia }); return manda(c, c.g); }
     dopo(c.g);
   }
   function stacca(c) {
@@ -155,7 +166,7 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
 
   // ---------------------------------------------------------------- HTTP: files, downloads, fallback without WebSocket
   const prive = new Map();     // fallback connections: sid -> {coda, attesa, visto, conn}
-  setInterval(() => { for (const [sid, s] of prive) if (Date.now() - s.visto > 45000) { stacca(s.conn); prive.delete(sid); } }, 10000).unref();
+  setInterval(() => { for (const [sid, s] of prive) if (Date.now() - s.visto > 45000) { stacca(s.conn); linee.delete(s.conn); prive.delete(sid); } }, 10000).unref();
   const corpo = (req) => new Promise((ok, no) => { let b = ''; req.on('data', (d) => { b += d; if (b.length > 65536) { no(new Error('troppo grande')); req.destroy(); } }); req.on('end', () => ok(b)); req.on('error', no); });
   const json = (res, obj, stato = 200) => { res.writeHead(stato, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
 
@@ -173,17 +184,25 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
       if (p === '/api/apri' && req.method === 'POST') {
         const sid = randomBytes(12).toString('base64url');
         const s = { coda: [], attesa: null, visto: Date.now() };
-        s.conn = { g: null, invia: (o) => { s.coda.push(o); if (s.attesa) { const f = s.attesa; s.attesa = null; f(); } } };
+        s.conn = { g: null, invia: (o) => { s.coda.push(o); s.attesa?.(); }, chiudi: () => { linee.delete(s.conn); prive.delete(sid); } };
         prive.set(sid, s);
+        linee.add(s.conn);
         return json(res, { sid });
       }
       const s = prive.get(u.searchParams.get('sid'));
       if (!s) return json(res, { errore: 'sessione scaduta' }, 410);
       s.visto = Date.now();
-      if (p === '/api/invia' && req.method === 'POST') { let m; try { m = JSON.parse(await corpo(req)); } catch { return json(res, { errore: 'messaggio illeggibile' }, 400); } await ricevi(s.conn, m); return json(res, { ok: true }); }
+      if (p === '/api/invia' && req.method === 'POST') { let m; try { m = JSON.parse(await corpo(req)); } catch { return json(res, { errore: 'messaggio illeggibile' }, 400); } await inFila(s.conn, m); return json(res, { ok: true }); }
       if (p === '/api/ricevi') {
-        if (!s.coda.length) await new Promise((ok) => { s.attesa = ok; setTimeout(ok, 20000); req.on('close', ok); });
-        s.attesa = null; s.visto = Date.now();
+        s.attesa?.();       // an older request still waiting gives way
+        if (!s.coda.length) await new Promise((ok) => {
+          const fine = () => { clearTimeout(k); if (s.attesa === fine) s.attesa = null; ok(); };
+          const k = setTimeout(fine, 20000);
+          s.attesa = fine;
+          res.on('close', fine);
+        });
+        s.visto = Date.now();
+        if (res.destroyed) return;      // the request was given up: what is waiting stays for the next one
         return json(res, { messaggi: s.coda.splice(0) });
       }
       return json(res, { errore: 'richiesta sconosciuta' }, 404);
@@ -212,13 +231,14 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
   // ws hands the errors of the web server on to itself: without a listener a busy port ended in a raw crash
   wss.on('error', () => {});
   wss.on('connection', (ws) => {
-    const c = { g: null, invia: (o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); } };
+    const c = { g: null, invia: (o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); }, chiudi: () => ws.terminate() };
+    linee.add(c);
     // a broken or oversized message closes that one connection (without this listener it ended the whole program)
     ws.on('error', () => ws.terminate());
     ws.vivo = true;
     ws.on('pong', () => { ws.vivo = true; });
-    ws.on('message', (dati) => { let m; try { m = JSON.parse(dati); } catch { return; } ricevi(c, m).catch((e) => console.error(e)); });
-    ws.on('close', () => stacca(c));
+    ws.on('message', (dati) => { let m; try { m = JSON.parse(dati); } catch { return; } inFila(c, m); });
+    ws.on('close', () => { linee.delete(c); stacca(c); });
   });
   const battito = setInterval(() => { for (const ws of wss.clients) { if (!ws.vivo) { ws.terminate(); continue; } ws.vivo = false; ws.ping(); } }, 20000);
   battito.unref();
@@ -231,7 +251,8 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
   return {
     porta, chiave, locale,
     indirizzi,
-    pubblico: (u) => { pubblico = u; },
+    // the public link is ready a moment after the start: whoever hosts is told, also in a page already open
+    pubblico: (u) => { pubblico = u; for (const c of linee) if (c.ospite) c.invia({ t: 'indirizzi', ...recapiti(c) }); },
     chiudi: async () => { clearInterval(battito); for (const g of aperte.values()) clearTimeout(g.timer); for (const ws of wss.clients) ws.terminate(); await new Promise((ok) => server.close(ok)); server.closeAllConnections?.(); },
   };
 }

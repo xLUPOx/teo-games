@@ -42,7 +42,7 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-racconto { font-style: italic; }
 .g-obiettivi-anteprima { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; }
 .g-obiettivi-anteprima p { margin: 0; }
-.g-crea-piede { position: sticky; bottom: 0; z-index: 5; display: grid; padding: .5rem 0 .6rem; background: var(--g-carta); box-shadow: 0 -.6rem .6rem -.5rem rgba(20, 16, 10, .35); }
+.g-crea-piede { position: sticky; bottom: 0; z-index: 5; display: grid; padding: .5rem 0 .6rem; -webkit-mask-image: linear-gradient(transparent, #000 .5rem); mask-image: linear-gradient(transparent, #000 .5rem); }     /* its paper is the page's (stile.css) */
 .g-gruppo { border: 0; padding: 0; margin: .7rem 0; min-width: 0; }
 .g-gruppo > div { display: flex; flex-wrap: wrap; gap: .4rem; }
 .g-scelta-b { display: flex; align-items: center; gap: .45rem; font: 600 .95rem var(--g-font-testo); color: var(--g-inchiostro); background: var(--g-riquadro); border: 1.5px solid var(--g-bordo); border-radius: var(--g-raggio-piccolo); padding: .4rem .65rem; cursor: pointer; text-align: left; }
@@ -76,9 +76,12 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-salvata p { margin: .3rem 0; }
 .g-salvata-azioni { display: flex; flex-wrap: wrap; gap: .4rem; }
 
-.g-toast, .g-linea { position: fixed; left: 50%; transform: translateX(-50%); z-index: 80; background: var(--g-nero); color: #fff; border-radius: var(--g-raggio-piccolo); padding: .55rem .9rem; max-width: min(34rem, 94vw); box-shadow: var(--g-ombra-alta); }
+.g-toast, .g-linea { position: fixed; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: min(34rem, 94vw); z-index: 80; background: var(--g-nero); color: #fff; border-radius: var(--g-raggio-piccolo); padding: .55rem .9rem; box-shadow: var(--g-ombra-alta); }
 .g-toast { bottom: 1rem; }
 .g-linea { top: .5rem; }
+/* a notice that stays a while sits at the top, clear of the cards in hand, and a touch takes it away */
+.g-toast.g-alto { top: .5rem; bottom: auto; cursor: pointer; }
+body:has(> .g-linea) > .g-toast.g-alto { display: none; }     /* one notice at a time up there */
 
 /* ---------------------------------------------------------------- the table */
 .g-tavolo {
@@ -203,6 +206,7 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-velocita { display: flex; align-items: center; gap: .35rem; font-size: .85rem; }
 .g-velocita select { width: auto; padding: .2rem .3rem; }
 .g-solo-fine { display: none; }
+.g-riga .g-solo-stretto { display: none; }
 .g-finita .g-solo-fine { display: inline-block; }
 
 /* dice */
@@ -382,6 +386,7 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
   .g-turno-bottoni { order: 3; flex-direction: row; min-width: 0; margin-left: auto; }
   .g-turno-bottoni:empty { display: none; }
   .g-solo-largo { display: none; }
+  .g-riga .g-solo-stretto { display: inline-block; }
   .g-carta-mano:hover { transform: none; }
   .g-carta-mano.g-giocabile, .g-carta-mano.g-giocabile:hover { transform: translateY(-.3rem); }
   .g-carta-mano.g-scelta, .g-carta-mano.g-alzata { transform: translateY(-.6rem); }

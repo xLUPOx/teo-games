@@ -126,6 +126,32 @@ controlla(testo.includes('Scenario'), 'senza salvataggio dei file il racconto si
 await scatta(q, 'a-5-copia');
 await q.context().close();
 
+// the same game in two tabs of one browser: they stay in step, and the one left behind cannot rewrite the other
+const r = await apri({ salvataggio: true });
+await r.getByRole('button', { name: 'Nuova partita' }).click();
+await r.getByRole('button', { name: 'Crea la partita' }).click();
+await prepara(r);
+await r.selectOption('.g-velocita select', 'subito');
+await gioca(r, async () => !!(await vista(r))?.opzioni);
+const r2 = await r.context().newPage();
+r2.setDefaultTimeout(8000);
+r2.on('pageerror', (e) => errori.push(e.stack));
+r2.on('console', (m) => { if (m.type() === 'error') errori.push(m.text()); });
+await r2.goto(URL_PAGINA);
+await r2.getByRole('button', { name: 'Riprendi l’ultima partita' }).click();
+await r2.locator('.g-tavolo').waitFor();
+const stesso = async () => { for (let i = 0; i < 40; i++) { const [x, y] = [await vista(r), await vista(r2)]; if (JSON.stringify(x.stato) === JSON.stringify(y.stato) && x.passo === y.passo) return true; await r.waitForTimeout(150); } return false; };
+controlla(await stesso(), 'due schede: la seconda vede la stessa partita');
+const daQui = (await vista(r2)).passo;
+controlla(await gioca(r2, async () => (await vista(r2)).passo > daQui + 12 || await r2.locator('.g-finestra-fine').count() > 0), 'due schede: si gioca dalla seconda');
+await r2.waitForTimeout(800);
+controlla(await stesso(), 'due schede: la prima la segue');
+const poi = (await vista(r)).passo;
+controlla(await gioca(r, async () => (await vista(r)).passo > poi + 6 || await r.locator('.g-finestra-fine').count() > 0), 'due schede: si torna a giocare dalla prima');
+await r.waitForTimeout(800);
+controlla(await stesso(), 'due schede: la seconda la segue');
+await r.context().close();
+
 controlla(mancanti.filter((x) => x !== '/favicon.ico').length === 0, 'nessun file mancante: ' + mancanti.join(' '));
 controlla(errori.length === 0, 'nessun errore');
 if (errori.length) console.log(errori.slice(0, 8).join('\n'));
