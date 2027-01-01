@@ -101,9 +101,11 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-impressione li { margin: .15rem 0; }
 /* going through a finished game: the bar takes the place of the instruction line */
 .g-rivisto .g-riga { display: none; }
-.g-rivista { display: grid; grid-template-columns: auto minmax(5rem, 1fr) auto auto auto; grid-template-areas: "comandi scorri round passo chiudi" "cosa cosa cosa cosa cosa"; align-items: center; gap: .25rem .6rem; background: var(--g-riquadro); border: 1.5px solid var(--g-bordo); border-radius: var(--g-raggio); padding: .35rem .6rem; }
+.g-rivista { container: rivista / inline-size; display: grid; grid-template-columns: auto minmax(3rem, 1fr) auto auto auto; grid-template-areas: "comandi scorri round passo chiudi" "cosa cosa cosa cosa cosa"; align-items: center; gap: .25rem .6rem; background: var(--g-riquadro); border: 1.5px solid var(--g-bordo); border-radius: var(--g-raggio); padding: .35rem .6rem; }
 .g-rivista-comandi { grid-area: comandi; display: flex; gap: .3rem; }
-.g-rivista .g-bottone { display: inline-flex; align-items: center; justify-content: center; gap: .2rem; min-width: 2.3rem; min-height: 2.2rem; padding-inline: .45rem; }
+.g-rivista .g-bottone { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .2rem; min-width: 2.3rem; min-height: 2.2rem; padding-inline: .45rem; }
+/* a bar too narrow for the words of its buttons (a tablet held upright) keeps the signs */
+@container rivista (max-width: 46rem) { .g-rivista .g-solo-largo { display: none; } }
 .g-rivista svg { width: 1.05rem; height: 1.05rem; flex: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .g-rivista svg.g-pieno { fill: currentColor; stroke: none; }
 .g-rivista-scorri { grid-area: scorri; width: 100%; min-width: 0; accent-color: var(--g-valido); cursor: pointer; }
@@ -184,7 +186,7 @@ body:has(> .g-linea) > .g-toast.g-alto { display: none; }     /* one notice at a
   .g-carta-mano .g-cella-mano:hover { outline-style: solid; outline-width: 2px; box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--g-valido) 22%, transparent); }
 }
 /* the card lifts when pointed at: the strip it leaves under itself still counts, or it would flicker */
-.g-carta-mano:hover::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: .9rem; }
+@media (hover: hover) { .g-carta-mano:hover::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: .9rem; } }
 
 .g-giu { grid-area: giu; padding: .2rem .7rem .55rem; min-width: 0; }
 .g-riga { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; background: var(--g-riquadro); border: 1.5px solid var(--g-bordo); border-radius: var(--g-raggio); padding: .3rem .9rem; min-height: 2.8rem; }
@@ -379,7 +381,21 @@ body:has(> .g-linea) > .g-toast.g-alto { display: none; }     /* one notice at a
   .g-anteprima-mappa:not(.g-prep-mappa) .g-mappa { height: auto; max-height: 55vh; }
   .g-invito-riga { grid-template-columns: minmax(0, 1fr) auto; }
   .g-invito-riga b { grid-column: 1 / -1; }
+  .g-velo:has(> .g-finestra-documenti) { padding: 0; }
+  .g-finestra.g-finestra-documenti { width: 100%; height: 100vh; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+  .g-finestra-documenti > .g-banda { font-size: 1.05rem; padding-top: .3rem; padding-bottom: .3rem; }
+  .g-finestra-documenti .g-finestra-corpo { padding: .4rem .5rem .3rem; }
+  .g-documenti { gap: .35rem; }
+  .g-schede { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; }
+  .g-scheda { font-size: .68rem; line-height: 1.15; padding: .35rem .15rem; }
+  .g-documenti .g-cerca { padding-top: .25rem; padding-bottom: .25rem; }
+  .g-fazioni-doc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; margin: .15rem 0 .6rem; }
+  .g-fazioni-doc .g-bottone { font-size: .68rem; line-height: 1.15; padding: .3rem .15rem; }
+}
 
+/* the table of the phone, also on a tablet held upright: beside a side panel and a column for the card the map
+   would be a stamp and the cards in hand too small to read */
+@media (max-width: 800px), (max-width: 1100px) and (orientation: portrait) {
   .g-tavolo { --g-carta-mano: 23vw; grid-template-columns: minmax(0, 1fr); grid-template-areas: "su" "centro" "giu"; }
   .g-su { min-height: 3.4rem; padding: .25rem .4rem; gap: .45rem; }
   .g-cassetto-apri { display: inline-block; flex: none; }
@@ -391,8 +407,10 @@ body:has(> .g-linea) > .g-toast.g-alto { display: none; }     /* one notice at a
   .g-stato-stretto .g-mini-dado { width: 1.5rem; }
   .g-pile-sue { display: none; }
   .g-dorso-mini { width: 1.6rem; flex-basis: 1.6rem; }
-  .g-carta-mini { width: 2.7rem; flex-basis: 2.7rem; }
-  .g-mano-sua { justify-content: flex-end; }
+  /* who watches sees this hand face up: its cards keep a size a finger can open; the words give way */
+  .g-avversario .g-fazione-nome { min-width: 0; flex: 1 1 auto; }
+  .g-carta-mini { width: 2.5rem; flex: 0 0 2.5rem; }
+  .g-mano-sua { flex: 0 1 auto; justify-content: flex-end; }
   .g-lato { position: fixed; top: 0; bottom: 0; right: 0; width: min(22rem, 90vw); z-index: 30; transform: translateX(105%); transition: transform var(--g-t-medio); background: var(--g-carta); box-shadow: var(--g-ombra-alta); visibility: hidden; }
   .g-cassetto-aperto .g-lato { transform: none; visibility: visible; }
   .g-cassetto-aperto .g-cassetto-sfondo { display: block; position: fixed; inset: 0; z-index: 29; background: rgba(20, 16, 10, .45); }
@@ -438,17 +456,18 @@ body:has(> .g-linea) > .g-toast.g-alto { display: none; }     /* one notice at a
   .g-carta-mano.g-giocabile, .g-carta-mano.g-giocabile:hover { transform: translateY(-.3rem); }
   .g-carta-mano.g-scelta, .g-carta-mano.g-alzata { transform: translateY(-.6rem); }
   .g-tiro { min-width: 0; width: 94%; }
-  .g-velo:has(> .g-finestra-documenti) { padding: 0; }
-  .g-finestra.g-finestra-documenti { width: 100%; height: 100vh; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
-  .g-finestra-documenti > .g-banda { font-size: 1.05rem; padding-top: .3rem; padding-bottom: .3rem; }
-  .g-finestra-documenti .g-finestra-corpo { padding: .4rem .5rem .3rem; }
-  .g-documenti { gap: .35rem; }
-  .g-schede { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; }
-  .g-scheda { font-size: .68rem; line-height: 1.15; padding: .35rem .15rem; }
-  .g-documenti .g-cerca { padding-top: .25rem; padding-bottom: .25rem; }
-  .g-fazioni-doc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; margin: .15rem 0 .6rem; }
-  .g-fazioni-doc .g-bottone { font-size: .68rem; line-height: 1.15; padding: .3rem .15rem; }
   .g-striscia { font-size: 1.3rem; }
+}
+
+/* the tablet has the room the phone has not */
+@media (min-width: 801px) and (max-width: 1100px) and (orientation: portrait) {
+  .g-tavolo { --g-carta-mano: min(22vw, 20vh); }
+  .g-pile-sue { display: grid; flex: none; }
+  .g-dorso-mini { width: 2.6rem; flex: 0 0 2.6rem; }
+  .g-carta-mini { width: 4.4rem; flex: 0 0 4.4rem; }
+  .g-stato-stretto { font-size: .95rem; }
+  .g-dock:not(.g-largo):not(.g-compatto):not(.g-foglio) { width: min(58vw, 16rem); }
+  .g-riga p { font-size: 1.1rem; }
 }
 
 /* the close button of the windows, at the right of the band */
@@ -456,7 +475,7 @@ body:has(> .g-linea) > .g-toast.g-alto { display: none; }     /* one notice at a
 .g-finestra > .g-banda { padding-right: 2.8rem; padding-left: 2.8rem; }
 
 /* wide screens: the big card keeps its place (the map never jumps) and fits the height it has */
-@media (min-width: 801px) {
+@media (min-width: 801px) and (orientation: landscape), (min-width: 1101px) {
   .g-tavolo { --g-dock: clamp(13rem, 19vw, 17.5rem); }
   .g-dock, .g-dock.g-compatto { width: var(--g-dock); container-type: size; }
   .g-tavolo:not(.g-da-fuori) .g-dock[hidden] { display: flex; visibility: hidden; }
@@ -464,7 +483,8 @@ body:has(> .g-linea) > .g-toast.g-alto { display: none; }     /* one notice at a
   .g-dock-sotto { flex-direction: row; flex-wrap: wrap; }
   .g-dock-sotto > * { flex: 1 1 100%; }
   .g-dock-sotto > [data-x="variante"] { flex: 1 1 calc(50% - .25rem); }
-  .g-dock-sotto > [data-x="regole"] { flex: 1 1 0; }
+  /* (without the minimum it was squeezed to «Reg…» when it shared the line with the button of an effect) */
+  .g-dock-sotto > [data-x="regole"] { flex: 1 1 0; min-width: max-content; }
   .g-dock-sotto > [data-x="regole"] ~ [data-x="chiudi"] { flex: 0 0 3.2rem; }
   .g-dock.g-largo { width: clamp(22rem, 40vw, 34rem); margin-right: calc(var(--g-dock) - clamp(22rem, 40vw, 34rem)); position: relative; z-index: 8; background: var(--g-carta); box-shadow: var(--g-ombra-alta); }
 }
@@ -486,3 +506,37 @@ body:has(> .g-linea) > .g-toast.g-alto { display: none; }     /* one notice at a
 .g-colpo polygon { fill: #ffd766; stroke: #b3261e; stroke-width: 4; stroke-linejoin: round; transform-origin: 0 0; animation: g-colpo .85s ease-out forwards; }
 @keyframes g-colpo { 0% { transform: scale(.2) rotate(0); opacity: 1; } 45% { transform: scale(1.05) rotate(12deg); opacity: .95; } 100% { transform: scale(1.35) rotate(20deg); opacity: 0; } }
 @media (max-width: 700px) { .g-mappa-box .g-giocata { width: 5.6rem; } }
+
+/* on a touch screen the small buttons take a finger: the area that answers is larger than the button that shows */
+@media (pointer: coarse) {
+  .g-bottone-piccolo, .g-pila { position: relative; }
+  .g-bottone-piccolo::after, .g-pila::after { content: ''; position: absolute; inset: -.34rem 0; }
+  .g-chiudi::after, .g-cassetto-apri::after { content: ''; position: absolute; inset: -.34rem; }
+  .g-rivista-round { min-height: 2.2rem; }
+}
+
+/* a low wide screen (a laptop's browser): the other side stands beside the map instead of above it, and the map
+   gets that height back */
+@media (min-width: 1200px) and (max-height: 720px) {
+  .g-tavolo { grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "centro lato" "giu lato"; }
+  .g-su { grid-area: centro; justify-self: end; align-self: start; width: 11.5rem; min-height: 0; z-index: 3; }
+  .g-centro { padding: .3rem 11.5rem 0 0; }
+  /* the corner is tall: the sign is a strip across its top, not a block over all of it */
+  .g-su .g-striscia { bottom: auto; height: 3.4rem; font-size: 1.3rem; }
+  .g-avversario { flex-direction: column; align-items: stretch; gap: .45rem; }
+  .g-mano-sua { flex: none; flex-wrap: wrap; justify-content: flex-start; }
+  .g-dorso-mini { width: 2.3rem; flex: 0 0 2.3rem; }
+  .g-carta-mini { width: 4.6rem; flex: 0 0 4.6rem; }
+  .g-pile-sue { justify-content: start; }
+}
+
+/* one, two or three cards to choose the lost one from: the panel is as wide as they need and the map stays in sight */
+@media (min-width: 801px) and (orientation: landscape), (min-width: 1101px) {
+  .g-dock.g-largo:has(.g-perdite > :nth-child(-n+2):last-child) { width: 19rem; margin-right: calc(var(--g-dock) - 19rem); }
+  .g-dock.g-largo:has(.g-perdite > :nth-child(3):last-child) { width: 27rem; margin-right: calc(var(--g-dock) - 27rem); }
+}
+
+/* a phone held sideways leaves no room for the map: the table asks to turn it (the windows stay usable) */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .g-tavolo::after { content: '↻\A Gira il telefono in verticale:\A così la mappa si vede.'; white-space: pre-line; position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; align-content: center; padding: 1.5rem; text-align: center; font: 400 1.5rem/1.5 var(--g-font-titoli); text-transform: uppercase; letter-spacing: .04em; color: var(--g-banda-testo); background: var(--g-banda); }
+}

@@ -16,7 +16,8 @@ const aspetta = (ms) => new Promise((ok) => setTimeout(ok, ms * PAUSA()));
 
 export function creaTavolo(radice, ctx) {
   const spettatore = ctx.ruolo === 's';
-  const io = spettatore ? 0 : ctx.ruolo, altro = 1 - io;
+  // (those who watch can be shown one side at the bottom: going through a game again, the one who played it)
+  const io = spettatore ? ctx.sotto ?? 0 : ctx.ruolo, altro = 1 - io;
   const carte = ctx.statici.carte, mappaDati = ctx.statici.mappa;
   const sigle = carte.fazioni.map((f) => f.sigla);
 
@@ -784,7 +785,7 @@ export function creaTavolo(radice, ctx) {
       const obiettivo = mappaDati.obiettivo[i] > 0 && mappaDati.obiettivo[i] < 90 ? `${l.punti}/${mappaDati.obiettivo[i]}` : l.punti;
       const riq = da(`<section class="g-giocatore${s.fase === 'turno' && s.tocca === i ? ' g-di-turno' : ''}" style="${colori(sigle[i])}">
         <h3><span class="g-pallino${p.connesso ? ' g-acceso-si' : ''}"></span>${testo(nome(i))}${i === io && !spettatore ? ' (tu)' : ''}</h3>
-        <div class="g-dati"><span title="punti obiettivo controllati"><span class="g-numero">${obiettivo}</span> punti</span>${l.stelle ? `<span title="punti vittoria"><span class="g-numero">${l.stelle}</span> vittoria</span>` : ''}<span><span class="g-numero">${l.nMano}</span> in mano</span></div>
+        <div class="g-dati"><span title="punti obiettivo controllati"><span class="g-numero">${obiettivo}</span> ${obiettivo === 1 ? 'punto' : 'punti'}</span>${l.stelle ? `<span title="punti vittoria"><span class="g-numero">${l.stelle}</span> vittoria</span>` : ''}<span><span class="g-numero">${l.nMano}</span> in mano</span></div>
         ${risorsa(i, l)}
         <div class="g-fato-suo"></div></section>`);
       riq.querySelector('.g-apri-scheda')?.addEventListener('click', () => mostraScheda(i));

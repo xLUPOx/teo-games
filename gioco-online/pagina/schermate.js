@@ -160,7 +160,7 @@ export function attesa(ctx, v) {
   const posti = da('<div class="g-posti"></div>');
   for (const i of [0, 1]) {
     const p = v.posti[i];
-    const r = da(`<section class="g-riquadro g-posto"${p.fazione ? ` style="${colori(p.fazione)}"` : ''}><h3><span class="g-pallino${p.connesso ? ' g-acceso-si' : ''}"></span>Player ${i + 1}: ${p.nome ? testo(p.nome) : '<i>in attesa</i>'}${i === io ? ' (tu)' : ''}</h3>${p.fazione ? `<div class="g-posto-fazione">${emblemaDi(p.fazione)}<b>${testo(nomeFazione(p.fazione))}</b></div>` : '<p class="g-tenue">non ha ancora scelto la fazione</p>'}<p>${p.pronto ? '✓ pronto' : p.connesso ? 'sta scegliendo' : 'non collegato'}</p></section>`);
+    const r = da(`<section class="g-riquadro g-posto"${p.fazione ? ` style="${colori(p.fazione)}"` : ''}><h3><span class="g-pallino${p.connesso ? ' g-acceso-si' : ''}"></span>Player ${i + 1}: ${p.nome ? testo(p.nome) : '<i>in attesa</i>'}${i === io ? ' (tu)' : ''}</h3>${p.fazione ? `<div class="g-posto-fazione">${emblemaDi(p.fazione)}<b>${testo(nomeFazione(p.fazione))}</b></div>` : '<p class="g-tenue">non ha ancora scelto la fazione</p>'}<p>${p.pronto ? '✓ pronto' : i === io ? 'stai scegliendo' : p.connesso ? 'sta scegliendo' : 'non collegato'}</p></section>`);
     if (i === io) {
       const scelta = da('<div class="g-gruppo"><div></div></div>');
       scelta.firstElementChild.append(...ctx.fazioni.filter((f) => ctx.pronti.fazioni.includes(f.sigla)).map((f) => {
@@ -252,7 +252,8 @@ export function salvate(ctx, partite) {
 /** The end of a game: who won and why, the downloads and the form. */
 export function fine(ctx, v, modulo) {
   const s = v.stato;
-  const motivi = ['', 'ha raggiunto gli obiettivi', 'Full Rout', 'ha tenuto gli obiettivi', 'l’avversario ha finito le carte', 'nessun vincitore'];
+  // the one without cards is named: 'the opponent' reads backwards to whoever lost
+  const motivi = ['', 'ha raggiunto gli obiettivi', 'Full Rout', 'ha tenuto gli obiettivi', s.vincitore >= 0 ? `${testo(v.posti[1 - s.vincitore].nome)} ha finito le carte` : '', 'nessun vincitore'];
   const box = da('<div class="g-fine-corpo"></div>');
   box.append(da(`<p class="g-vincitore">${s.vincitore >= 0 ? `Vince <b>${testo(v.posti[s.vincitore].nome)}</b> (${testo(nomeFazione(v.posti[s.vincitore].fazione))}) — ${motivi[s.motivo] ?? ''}.` : 'La partita finisce senza vincitore.'}</p>`));
   box.append(da(`<table class="g-punteggi"><tr><th></th>${[0, 1].map((i) => `<th>${testo(v.posti[i].nome)}</th>`).join('')}</tr><tr><td>Punti obiettivo</td><td>${s.lati[0].punti}</td><td>${s.lati[1].punti}</td></tr><tr><td>Punti vittoria</td><td>${s.lati[0].stelle}</td><td>${s.lati[1].stelle}</td></tr><tr><td>Carte perse</td><td>${s.lati[0].rimosse.length}</td><td>${s.lati[1].rimosse.length}</td></tr><tr><td>Round</td><td colspan="2">${s.round}</td></tr></table>`));

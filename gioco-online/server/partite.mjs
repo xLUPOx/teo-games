@@ -3,7 +3,7 @@
 // The game is the seed plus the list of choices; replaying them on a fresh engine gives the same state.
 // A viewer never receives the other player's hand: everything sent comes from stato(chi) of the engine.
 
-export const VERSIONE = '0.7.0';
+export const VERSIONE = '0.8.0';
 export const NOME_GIOCO = 'Undaunted 40K';
 
 export const SIGLE = ['SM', 'ORK', 'NEC', 'DRU', 'TAU', 'CHA', 'AEL', 'TYR', 'AM'];
@@ -192,6 +192,8 @@ export class Partita {
     const chiMuove = azione === 'Guide' || azione === 'Teleport' ? m.tu : m.u;
     let testo = `${nome}: ${azione}${m.x > 0 && azione !== 'Skip' ? ' ' + m.x : ''}`;
     if (chiMuove >= 0 && azione !== 'Skip') { const u = this.nomeUnita(lato, chiMuove, quadro); if (u !== nome) testo += ` con ${u}`; }
+    // a passed-up step, in words: and of Synaptic Surge, which asks for each counter in turn, whose step it was
+    if (azione === 'Skip') { const o = quadro?.lati[lato].ordine; testo = `${nome}: ${o?.tipo === 'sinapsi' ? `${this.nomeUnita(lato, o.x, quadro)}, mossa saltata` : 'salta'}`; }
     const nemico = 1 - lato;
     const attacco = /Attack|Charge|Breach|Flame|Pierce|Demo|Grenade|Bomb|Suppress|Assault|Push|Pull/.test(azione);
     // for some actions the two targets are not "enemy unit, tile": cards to repeat, two enemy units, a unit of yours
@@ -254,8 +256,8 @@ export class Partita {
         else if (era === 2) this.scrivi(`${this.chi(i)} perde il controllo di ${this.casella(t)}`, i);
       });
       const pa = prima.lati[i].punti, pb = dopo.lati[i].punti;
-      if (pa !== pb) this.scrivi(`${this.chi(i)}: ${pb} punti obiettivo`, i, 'punti');
-      if (prima.lati[i].stelle !== dopo.lati[i].stelle) this.scrivi(`${this.chi(i)}: ${dopo.lati[i].stelle} punti vittoria`, i, 'punti');
+      if (pa !== pb) this.scrivi(`${this.chi(i)}: ${pb} ${pb === 1 ? 'punto' : 'punti'} obiettivo`, i, 'punti');
+      if (prima.lati[i].stelle !== dopo.lati[i].stelle) this.scrivi(`${this.chi(i)}: ${dopo.lati[i].stelle} ${dopo.lati[i].stelle === 1 ? 'punto' : 'punti'} vittoria`, i, 'punti');
     }
   }
 

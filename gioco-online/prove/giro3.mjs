@@ -180,7 +180,10 @@ async function finisci(p, seqPrima) {
 async function conMouse(browser) {
   const tutte = [], tempi = [], usati = {};
   let sottintese = 0, mute = 0;
-  for (const [fazione, nemica, scenario, seme] of [['AM', 'SM', 2, 3], ['TAU', 'ORK', 5, 7], ['DRU', 'NEC', 1, 11]]) {
+  // three games; if by chance no cell with two effects was clicked in them, more games until one is
+  const partite = [['AM', 'SM', 2, 3], ['TAU', 'ORK', 5, 7], ['DRU', 'NEC', 1, 11], ['TAU', 'SM', 1, 13], ['DRU', 'ORK', 2, 17], ['TAU', 'NEC', 2, 19]];
+  for (const [quale, [fazione, nemica, scenario, seme]] of partite.entries()) {
+    if (quale >= 3 && sottintese) break;
     const g = await partita(browser, { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }, seme, fazione, nemica, scenario);
     await g.crea();
     const p = g.p, r = generatore(900 + seme);

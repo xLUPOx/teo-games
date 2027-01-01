@@ -87,7 +87,7 @@ export function apriDocumenti(dati, { scheda: inizio = 'rulebook', azioni = null
   function testuale(blocchi, q, dellaCarta, inTesta = '') {
     const parti = sezioni(blocchi);
     const visibili = q ? parti.filter((s) => testoSezione(s).includes(q)) : parti;
-    let html = q ? `<p class="g-tenue">${visibili.length ? `${visibili.length} parti trovate` : 'Nessun risultato.'}</p>` : inTesta;
+    let html = q ? `<p class="g-tenue">${visibili.length ? `${visibili.length} ${visibili.length === 1 ? 'parte trovata' : 'parti trovate'}` : 'Nessun risultato.'}</p>` : inTesta;
     if (dellaCarta?.length && !q) html += `<section class="g-riquadro g-azioni-carta"><h3 class="g-stencil">Le azioni di questa carta</h3>${dellaCarta.map(htmlSezione).join('')}</section><h3 class="g-stencil">Tutto il regolamento</h3>`;
     html += visibili.map((s) => evidenzia(htmlSezione(s), q)).join('');
     corpo.innerHTML = html;
@@ -142,7 +142,7 @@ export function apriDocumenti(dati, { scheda: inizio = 'rulebook', azioni = null
       const aiuto = scheda(f);
       if (aiuto && (!q || aiuto.textContent.toLowerCase().includes(q))) { const fig = da('<figure class="g-in-elenco g-scheda-fazione"></figure>'); fig.append(aiuto); griglia.append(fig); trovate++; }
     }
-    if (q) corpo.append(da(`<p class="g-tenue">${trovate ? `${trovate} carte trovate` : 'Nessuna carta trovata.'}</p>`));
+    if (q) corpo.append(da(`<p class="g-tenue">${trovate ? `${trovate} ${trovate === 1 ? 'carta trovata' : 'carte trovate'}` : 'Nessuna carta trovata.'}</p>`));
     corpo.append(griglia);
   }
 

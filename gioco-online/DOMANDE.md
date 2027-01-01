@@ -131,6 +131,14 @@ Il 1° gennaio un’altra chat ha portato nel simulatore del Project sei di ques
 - **Rapporto e riepilogo** si scaricano come testo semplice (.txt), in italiano.
 - **Nella versione artifact** le partite stanno nel browser di quel dispositivo: per portarle altrove c’è il file JSON.
 
+## Giro 8: scelte prese senza chiedere
+
+- **Portatile basso.** Fino a 720 punti di altezza, e da 1200 di larghezza, la mano dell’avversario sta di fianco alla mappa invece che sopra.
+- **Rivedi.** Le carte in basso sono quelle di chi rivede la sua partita; contro il bot, dall’elenco, quelle della persona; fra due persone, dall’elenco o da un file, quelle del Player 1.
+- **Dito.** Mazzi, ✕ e bottoni piccoli rispondono su un’area più alta del disegno; il disegno non cambia.
+- **Tablet in verticale.** Usa il tavolo del telefono (fino a 1100 punti di larghezza, se è più alto che largo).
+- **Telefono di lato.** Non c’è una disposizione fatta apposta: il tavolo chiede di girarlo. Se ti serve giocare in orizzontale, è un giro a parte.
+
 ## Domande
 
 - **La tua pagina delle carte** nel glossario dice ancora che il Bolster 4 dei generali prende fino a 4 carte Troop oppure 1 Leader. Rulebook e gioco ora dicono «in qualunque misto». **Vuoi che aggiorni la frase nella tua pagina?**

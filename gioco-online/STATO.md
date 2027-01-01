@@ -460,3 +460,29 @@ Telefoni veri su reti vere, `avvia.bat` / `avvia.command`, il link pubblico da f
 9. Daltonici, chiaro: «Colpito!» appena sotto 4,5 a 1 con la deuteranopia. Corretto.
 10. Elenco delle partite schiacciato a sinistra con una partita sola. Corretto (al centro).
 - Non cambiato: nella revisione, a mani vuote, resta spazio sotto la barra: è il posto della mano del tavolo vero, e toglierlo farebbe saltare la mappa a ogni round.
+
+## Giro 8 · Prova generale · FATTO (1 gennaio, versione 0.8.0)
+«Almeno 10 partite intere con fazioni e mappe diverse, da ogni ruolo. Correggi e ripeti finché una partita intera non ti lascia niente da segnare.»
+
+- FATTO `prove/prova_generale.mjs`: 15 partite intere nel browser, cliccando ciò che è acceso (15 scenari, 9 fazioni, tre finestre e contro il bot, da Player 1, Player 2 e spettatore; PC 1280×800, 1366×650, 1920×960, tablet 820×1180, telefono 390×844 e 360×640; chiaro, scuro, daltonici). Controlla testi tagliati o fuori schermo, bottoni sovrapposti, bersagli per il dito piccoli, singolari e righe doppie.
+- Risultato finale: 15 partite su 15 senza niente da segnare. Le tre col tablet (5, 9, 14) rigiocate dopo la modifica del tablet. La 5 una volta ha superato il tempo della prova (le reliquie non venivano mai prese da chi clicca a caso, round 71): con `LIMITE=540` è finita al round 18.
+- Non rigiocate dopo le ultime tre modifiche di CSS (tablet in verticale, telefono di lato, bottone «Regole»): le altre 12.
+
+### Dieci cose più brutte o scomode viste, e che cosa ne ho fatto
+1. Tablet in verticale: mappa un francobollo, carte in mano larghe 68 punti. CORRETTO: stesso tavolo del telefono.
+2. Telefono girato di lato: mappa di circa 170×80 punti. CORRETTO solo in parte: il tavolo chiede di girarlo (niente disposizione orizzontale).
+3. Portatile basso (1366×650): mappa minuscola. CORRETTO: la mano dell’avversario sta di fianco.
+4. Scelta della carta da perdere: il pannello copriva mezza mappa. CORRETTO.
+5. Telefono, spettatore: carte dell’avversario illeggibili e «mano vuota» fuori schermo. CORRETTO.
+6. Dito: mazzi, ✕, ☰ e scelta del round troppo piccoli; la carta sollevata copriva i mazzi. CORRETTO.
+7. Rivedi: le carte del Player 2 stavano in alto anche quando eri tu. CORRETTO.
+8. Testi: «1 punti», «l’avversario ha finito le carte» letto al contrario, «sta scegliendo» di te, «Hive Mind: Skip» doppio e in inglese. CORRETTO.
+9. Bottone «Regole» schiacciato a «Reg…». CORRETTO.
+10. Tablet, revisione: «Indietro» e «Avanti» accavallati. CORRETTO.
+- Non cambiato: la carta giocata dall’avversario copre un angolo della mappa del telefono per meno di due secondi (è così che si vede che cosa ha fatto); a 1280×800 le mappe alte restano piccole (servirebbe scorrere la mappa).
+
+### Prove (1 gennaio, versione finale)
+- 51 gruppi (`prove/`), tutti passati salvo la velocità del clic di `giro3 mouse`: 105 ms nella passata completa e poi 101–105 ms altre tre volte subito dopo (limite 100); a macchina ferma 10 volte su 10 fra 72 e 96 ms. Su 2 processori il margine è poco. Soglia invariata.
+- Il controllo «Move e Reposition già scelti» di `giro3 mouse` dipendeva dal caso (0 casi in certe passate): ora, se il caso non capita, la prova gioca altre partite (T’au e Drukhari) finché capita. Soglia invariata.
+- `rotture lenta` ha fallito una volta (4/5) nella prima passata del giro; poi 5/5 ogni volta.
+- Più lunghi di un minuto, perché sono partite intere: `gioca_in_tre 4` 84 s, `giro3 mouse` 70–90 s, `giro3 rifiuti` fra 195 e 271 s, `rotture riavvio` 156 s.

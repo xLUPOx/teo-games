@@ -1,4 +1,4 @@
-UNDAUNTED 40K - prototipo 0.7.0 (15 scenari, 9 fazioni)
+UNDAUNTED 40K - prototipo 0.8.0 (15 scenari, 9 fazioni)
 Unofficial pitch prototype. File scritto con l'IA.
 
 CHE COSA SERVE
@@ -28,6 +28,21 @@ COME SI GIOCA
   deve restare aperta finché giocate.
 - Se il link pubblico non si apre, potete giocare sulla stessa rete Wi-Fi con l'indirizzo scritto
   nella finestra del programma.
+
+TENERLO SUL PC
+- Metti la cartella "undaunted40k" in un posto fisso, per esempio in Documenti. Non spostare solo
+  avvia.bat o avvia.command: devono restare insieme al resto.
+- Per avviarlo dal Desktop:
+     Windows:  tasto destro su avvia.bat, "Mostra altre opzioni", "Invia a",
+               "Desktop (crea collegamento)".
+     Mac:      tasto destro su avvia.command, "Crea alias", poi trascina l'alias sulla Scrivania.
+- Node.js si installa una volta sola. Il programma del link pubblico si scarica una volta sola,
+  dentro la cartella. Senza internet si gioca lo stesso contro il bot e sulla rete di casa.
+
+PASSARE A UNA VERSIONE NUOVA
+1. Scompatta lo zip nuovo in un'altra cartella (non sopra la vecchia).
+2. Copia la cartella "salvataggi" da  vecchia/server/salvataggi  a  nuova/server/
+3. Prova che "Partite salvate" le mostri; solo dopo cancella la cartella vecchia.
 
 SE QUALCOSA SI INTERROMPE
 - Cade la connessione: la pagina riprova da sola. Un clic fatto nel frattempo parte al ritorno.

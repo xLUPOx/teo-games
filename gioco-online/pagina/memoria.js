@@ -38,7 +38,7 @@ const ATTESA = 1100;      // between two steps when it goes by itself: time to s
 const aspetta = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 /** The table of a finished game, one step at a time. `r` comes from `prepara`; `torna` is called when it is closed. */
-export function schermo(radice, r, { scenario, documenti, apriRapporto, torna }) {
+export function schermo(radice, r, { scenario, documenti, apriRapporto, torna, sotto = 0 }) {
   const statici = r.statici();
   const ultimo = r.passi.length - 1;
   const giri = new Map();      // round -> its first step
@@ -78,7 +78,7 @@ export function schermo(radice, r, { scenario, documenti, apriRapporto, torna })
   function nuovoTavolo() {
     const attivo = barra.contains(document.activeElement) ? document.activeElement : null;
     tavolo?.distruggi();
-    tavolo = creaTavolo(radice, { manda: () => {}, ruolo: 's', statici, scenario, documenti, finita: () => {} });
+    tavolo = creaTavolo(radice, { manda: () => {}, ruolo: 's', sotto, statici, scenario, documenti, finita: () => {} });
     tavolo.elemento.classList.add('g-rivisto');
     tavolo.elemento.querySelector('.g-giu').prepend(barra);
     tavolo.bottoni([bottone('Regolamento', () => documenti('rulebook')), bottone('Rapporto', () => { ferma(); apriRapporto(); }, 'g-bottone-3'), interruttori()]);

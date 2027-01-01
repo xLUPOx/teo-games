@@ -157,7 +157,10 @@ function rivedi(fonte) {
     rivisto?.chiudi();
     dove = 'rivista';
     radice.classList.remove('g-finita');
+    // your own cards at the bottom, as while you played: the seat you had, or the one that is not the bot's
+    const [a, b] = r.dati.posti;
     rivisto = memoria.schermo(radice, r, {
+      sotto: prima === 'tavolo' && typeof vista?.ruolo === 'number' ? vista.ruolo : a.bot && !b.bot ? 1 : 0,
       scenario: scenari.find((s) => s.n === r.dati.scenario),
       documenti: (scheda, azioni) => apriRegole(scheda, azioni, r.dati.posti.map((p) => p.fazione)),
       apriRapporto: () => memoria.finestraRapporto(r, datiRapporto(r)),

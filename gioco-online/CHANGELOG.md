@@ -1,5 +1,19 @@
 # Modifiche
 
+## 0.8.0 · Giro 8: prova generale
+Quindici partite intere giocate nel browser cliccando (tutti i 15 scenari, tutte le 9 fazioni, in tre finestre e contro il bot, da Player 1, Player 2 e spettatore, su PC, tablet e telefono, in chiaro, scuro e daltonici).
+- Portatile basso (per esempio 1366×650): la mano dell’avversario sta di fianco alla mappa invece che sopra, e la mappa è più grande; il cartello del round è una striscia e non copre tutto il riquadro.
+- Scelta della carta da perdere con una, due o tre carte: il pannello è stretto quanto serve e la mappa si vede.
+- Telefono: chi guarda vede le carte dell’avversario grandi abbastanza da leggerle; «mano vuota» sta nello schermo.
+- Tocco: mazzi, ✕ e bottoni piccoli rispondono su un’area più alta del disegno; la carta in mano non resta sollevata sopra i mazzi.
+- Tablet in verticale: il tavolo è disposto come sul telefono, con la mappa grande e le carte in mano che si leggono (prima la mappa era un francobollo e le carte larghe 68 punti); nella revisione le scritte non si accavallano.
+- Telefono girato di lato: il tavolo chiede di girarlo in verticale (prima la mappa era illeggibile). Finestre e documenti restano usabili.
+- Il bottone «Regole» non si stringe più a «Reg…» quando divide la riga con il bottone di un effetto.
+- Rivedi: le tue carte stanno in basso, dalla tua parte (anche contro il bot dall’elenco delle partite).
+- Testi: «1 punto», «1 carta», «1 partita» al singolare; a fine partita si dice chi ha finito le carte invece di «l’avversario»; in sala d’attesa «stai scegliendo» di te; la mossa saltata di una Synaptic Surge è scritta una volta, con l’unità, in italiano.
+- Istruzioni (LEGGIMI): come tenerlo sul PC e passare a una versione nuova senza perdere le partite.
+- Prova nuova: `prove/prova_generale.mjs` (le quindici partite, con un controllo di ciò che si vede: testi tagliati o fuori schermo, bottoni sovrapposti, bersagli per il dito troppo piccoli, singolari e righe doppie).
+
 ## 0.7.0 · Giro 7: memoria
 - **Rivedi.** Una partita finita si rivede passo per passo, come la vede chi guarda (tutte e due le mani): avanti, indietro, all’inizio, alla fine, la barra, un round, o da sola; anche coi tasti freccia e la barra spaziatrice. Si apre da «Partite salvate», dalla finestra di fine partita o da un file scaricato prima («Rivedi una partita da un file»).
 - **Partite salvate.** Di ogni partita finita si legge chi ha vinto, a che round, quanto è durata e quanti moduli ha.

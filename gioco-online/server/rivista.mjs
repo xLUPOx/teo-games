@@ -4,7 +4,7 @@
 import { Partita, MAPPA_DI_SCENARIO, SIGLE, NOMI_FAZIONI, NOME_GIOCO } from './partite.mjs';
 
 export const CAMPI = [['osservazioni', 'Osservazioni'], ['strategia', 'La strategia di chi ha vinto'], ['piaciuto', 'Cosa è piaciuto'], ['migliorare', 'Da migliorare']];
-const COME = ['', 'ha raggiunto gli obiettivi', 'Full Rout', 'ha tenuto gli obiettivi', 'l’avversario ha finito le carte', 'nessun vincitore'];
+const COME = ['', 'ha raggiunto gli obiettivi', 'Full Rout', 'ha tenuto gli obiettivi', 'ha finito le carte', 'nessun vincitore'];
 
 const intero = (v, da, a) => Number.isInteger(v) && v >= da && v <= a;
 const stringa = (v, n) => typeof v === 'string' && v.length <= n;
@@ -197,7 +197,7 @@ export const intestazione = (d, n, scenario) => [
   `Scenario ${d.scenario}${scenario ? ': ' + scenario : ''}`,
   `${quando(d.creata)}${n.minuti ? ` · ${n.minuti} ${n.minuti === 1 ? 'minuto' : 'minuti'}` : ''}${d.versione ? ` · versione ${d.versione}` : ''}`,
   d.posti.map((p, i) => `Player ${i + 1}: ${p.nome} (${NOMI_FAZIONI[p.fazione]})${p.bot ? ', bot' : ''}`).join(' · ') + (d.spettatori.length ? ` · a guardare: ${d.spettatori.join(', ')}` : ''),
-  n.vincitore >= 0 ? `Vince ${d.posti[n.vincitore].nome} al round ${n.round} (${COME[n.motivo] ?? ''}).` : `La partita finisce al round ${n.round} senza vincitore.`,
+  n.vincitore >= 0 ? `Vince ${d.posti[n.vincitore].nome} al round ${n.round} (${n.motivo === 4 ? `${d.posti[1 - n.vincitore].nome} ` : ''}${COME[n.motivo] ?? ''}).` : `La partita finisce al round ${n.round} senza vincitore.`,
 ];
 
 /** The report of a session, as a text to keep. */
@@ -253,11 +253,11 @@ export function riepilogo(partite) {
 
 const uno = (x) => x.toFixed(1).replace('.', ',');
 export function riepilogoTesto(r, nomiScenari = {}) {
-  const out = [`${NOME_GIOCO} — Riepilogo delle partite`, `${r.salvate} salvate, ${r.finite} finite.`];
+  const out = [`${NOME_GIOCO} — Riepilogo delle partite`, `${r.salvate} ${r.salvate === 1 ? 'salvata' : 'salvate'}, ${r.finite} ${r.finite === 1 ? 'finita' : 'finite'}.`];
   if (r.finite) {
     out.push(`In media ${uno(r.round)} round${r.minuti ? ` e ${uno(r.minuti)} minuti` : ''} a partita.`, `Player 1 ha vinto ${r.lati[0]}, Player 2 ${r.lati[1]}${r.lati[2] ? `, senza vincitore ${r.lati[2]}` : ''}.`);
     out.push('', 'FAZIONI (vinte su giocate)', ...r.fazioni.map((f) => `  ${f.nome}: ${f.vinte} su ${f.giocate}`));
-    out.push('', 'SCENARI', ...r.scenari.map((s) => `  ${s.n}${nomiScenari[s.n] ? ' ' + nomiScenari[s.n] : ''}: ${s.giocate} giocate, Player 1 ${s.vinte[0]}, Player 2 ${s.vinte[1]}, ${uno(s.round)} round in media`));
+    out.push('', 'SCENARI', ...r.scenari.map((s) => `  ${s.n}${nomiScenari[s.n] ? ' ' + nomiScenari[s.n] : ''}: ${s.giocate} ${s.giocate === 1 ? 'giocata' : 'giocate'}, Player 1 ${s.vinte[0]}, Player 2 ${s.vinte[1]}, ${uno(s.round)} round in media`));
     if (r.bot.some((b) => b.tu + b.bot + b.pari)) out.push('', 'CONTRO IL BOT', ...['Facile', 'Normale', 'Difficile'].map((l, i) => `  ${l}: tu ${r.bot[i].tu}, bot ${r.bot[i].bot}`).filter((_, i) => r.bot[i].tu + r.bot[i].bot + r.bot[i].pari));
   }
   if (r.moduli.length) {
