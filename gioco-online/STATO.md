@@ -343,5 +343,10 @@ Minore, non corretto: sul telefono la carta dell’avversario copre un angolo de
 
 Non provato: `avvia.bat` e `avvia.command`; il link pubblico da fuori; nessuna persona ha ancora giocato; i suoni li ho misurati ma non ascoltati.
 
+### Consegnato a fine giro 4
+- Zip `undaunted40k.zip` (809 KB): partita intera contro il bot giocata dalla copia scompattata (5/5); `avvia.sh` da lì si accende e qui dice che il link pubblico non si apre (rete chiusa).
+- Artifact «Undaunted 40K» (privato) aggiornato: https://claude.ai/artifact/UjMSotXYX4PGscHVLAeiXz, versione `1798785910-c256`, 47 file. Guardato nel visore vero prima di aggiornarlo: prima schermata, preparazione e tavolo con le tessere dipinte, nessun errore.
+- Sorgenti: commit `e19288c` del ramo `gioco-online`.
+
 ## Giro 5 · Online che non si rompe · DA FARE
 «Connessione persa, scheda chiusa e riaperta, due schede con lo stesso posto, rete lenta, doppio clic, programma riavviato a metà partita. Prova: in ogni caso la partita riprende dallo stesso punto.»
