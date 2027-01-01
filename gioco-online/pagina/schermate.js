@@ -97,7 +97,12 @@ export function crea(ctx) {
     ctx.ricordaNome(nome.querySelector('input').value.trim());
     ctx.crea({ scenario: scelte.scenario, lato: scelte.lato, contro: scelte.contro, fazione: scelte.fazione, fazioneBot: scelte.fazioneBot, nome: nome.querySelector('input').value.trim(), regole: t[0].value, obiettivo: t[1].value });
   }, 'g-acceso g-grande g-crea-via');
-  opzioni.append(da('<h2 class="g-banda g-banda-2">La partita</h2>'), nome, ...gruppi, altro, via, bottone('Indietro', () => ctx.vai('home'), 'g-bottone-2 g-bottone-piccolo'));
+  const piedeVia = da('<div class="g-crea-piede"></div>');
+  piedeVia.append(via);
+  // «contro chi» and the seat share a line: on a laptop every choice and the button are in view at once
+  const affianco = da('<div class="g-affianco"></div>');
+  affianco.append(gruppi[0], gruppi[1]);
+  opzioni.append(da('<h2 class="g-banda g-banda-2">La partita</h2>'), nome, affianco, gruppi[2], gruppi[3], altro, piedeVia, bottone('Indietro', () => ctx.vai('home'), 'g-bottone-2 g-bottone-piccolo'));
   const tutto = () => { for (const g of gruppi) g.ridisegna(); gruppi[3].hidden = scelte.contro !== 'bot'; };
   disegnaElenco(); disegnaAnteprima(); tutto();
   return main;

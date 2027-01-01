@@ -86,6 +86,7 @@ while (Date.now() - inizio < 280_000) {
     if (a && a !== prima && process.env.TAPPE) console.log('rifiuto:', a, '←', await p.evaluate(() => window.__ultima));
     if (a && a !== prima) avvisi.set(`${a} [dopo: ${fatto}]`, (avvisi.get(`${a} [dopo: ${fatto}]`) || 0) + 1);
   }
+  await passo(terzo, 0);      // the spectator only closes what would make its window lag: a reveal, a dice result
   if (process.env.TAPPE && clic % 25 < 2) tappa(`clic ${clic} round ${(await uno.evaluate(() => window.g.vista()?.stato?.round))}`);
   if (clic && clic % 20 < 2) {
     for (const [i, p] of [uno, due].entries()) {

@@ -8,7 +8,8 @@ Leggi questo file prima di riprendere: ciò che qui risulta fatto non si rifà.
 
 - 31 dicembre: si esegue il prompt partendo dal giro 0, un giro dopo l'altro.
 - I sorgenti stanno nel repository `xLUPOx/teo-games`, ramo `gioco-online`, cartella `gioco-online/` (l'altra versione, fatta con Opus, è un lavoro separato e non si tocca).
-- `SUMMARY.md` del Project non è stato aggiornato da questa chat: è troppo grande (261 KB) per leggerlo per intero, e senza leggerlo non lo modifico. Il punto da aggiungere è qui sopra.
+- 1 gennaio: chi ha il link non deve poter entrare nel suo PC (risposto, e coperto da `prove/sicurezza.mjs`). Proposto un secondo avvio solo per la stessa rete Wi-Fi, senza link pubblico: si fa se lo chiede.
+- `SUMMARY.md` del Project non si può modificare da questa chat (è troppo grande per leggerlo e riscriverlo per intero): il punto da aggiungere è in `claude/gioco_online/PUNTO_SUMMARY.md`.
 
 ## Scelte tecniche
 
@@ -113,7 +114,7 @@ Minori, non corrette: le carte in mano sono piccole su schermi bassi (un tocco l
 
 Non provato: `avvia.bat` e `avvia.command`; il link pubblico da fuori (qui la rete non lo apre).
 
-## Giro 2 · Tutto il gioco · IN CORSO
+## Giro 2 · Tutto il gioco · FATTO (1 gennaio)
 
 Scelte di questo giro:
 - La persona sceglie tutto ciò che la regola lascia a chi gioca: carta persa, guardia, rotta, spinta e fiammata, strada con mine, Overwatch o Portal, Group Move, Lead, Order, Mine, Overwatch, Markerlight, Oath, Portal, mazzo di partenza, entrata, ascensione, evacuazione, bombardamento, e ora anche l'ordine delle due carte di Inspire e Force (vedi `DOMANDE.md`).
@@ -166,3 +167,49 @@ Scelte di questo giro:
 - Nuova prova `prove/sicurezza.mjs`: 29/29 (file non consegnati, programma che resta acceso, niente partite senza chiave, i nomi restano testo). Col server di prima non passa.
 - Lo zip del giro 1 ha ancora il difetto: mandare quello nuovo.
 
+### Fine giro 2 · corretto durante le ultime prove
+- Tre punti in cui il motore online non seguiva i libri (prova scritta prima, poi la correzione): il Drop Pod poteva atterrare su un obiettivo già tuo; Despoil veniva offerto su segnalini che non si riprendono più; in Evacuation l’unità che entrava non contava. Ora 266 regole.
+- Con «riduci movimento» attivo nel sistema l’esito del tiro spariva subito, e il secondo clic di un doppio clic su «Tira i dadi» finiva sulla mappa. Ora l’esito resta 1,1 secondi (un clic lo chiude), il secondo clic non fa nulla. Prova nuova `prove/tiro.mjs`: 14/14 (la pagina di prima non passa).
+- La finestra dei dadi si spostava mentre la pedina bersaglio scivolava: ora guarda la casella, e per lo stesso tiro resta dov’è.
+- I giocatori automatici delle prove ora chiudono l’esito del tiro con un clic (non conta come scelta: stesso seme, stessa partita).
+
+### Fine giro 2 · prove (1 gennaio, ultime versioni)
+| prova | risultato |
+|---|---|
+| `rules.cpp` (simulatore, nel motore online) | 7128 controlli, 0 errori |
+| `regole.mjs` | 266 + 2 passano |
+| `impronte.mjs 0 2` e `1 2` | 200 uguali al nativo, 0 diverse |
+| `flusso_online.mjs` | 15 uguali, 0 diverse |
+| `clicca_a_caso.mjs` | 200 finite, 62572 passi, 0 rifiutate, 0 guasti |
+| `scelte.mjs 0 200` | 0 difetti |
+| `carte_righe.mjs` | 257 carte, 909 celle, 256 righe del dado, 0 difetti |
+| `tre_finti.mjs` | 2975 messaggi, 0 violazioni |
+| `ricostruzione.mjs` | 6 partite, 1612 passi, 0 guasti |
+| `tiro.mjs` | 14/14 |
+| `gioca_in_tre.mjs` 1, 2, 4 | 11/11 ciascuna (31, 81, 50 s: la seconda è una partita lunga) |
+| `uscita_e_documenti.mjs` | 16/16 |
+| `sicurezza.mjs` | 29/29 |
+| `senza_websocket.mjs` | 5/5 |
+| `contro_bot.mjs` | 15 scenari e 9 fazioni (4 ripetute sullo scenario 3): 5/5 ciascuna |
+| `controlli_mirati.mjs` | 6/6 |
+| `gettoni.mjs` | 18/18 |
+| `artifact.mjs` | 11/11 |
+| `schermate.mjs` | 74 schermate (chiaro, scuro, daltonici; PC e telefono), nessun errore |
+
+Le prove server (regole, impronte, flusso, clicca_a_caso, scelte, carte_righe, tre_finti, ricostruzione) sono del motore definitivo; dopo l’ultima correzione della pagina sono ripassate tutte quelle nel browser.
+
+### Fine giro 2 · le dieci cose più brutte viste nelle schermate
+1. In preparazione la quinta carta delle varianti era tagliata. CORRETTO.
+2. «Crea la partita» copriva le fazioni. CORRETTO.
+3. La scritta del round passava sopra la mappa. CORRETTO: sta in alto.
+4. La finestra dei dadi copriva il bersaglio. CORRETTO.
+5. Con Lead si spuntavano più compagni di quanti ne stavano nella tessera, e poi veniva rifiutato. CORRETTO.
+6. A fine partita la versione diceva 0.1.0. CORRETTO.
+7. Pedine piccole e poco leggibili, peggio sul telefono. NON corretto: si ridisegnano nel Giro 4.
+8. Telefono: la carta ingrandita copre mezza mappa prima di scegliere l’azione. NON corretto: si toglie appena scelta l’azione, e ✕ la chiude. Giro 3.
+9. Telefono, nuova partita: l’elenco degli scenari scorre dentro la pagina. NON corretto: Giro 3.
+10. Telefono, documenti: schede e fazioni occupano metà finestra. NON corretto: Giro 3.
+
+Da sistemare nel Giro 3: alcune mosse (Reposition, Backstep) chiedono da 5 a 7 clic.
+
+Non provato: `avvia.bat` e `avvia.command`; il link pubblico da fuori.

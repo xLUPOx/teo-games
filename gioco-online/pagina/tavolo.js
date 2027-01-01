@@ -150,6 +150,7 @@ export function creaTavolo(radice, ctx) {
   // ---------------------------------------------------------------- clicks on the board
   mappa.suClick((h) => {
     if (!vista?.stato || spettatore) return;
+    if (q('.g-sopra-mappa').dataset.animazione) return;      // the dice are rolling: the view on screen is about to change
     if (tiroAperto()) return flash(tiroAperto().chi === io ? 'Prima tira i dadi.' : `Prima ${nome(tiroAperto().chi)} tira i dadi.`);
     const d = domandaMia();
     if (d) return rispondiDaMappa(d, h);
@@ -157,7 +158,11 @@ export function creaTavolo(radice, ctx) {
     if (stato().fase === 'puntata') return flash('Prima si offre una carta per l’iniziativa: toccala in basso.');
     if (!mossaMia()) return flash(`È il turno di ${nome(stato().tocca)}.`);
     if (sel?.fase === 'compagni') {
-      if (h.tipo === 'pezzo' && h.lato === io && (sel.opzione.compagni >> h.u) & 1) { sel.scelti ^= 1 << h.u; return disegna(); }
+      if (h.tipo === 'pezzo' && h.lato === io && (sel.opzione.compagni >> h.u) & 1) {
+        const posti = sel.opzione.posti ?? 32, gia = sel.scelti.toString(2).split('1').length - 1;
+        if (!((sel.scelti >> h.u) & 1) && gia >= posti) return flash(posti ? `In quella tessera ce ne stanno ancora ${posti}: togline una per metterne un’altra.` : 'In quella tessera non ci sta nessun altro.');
+        sel.scelti ^= 1 << h.u; return disegna();
+      }
       return flash('Possono venire solo le pedine accese.');
     }
     if (!sel?.azione) {
@@ -409,7 +414,8 @@ export function creaTavolo(radice, ctx) {
     if (sel.fase === 'via') return sceltaVia(sotto);
     if (sel.fase === 'reclute') return sceltaReclute(sotto);
     if (sel.fase === 'compagni') {
-      sotto.append(da('<p class="g-nota">Tocca le pedine che vengono con lui (anche nessuna).</p>'));
+      const posti = sel.opzione.posti ?? 32, forse = sel.opzione.compagni.toString(2).split('1').length - 1;
+      sotto.append(da(`<p class="g-nota">Tocca le pedine che vengono con lui (anche nessuna).${posti < forse ? ` Nella tessera ce ne stanno ancora <b>${posti}</b>.` : ''}</p>`));
       b('Muovi', () => { sel.compagni = sel.scelti; sel.fase = null; concludi(); }, 'g-acceso', 'muovi');
       b('✕', annullaScelta, 'g-bottone-2', 'chiudi');
       return;
@@ -667,6 +673,24 @@ export function creaTavolo(radice, ctx) {
 
   // ---------------------------------------------------------------- the dice
   function nomeBersaglio(t) { return t.u >= 0 ? nomeUnita(t.lato, t.u) : 'il Portal'; }
+  // the dice window keeps off the tile of the counter under fire: at the bottom of the map, or at the top if that
+  // covers less of it. It looks at the tile, not at the counter, which may still be gliding there; and a roll keeps
+  // its place when it is drawn again, so its button never moves from under the mouse
+  let postoTiro = null;
+  function scansa(t) {
+    const sopra = q('.g-sopra-mappa'), box = sopra.querySelector('.g-tiro'), pezzo = t.u >= 0 && q(`[data-pezzo="${t.lato}:${t.u}"]`);
+    const casella = pezzo && q(`.g-mappa .g-casella[data-t="${pezzo.dataset.t}"]`);
+    sopra.classList.remove('g-in-alto');
+    if (!box || !casella) return;
+    const chiave = [t.chi, t.lato, t.u, t.serve, t.dadi, pezzo.dataset.t].join();
+    if (postoTiro?.chiave !== chiave) {
+      const copre = () => { const a = box.getBoundingClientRect(), b = casella.getBoundingClientRect(); return Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) * Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)); };
+      const sotto = copre();
+      sopra.classList.add('g-in-alto');
+      postoTiro = { chiave, alto: sotto > 0 && copre() < sotto };
+    }
+    sopra.classList.toggle('g-in-alto', postoTiro.alto);
+  }
   function disegnaTiro() {
     const sopra = q('.g-sopra-mappa');
     const t = tiroAperto();
@@ -683,6 +707,7 @@ export function creaTavolo(radice, ctx) {
       ${mio ? '<button class="g-bottone g-bottone-4 g-acceso g-tira">Tira i dadi</button>' : `<p class="g-tenue">Tira ${testo(nome(t.chi))}…</p>`}
     </div>`);
     sopra.append(box);
+    scansa(t);
     if (mio) box.querySelector('.g-tira').onclick = () => manda({ t: 'tira' });
     if (mio) box.querySelector('.g-dadi').onclick = () => manda({ t: 'tira' });
   }
@@ -693,13 +718,17 @@ export function creaTavolo(radice, ctx) {
     if (!box) {
       box = da(`<div class="g-tiro g-riquadro"><p class="g-tiro-bersaglio">su <b>${testo(nomeBersaglio(t))}</b></p><p>Serve <b>${P.serve(t.serve)}</b></p><div class="g-dadi">${Array.from({ length: t.dadi }, () => '<span class="g-dado"></span>').join('')}</div></div>`);
       sopra.replaceChildren(box);
+      scansa(t);
     }
-    box.querySelector('.g-tira')?.remove();
+    // the button keeps its place, unseen: the second click of a double click must not fall through to the map
+    box.querySelector('.g-tira')?.style.setProperty('visibility', 'hidden');
     const dadi = [...box.querySelectorAll('.g-dado')];
     await Promise.all(t.valori.map((v, i) => tira(dadi[i], (x) => d10(x), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], v, 420 + i * 120).then(() => { dadi[i].innerHTML = d10(v, { esito: P.dadoColpisce(v, t.serve) ? 'g-dado-colpisce' : 'g-dado-manca' }); })));
     box.classList.add('g-mostrato');
     box.append(da(`<p class="g-esito ${t.colpito ? 'g-colpito' : 'g-mancato'}">${t.colpito ? 'Colpito!' : 'Mancato'}</p>`));
-    await new Promise((ok) => { const fine = () => { clearTimeout(k); ok(); }; const k = setTimeout(fine, 1100 * PAUSA()); box.addEventListener('click', fine, { once: true }); });
+    // time to read the result: "reduce motion" stills the dice, it does not shorten this. A click closes it at once,
+    // but not the second one of a double click on «Tira»
+    await new Promise((ok) => { const fine = () => { clearTimeout(k); ok(); }; const k = setTimeout(fine, 1100); box.addEventListener('click', (e) => { if (e.detail < 2) fine(); }); });
     delete sopra.dataset.animazione;
     box.remove();
   }

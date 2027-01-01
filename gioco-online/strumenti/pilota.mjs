@@ -48,6 +48,8 @@ function scegliNellaPagina(numeri) {
   const c = (s) => tutti(s)[0] ?? null;
 
   if (c('.g-velo-leggero')) return clic(c('.g-velo-leggero'), 'rivelazione');
+  // the result of a roll stays up long enough to be read: a click closes it, as an impatient player does
+  if (c('.g-tiro.g-mostrato .g-esito')) return clic(c('.g-tiro.g-mostrato .g-esito'), 'salta esito');
   if (c('.g-finestra-fine')) return null;
   if (c('.g-tiro .g-tira')) return clic(c('.g-tiro .g-tira'), 'tira');
   if (c('[data-x="fato"]')) return clic(c('[data-x="fato"]'), 'fate die');
@@ -112,7 +114,8 @@ export async function passo(p, numero, coperti = null) {
   if (!scelta) return null;
   if (scelta.coperto) { coperti?.push(scelta.coperto); return null; }
   await p.mouse.click(scelta.x, scelta.y);
-  return scelta.che;
+  // closing a dice result is not a choice: it is not counted, so a seed plays the same game as before
+  return scelta.che === 'salta esito' ? null : scelta.che;
 }
 
 /** The warning on the instruction line, if the last click was refused. */

@@ -156,6 +156,9 @@ REGOLA(drop_pod, "Space Marines", "Drop Pod (Captain, con Stratagem): un Support
   Campo c(2, SM, NEC); c.presidio(); c.g.s[0].die = STRAT; c.g.s[0].upused = 0; c.metti(0, "Captain", "A2"); c.carta(0, "riserva", "Devastators", 2); c.scoperta(0, "C2"); c.scoperta(0, "C3"); c.scoperta(0, "E2");
   const Opt o = cerca(c.opz(0, "Captain"), SUPPORT, [](const Opt& q) { return q.up; }); OK(o.x == 2); int8_t pk[1] = {(int8_t)c.K_(0, "Devastators")}; Mask m = 0; c.g.apply(0, o, &m, pk, 1); c.g.force = nullptr;
   const std::set<int> s = entra(c, 0, "Devastators"); OK(s.count(c.T("C2")) && s.count(c.T("E2"))); OK(!s.count(c.T("C3")));      // C3 is an objective
+  Campo d(2, SM, NEC); d.presidio(); d.g.s[0].die = STRAT; d.g.s[0].upused = 0; d.scoperta(0, "C3"); d.metti(0, "Captain", "C3"); d.carta(0, "riserva", "Devastators", 2); d.scoperta(0, "C2");
+  const Opt p = cerca(d.opz(0, "Captain"), SUPPORT, [](const Opt& q) { return q.up; }); Mask n = 0; d.g.apply(0, p, &n, pk, 1); d.g.force = nullptr;
+  const std::set<int> s2 = entra(d, 0, "Devastators"); OK(s2.count(d.T("C2")) && !s2.count(d.T("C3")));      // an objective, even with his Captain on it
 }
 REGOLA(trench, "Astra Militarum", "Trench: un segnalino sulla pedina che agisce e, se è lì, sull’altra della sua unità: +1 Defense, non si sommano; lo perde chi si muove o è mosso", "") {
   Campo c(2, AM, SM); c.presidio(); const int g0 = c.metti(0, "Guardsmen A", "B2"), g1 = c.metti(0, "Guardsmen A", "B2", 1); c.metti(0, "Commissar A", "A1"); const int tm = c.metti(1, "Tactical Marines", "B3");

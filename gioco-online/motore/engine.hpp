@@ -252,6 +252,7 @@ struct Game {
   // Evacuation: Player 1 takes an objective with enemies on it if it has more units there; routed and Fallen ones do not count
   int unitsAt(int i, int t) const { int n = 0; uint32_t seen = 0; for (int u = 0; u < nu(i); u++) if (s[i].u[u].t == t && !s[i].u[u].rout) { int g = G(i, u); if (!((seen >> g) & 1)) seen |= 1u << g, n++; } return n; }
   bool outnumber(int t) const { return unitsAt(0, t) > unitsAt(1, t); }
+  bool arriva(int i, int u, int t) const { for (int v = 0; v < nu(i); v++) if (v != u && s[i].u[v].t == t && !s[i].u[v].rout && G(i, v) == G(i, u)) return false; return true; }      // a unit already counted by another of its counters does not count twice
   int entry(int i, int u, int* o) const { const Side& a = s[i]; uint32_t m = 0; int sq = ui(i, u).sq, d0 = dep(i, 0), d1 = dep(i, 1); uint32_t dm = sq == A_ ? 1u << d0 : sq == B_ ? 1u << d1 : (1u << d0) | (1u << d1); bool any = a.f == NEC && on(i, 0) && ui(i, u).name == "Flayed Ones";
     auto tiles = [&](auto ok) { uint32_t w = 0; for (int x = 0; x < nu(i); x++) if (on(i, x) && !a.u[x].rout && ok(ui(i, x))) w |= 1u << a.u[x].t; return w; };       // DEFAULT: a routed unit does not bring in recruits
     if (SC[sc].v3 && i == 1 && SC[sc].pad >= 0 && a.mk[SC[sc].pad] == 2) dm |= 1u << SC[sc].pad;      // the landing zone of the Evacuation
@@ -263,7 +264,7 @@ struct Game {
     else if (a.f == AM && ui(i, u).cat == HERO && RULES.hero_entry) { uint32_t w = tiles([](const UnitInfo& q) { return q.comm || q.control; }); for (int t = 0; t < N(); t++) if (((w >> t) & 1)) m |= SC[sc].nearby[t]; for (int t = 0; t < N(); t++) if (pts(t)) m &= ~(1u << t); }      // DEFAULT: also where there is an enemy and on a tile not scouted yet
     else if (a.f == AM) m = tiles([&](const UnitInfo& q) { return q.comm && (q.sq & sq) != 0; });      // at the deployment tile, or in the tile of the Commissar of their squad
     else m = tiles([&](const UnitInfo& q) { return q.control && (!sq || (q.sq & sq)); });
-    m |= dm; if ((a.drop >> u) & 1) for (int t = 0; t < N(); t++) if (a.mk[t]) m |= 1u << t;
+    m |= dm; if ((a.drop >> u) & 1) for (int t = 0; t < N(); t++) if (a.mk[t] && !(BOOK && pts(t))) m |= 1u << t;
     int n = 0; for (int t = 0; t < N(); t++) if (((m >> t) & 1) && (any || ((dm >> t) & 1) || !pts(t) || ownAt(i, t)) && room(i, t)) o[n++] = t; return n; }
 
   // ---- options
@@ -377,7 +378,7 @@ struct Game {
       case INSPIRE: if (!rep) combos(i, a.x, a.sq, P_INSP, b, out); break;                 // a repeated card does not Inspire again (Matteo, 25 December)
       case FORCE: if (!rep) combos(i, a.x, a.sq, P_FORCE, b, out); break;
       case READY: readies(i, a.sq, b, out, a.x, fromCommissar(i, b.card)); break;
-      case CONTROL: { const size_t n0 = out.size(); do { if (RULES.control_scouted && !me_.mk[here]) break; if (RULES.vox_ctl && b.u >= 0 && fa(i).u[b.u].vox && !(b.place >= 0 ? givesAt(i, fa(i).u[b.u].sq, here) : inVox(i, b.u))) break; if (me_.mk[here] == 2 && !(here == SC[sc].beacon && i == 0)) break; bool no = SC[sc].kind == 3 && i == 1 && e.mk[here] == 2 && pts(here); if (SC[sc].v3 && pts(here)) { if (SC[sc].lock && e.mk[here] == 2) break; if (SC[sc].kind == 7 && i == 1 && e.mk[here] != 2) break; if (SC[sc].kind == 6 && i == 0 && e.mk[here] == 2 && outnumber(here)) { b.k = CONTROL; out.push_back(b); break; } } if (RULES.control_blocked && e.mk[here] == 2) for (int u = 0; u < nu(1 - i); u++) no |= e.u[u].t == here && !e.u[u].rout; if (!no) { b.k = CONTROL; out.push_back(b); } } while (false); if (BOOK && out.size() == n0 && ((e.portals >> here) & 1) && (!RULES.control_scouted || me_.mk[here])) { b.k = CONTROL; b.port = true; out.push_back(b); } break; }
+      case CONTROL: { const size_t n0 = out.size(); do { if (RULES.control_scouted && !me_.mk[here]) break; if (RULES.vox_ctl && b.u >= 0 && fa(i).u[b.u].vox && !(b.place >= 0 ? givesAt(i, fa(i).u[b.u].sq, here) : inVox(i, b.u))) break; if (me_.mk[here] == 2 && !(here == SC[sc].beacon && i == 0)) break; bool no = SC[sc].kind == 3 && i == 1 && e.mk[here] == 2 && pts(here); if (SC[sc].v3 && pts(here)) { if (SC[sc].lock && e.mk[here] == 2) break; if (SC[sc].kind == 7 && i == 1 && e.mk[here] != 2) break; if (SC[sc].kind == 6 && i == 0 && e.mk[here] == 2 && unitsAt(0, here) + (BOOK && b.place >= 0 && arriva(i, b.u, here)) > unitsAt(1, here)) { b.k = CONTROL; out.push_back(b); break; } } if (RULES.control_blocked && e.mk[here] == 2) for (int u = 0; u < nu(1 - i); u++) no |= e.u[u].t == here && !e.u[u].rout; if (!no) { b.k = CONTROL; out.push_back(b); } } while (false); if (BOOK && out.size() == n0 && ((e.portals >> here) & 1) && (!RULES.control_scouted || me_.mk[here])) { b.k = CONTROL; b.port = true; out.push_back(b); } break; }
       case CONCEAL: if (e.supply[fog(1 - i)]) { b.k = CONCEAL; out.push_back(b); } break;
       case RECON: if (me_.hand[fog(i)]) { b.k = RECON; out.push_back(b); } break;
       case PRECON: if (me_.hand[fog(i)]) { b.k = PRECON; for (int u = 0; u < nu(1 - i); u++) if (targetable(1 - i, u)) { Opt o = b; o.tu = u; out.push_back(o); } } break;
@@ -391,7 +392,7 @@ struct Game {
           if (person(i) && me_.f == DRU && ((me_.portals >> t) & 1)) { Opt o = b; o.tt = -1; o.ct = t; out.push_back(o); }      // "or close the one there"
           if (((me_.portals >> t) & 1) || (me_.f == AEL && pts(t))) continue;                                 // closing one's own Portal is never useful to the players
           if (n < pmax(i)) { Opt o = b; o.tt = t; out.push_back(o); if (person(i) && me_.f == AEL) for (int q = 0; q < N(); q++) if ((me_.portals >> q) & 1) { Opt m = b; m.tt = t; m.ct = q; out.push_back(m); } } else for (int q = 0; q < N(); q++) if ((me_.portals >> q) & 1) { Opt o = b; o.tt = t; o.ct = q; out.push_back(o); } } break; }      // Aeldari: "or move there one already on the board"
-      case DESPOIL: { bool no = !e.mk[here]; for (int u = 0; u < nu(1 - i); u++) no |= e.u[u].t == here && !e.u[u].rout; if (!no) { b.k = DESPOIL; out.push_back(b); } break; }
+      case DESPOIL: { bool no = !e.mk[here] || (BOOK && e.mk[here] == 2 && pts(here) && (SC[sc].lock || (SC[sc].v3 && SC[sc].kind == 3 && i == 1))); for (int u = 0; u < nu(1 - i); u++) no |= e.u[u].t == here && !e.u[u].rout; if (!no) { b.k = DESPOIL; out.push_back(b); } break; }
       case JUICE: b.k = JUICE; for (int u = 0; u < nu(i); u++) if (on(i, u) && !me_.u[u].juice) { Opt o = b; o.tu = u; out.push_back(o); } break;
       case WAAAGH: waaaghs(i, a.x, b, out); break;
       case TORMENT: { int r = me_.res; b.tor = true; if (RULES.save6 && lostControl(i) >= RULES.save6) { if (r >= RULES.reb_at) { Opt o = b; o.cost = RULES.reb_at; o.k = REBIRTH; o.x = 2; out.push_back(o); } break; } auto L = [&](int c) { Opt o = b; o.cost = c; return o; };

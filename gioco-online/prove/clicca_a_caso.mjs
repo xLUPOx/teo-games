@@ -42,7 +42,6 @@ for (let n = da; n < a; n++) {
         if (!m) continue;
         const opz = v.opzioni?.opz?.find((x) => x.i === m.i);
         let e = p.comando(i, m);
-        if (m.compagni !== undefined && /non ci stanno tutte/.test(e.errore ?? '')) { delete m.compagni; conta('compagni di troppo'); e = p.comando(i, m); }      // the tile limit: the page says why
         if (e.errore) { rifiuti++; throw new Error(`rifiutata ${JSON.stringify(m)} (${opz?.nome ?? v.domanda?.tipo ?? ''}): ${e.errore}`); }
         conta(m.t === 'mossa' ? opz.nome : m.t === 'scelta' || m.t === 'prep' ? `${m.t}:${v.domanda.tipo}` : m.t);
         fatto = true;

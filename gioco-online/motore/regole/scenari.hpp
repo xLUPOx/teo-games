@@ -21,6 +21,7 @@ REGOLA(sb_cattura, "Scenario book", "Capture the flag: vince chi per primo contr
 REGOLA(sb_bastione_presa, "Scenario book", "3 The bastion: un obiettivo preso dall’attaccante non si può riprendere", "") {
   Campo c(3, SM, NEC); c.presidio(); const int t = obiettivi(c)[0]; c.g.s[0].mk[t] = 2; c.g.s[1].mk[t] = 1; c.metti(1, "Deathmarks", nome(c, t)); OK(!ha(c.opz(1, "Deathmarks"), CONTROL));
   c.g.s[0].mk[t] = 1; c.g.s[1].mk[t] = 2; c.metti(0, "Tactical Marines", nome(c, obiettivi(c)[1])); c.g.s[0].mk[obiettivi(c)[1]] = 1; c.g.s[1].mk[obiettivi(c)[1]] = 2; OK(ha(c.opz(0, "Tactical (Assault)"), CONTROL));      // the attacker does take one back
+  Campo d(3, SM, DRU); d.presidio(); const int x = obiettivi(d)[0]; d.g.s[0].mk[x] = 2; d.g.s[1].mk[x] = 1; d.metti(1, "Reavers", nome(d, x)); OK(!ha(d.opz(1, "Reavers"), DESPOIL));
 }
 REGOLA(sb_bastione_punti, "Scenario book", "3 The bastion: a fine round il difensore segna 1 punto per tessera obiettivo tenuta (al massimo 3); a 15 vince; l’attaccante vince appena controlla 2 dei 3 obiettivi", "") {
   Campo c(3, SM, NEC); c.presidio(); const std::vector<int> ob = obiettivi(c); OK((int)ob.size() == 3); const char* chi[3] = {"Deathmarks", "Lychguard", "Wraiths"}; for (int z = 0; z < 3; z++) { c.g.s[1].mk[ob[z]] = 2; c.metti(1, chi[z], nome(c, ob[z])); }
@@ -35,7 +36,7 @@ REGOLA(sb_faro, "Scenario book", "4 e 10 The beacon: finché controlli il faro, 
 }
 REGOLA(sb_reliquie, "Scenario book", "5 e 11 Salvage: una reliquia presa non si può riprendere, neanche con Despoil", "") {
   for (int n : {5, 11}) { Campo c(n, SM, DRU); c.presidio(); const int t = obiettivi(c)[0]; c.g.s[0].mk[t] = 2; c.g.s[1].mk[t] = 1; c.metti(1, "Kabalites", nome(c, t)); OK(!ha(c.opz(1, "Kabalites (Poison)"), CONTROL)); c.metti(1, "Reavers", nome(c, t)); c.scoperta(1, nome(c, t));
-    for (auto& o : c.opz(1, "Reavers")) if (o.k == DESPOIL) c.fai(1, o); OK(c.g.s[0].mk[t] == 2); }
+    OK(!ha(c.opz(1, "Reavers"), DESPOIL)); OK(c.g.s[0].mk[t] == 2); }
 }
 REGOLA(sb_reliquie_parita, "Scenario book", "11 The drifting hulk: quando tutte le reliquie sono prese e nessuno è arrivato al traguardo, vince chi ne ha di più; a parità chi ha l’iniziativa", "Lo scenario book scrive «se ognuno ne ha 4, vince chi ha l’iniziativa».") {
   for (int init = 0; init < 2; init++) { Campo c(11, SM, NEC); c.presidio(); c.g.init = init; const std::vector<int> ob = obiettivi(c); int tot = 0; for (int t : ob) tot += c.g.pts(t); OK(tot == 8);
@@ -61,6 +62,9 @@ REGOLA(sb_evacuazione, "Scenario book", "9 Evacuation: dalla round 4, a fine rou
 REGOLA(sb_in_inferiorita, "Scenario book", "9 Outnumbered: l’attaccante prende un obiettivo anche con nemici sulla tessera, se ha più unità di loro (quelle in rotta o Fallen non contano)", "") {
   Campo c(9, SM, NEC); c.presidio(); const int t = obiettivi(c)[0]; c.g.s[1].mk[t] = 2; c.g.s[0].mk[t] = 1; c.metti(0, "Tactical Marines", nome(c, t)); c.metti(1, "Deathmarks", nome(c, t)); OK(!ha(c.opz(0, "Tactical (Assault)"), CONTROL));
   c.metti(0, "Assault Marines", nome(c, t)); OK(ha(c.opz(0, "Tactical (Assault)"), CONTROL)); const int l = c.metti(1, "Lychguard", nome(c, t)); OK(!ha(c.opz(0, "Tactical (Assault)"), CONTROL)); c.g.s[1].u[l].rout = 1; OK(ha(c.opz(0, "Tactical (Assault)"), CONTROL));
+  Campo e(9, NEC, SM); e.presidio(); const int x = obiettivi(e)[0]; e.g.s[1].mk[x] = 2; e.g.s[0].mk[x] = 1; e.g.s[0].u[e.U(0, "Deathmarks")] = Unit(); e.metti(0, "Lychguard", nome(e, x)); e.metti(1, "Tactical Marines", nome(e, x));
+  bool entrando = false; for (auto& o : e.opz(0, "Deathmarks")) entrando |= o.k == CONTROL && o.place == x; OK(entrando);      // 2 against 1 once it is there
+  e.metti(1, "Assault Marines", nome(e, x)); entrando = false; for (auto& o : e.opz(0, "Deathmarks")) entrando |= o.k == CONTROL && o.place == x; OK(!entrando);      // 2 against 2
 }
 REGOLA(sb_pad, "Scenario book", "9 Landing zone: finché il difensore controlla la Pad, le sue reclute possono entrare anche lì", "") {
   Campo c(9, SM, NEC); c.presidio(); const int pad = SC[c.g.sc].pad; c.g.s[1].u[c.U(1, "Deathmarks")] = Unit(); c.g.s[1].mk[pad] = 1; OK(!entra(c, 1, "Deathmarks").count(pad)); c.g.s[1].mk[pad] = 2; OK(entra(c, 1, "Deathmarks").count(pad));

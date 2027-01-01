@@ -1,4 +1,4 @@
-UNDAUNTED 40K - prototipo (giro 1)
+UNDAUNTED 40K - prototipo (giro 2: 15 scenari, 9 fazioni)
 Unofficial pitch prototype. File scritto con l'IA.
 
 CHE COSA SERVE
@@ -18,7 +18,7 @@ COME SI ACCENDE
 4. Si apre il browser sul tuo indirizzo, quello con "?chiave=": è solo tuo, non mandarlo.
 
 COME SI GIOCA
-- Da solo: "Nuova partita", "Il bot", "Crea la partita".
+- Da solo: "Nuova partita", scegli scenario e fazioni, "Il bot", "Crea la partita".
 - Con un amico: "Nuova partita", "Un amico", "Crea la partita". Nella schermata di attesa ci sono
   due link: uno per l'amico, uno per chi vuole guardare. Mandagli quelli.
 - Il pulsante "Link" sul tavolo li fa rivedere in qualsiasi momento (anche contro il bot).
@@ -30,6 +30,13 @@ COME SI GIOCA
 LE PARTITE
 Stanno nella cartella server/salvataggi, salvate a ogni passo: chiudendo e riaprendo si riprende
 da "Partite salvate". Finita una partita si scaricano la partita (JSON) e il racconto in italiano.
+
+SICUREZZA
+- Manda i due link solo a chi deve giocare o guardare: chi li ha entra in quella partita.
+- Chi ha il link non arriva ai file del computer. Non posso però garantirlo al cento per cento:
+  quando avete finito chiudi la finestra del programma.
+- Se Windows chiede di consentire l'accesso alla rete, puoi annullare: serve solo per giocare
+  sulla stessa rete Wi-Fi.
 
 PER SPEGNERE
 Chiudi la finestra del programma.

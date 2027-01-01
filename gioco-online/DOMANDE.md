@@ -42,10 +42,10 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 
 | Punto | Carta | Simulatore | Nel gioco online |
 |---|---|---|---|
-| T’au Broadsides (arma pesante, squadra B): dove partono | Lo scenario book li mette su HW | Il simulatore li mette sull’entrata della squadra B | Vale lo scenario book, solo nelle partite online. **Da correggere anche nel simulatore?** |
-| T’au Fireblade A e B: Guide | Guide 2 (A / B) e, con Warp, Guide 3 (A / B) | `mazzi_approvati.txt` riscrive la riga senza la lettera: Guide muove qualsiasi pedina T’au | Vale la carta: `motore/correzioni_dalle_carte.txt`, applicato dopo i mazzi approvati. I test del bilanciamento non lo usano. **Da correggere anche nel simulatore?** |
+| T’au Broadsides (arma pesante, squadra B): dove partono | Lo scenario book li mette su HW | Il simulatore li mette sull’entrata della squadra B | Vale lo scenario book. Corretto anche nel simulatore il 1° gennaio, in un’altra chat |
+| T’au Fireblade A e B: Guide | Guide 2 (A / B) e, con Warp, Guide 3 (A / B) | `mazzi_approvati.txt` riscrive la riga senza la lettera: Guide muove qualsiasi pedina T’au | Vale la carta: `motore/correzioni_dalle_carte.txt`, applicato dopo i mazzi approvati. Il simulatore ora lo fa con `carte_stampate.txt` |
 
-| Tyranids, Termagants e Hormagaunts, carta con Group Move, attacco e Control | Tre azioni | Il simulatore ha una quarta azione «Group Move 1» non stampata | Vale la carta: tolta nel gioco online. **Da correggere anche nel simulatore?** |
+| Tyranids, Termagants e Hormagaunts, carta con Group Move, attacco e Control | Tre azioni | Il simulatore ha una quarta azione «Group Move 1» non stampata | Vale la carta: tolta nel gioco online. Il simulatore ora lo fa con `carte_stampate.txt` |
 
 ## Dove il simulatore dava meno scelte della regola (online la persona ha la regola intera, il bot resta com’è)
 
@@ -57,7 +57,9 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 - Lead: viene con l’unità chi vuoi tu (tutte le combinazioni).
 - Inspire e Force con due carte: scegli tu quale ripetere per prima (il rulebook non fissa un ordine; il simulatore ne usa uno solo).
 
-## Corretto nel motore online per seguire il rulebook (il simulatore resta com’è)
+## Corretto nel motore online per seguire rulebook e scenario book
+
+Il 1° gennaio un’altra chat ha portato nel simulatore del Project sei di queste correzioni (armi pesanti su HW, Markerlight con Group Move, Drop Pod, Control sul Portal, Despoil, unità che entra in Evacuation) e le carte di Fireblade, Big Boss e Termagants: vedi `claude/BILANCIAMENTO_REGOLE_CORRETTE.md`. Le altre sono solo nel motore online.
 
 - Unità in rotta sulle mappe sfalsate: mai in avanti.
 - Ride Through: il bonus Together conta come per le cariche, e colpisce solo nelle tessere in cui è davvero entrata.
@@ -69,6 +71,10 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 - Group Move: il Markerlight si toglie a ogni pedina che si sposta.
 - Exarch con Wrath: delle due unità ispirate scegli tu quale ha il +1 (il simulatore lo dava sempre alla prima).
 - Wayseer e Haemonculus: la tessera di un’unità Control in rotta non vale, perché un’unità in rotta conta come fuori dal tabellone.
+- Chaos, riga «Its action gains 2 Favor» (Wrath): chi gioca può usarla anche se in mano non ha ancora un Dark Pact, che potrebbe pescare nello stesso turno (il simulatore la offre solo quando il Patto è già possibile). Prova: `favor_due`.
+- Drop Pod: le pedine nuove non entrano mai su un obiettivo, neanche se ci sta già una tua unità. Prova: `drop_pod`.
+- Despoil: non si offre su un obiettivo che non si può più riprendere (le reliquie, The bastion). Prova: `sb_reliquie`, `sb_bastione_presa`.
+- Outnumbered (scenario 9): conta anche l’unità che entra con quella carta. Prova: `sb_in_inferiorita`.
 
 ## Testi tuoi che non coincidono (nel gioco li mostro come sono, salvo il quick reference)
 
@@ -82,7 +88,6 @@ Qui finiscono i punti in cui le fonti non coincidono, le letture che il motore f
 
 ## Domande
 
-- Il contrasto Broadsides e Fireblade qui sopra: correggo anche il simulatore?
 - **Punti del difensore (The bastion).** La tabella del Control nel rulebook, e la tua scelta del 25 dicembre (`DUBBI_APERTI`, C11), dicono che il difensore non segna una tessera con un’unità nemica pronta o soppressa; la regola dei punti dello scenario book non ha questa condizione. Il gioco oggi segue lo scenario book. Quale vale?
 - **Flame.** Oggi rialza un’unità soppressa e sposta anche chi non si può spingere (Dreadnought, Helbrute, Carnifex, Sentinels, Broadsides). Il rulebook vieta solo spinta e tiro. È quello che vuoi?
 - **Ride Through e Pain.** Deve dare il punto Pain quando colpisce?

@@ -230,7 +230,7 @@ EXPORT("opzioni") const char* opzioni(int lato) {
       if (n) { j.k("colpi").arr(); for (int z = 0; z < n; z++) j.obj().k("lato").n(h[z].j).k("u").n(h[z].u >= GATE ? -1 : h[z].u).k("portale").b(h[z].u >= GATE).k("serve").n(h[z].tn).k("dadi").n(h[z].dice).k("p").d(Game::pHit(h[z].tn, h[z].dice, h[z].sides)).k("guardia").b(h[z].g).end(); j.enda(); }
       const vector<Via> w = o.pend && o.k == SKIP ? vector<Via>() : vie(lato, o);
       if (!w.empty()) { j.k("vie").arr(); for (auto& x : w) { j.obj().k("via").arr(); for (int z = 0; z < x.n; z++) j.n(x.p[z]); j.enda().k("mine").b(x.mine).k("overwatch").b(x.watch).k("portale").b(x.portale).end(); } j.enda(); }
-      if (o.k == LEAD) j.k("compagni").n(compagni(v, o));
+      if (o.k == LEAD) { j.k("compagni").n(compagni(v, o)); if (o.np) j.k("posti").n(std::max(0, RULES.tile_limit - P.g.crowd(lato, o.path[o.np - 1]) - 1)); }
       vector<std::pair<int, int>> c; int max = 0; const int rk = reclute(lato, o, c, max);
       if (rk) { j.k("reclute").obj().k("dove").t(rk == BOLSTER ? "scarti" : "mano").k("da").t(rk == REBIRTH ? "rimosse" : "riserva").k("max").n(max).k("carte").arr(); for (auto& p : c) j.arr().n(p.first).n(p.second).enda(); j.enda().end(); }
       j.end(); }

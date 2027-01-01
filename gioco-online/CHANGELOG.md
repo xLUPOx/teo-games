@@ -7,9 +7,12 @@
 - Carte e gioco controllati una per una; Termagants e Hormagaunts seguono la carta.
 - Corretti giocando: bottone «Offri» che si spostava, bottoni di troppo, casella scelta che sembrava toccabile, bottoni nascosti sotto la carta grande.
 - `REGOLE.md`: una riga per ogni regola del rulebook e dello scenario book, con la sua prova automatica.
-- Corrette dieci differenze dal rulebook nel motore online (elenco in `DOMANDE.md`), tra cui la scelta del +1 dell’Exarch.
+- Corrette quattordici differenze dal rulebook e dallo scenario book nel motore online (elenco in `DOMANDE.md`), tra cui la scelta del +1 dell’Exarch; le ultime tre: il Drop Pod non atterra mai su un obiettivo, niente Despoil su un obiettivo che non si riprende più, in Evacuation conta anche l’unità che entra.
 - Nel registro Inspire, Force, Markerlight, Oath, Poison, Dark Pact e Fighting Juice dicono il bersaglio giusto.
 - 200 partite a caso fatte coi clic della pagina: tutte finite, nessuna mossa rifiutata.
+- Sicurezza: un messaggio rotto non chiude più il programma; un secondo avvio dice che il gioco è già acceso.
+- Schermate: in preparazione si vedono tutte le carte; «Crea la partita» non copre più le fazioni; la scritta del round sta in alto; la finestra dei dadi non copre il bersaglio; con Lead non si spuntano più compagni di quanti ne stanno nella tessera.
+- Dadi: l’esito resta leggibile anche con «riduci movimento» attivo nel sistema (prima spariva subito), e il secondo clic di un doppio clic su «Tira i dadi» non finisce più sulla mappa (prova nuova `prove/tiro.mjs`).
 
 ## 0.1.0 · Giro 1: il prototipo
 - Partita online tra due giocatori con link per amico e spettatore, o contro il bot; Space Marines e Necrons, scenari 1, 2 e 4.

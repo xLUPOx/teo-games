@@ -65,6 +65,8 @@ function comando(x, r) {
     while (m.reclute.length < x.reclute.max && libere.length) m.reclute.push(libere.splice(Math.floor(r() * libere.length), 1)[0]);
   }
   if (x.vie && r() < 0.5) m.via = x.vie[Math.floor(r() * x.vie.length)].via;
-  if (x.compagni) m.compagni = [...Array(32).keys()].filter((u) => (x.compagni >>> u & 1) && r() < 0.6).reduce((t, u) => t + 2 ** u, 0);
+  // as on the page: no more companions than the tile has room for
+  let posti = x.posti ?? 32;
+  if (x.compagni) m.compagni = [...Array(32).keys()].filter((u) => (x.compagni >>> u & 1) && r() < 0.6 && posti-- > 0).reduce((t, u) => t + 2 ** u, 0);
   return m;
 }

@@ -17,6 +17,12 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 
 /* new game */
 .g-crea { max-width: 94rem; }
+.g-crea .g-testata { margin: .2rem 0 .8rem; }
+.g-crea .g-testata .g-titolo { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.g-crea .g-opzioni .g-gruppo { margin: .45rem 0; }
+.g-crea .g-opzioni .g-scelta-b { font-size: .85rem; padding: .2rem .5rem; gap: .35rem; }
+.g-crea .g-opzioni .g-emblema-b svg { width: 1.4rem; height: 1.4rem; }
+.g-affianco { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .g-crea-corpo { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 20rem; gap: 1.2rem; align-items: start; }
 .g-scenari-lista { display: flex; flex-direction: column; gap: .4rem; max-height: 72vh; overflow: auto; padding: .6rem .2rem; }
 .g-voce-scenario { display: flex; gap: .6rem; align-items: center; text-align: left; font: inherit; color: inherit; background: var(--g-riquadro); border: 1.5px solid var(--g-bordo); border-radius: var(--g-raggio-piccolo); padding: .45rem .6rem; cursor: pointer; }
@@ -29,7 +35,7 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-racconto { font-style: italic; }
 .g-obiettivi-anteprima { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; }
 .g-obiettivi-anteprima p { margin: 0; }
-.g-crea-via { position: sticky; bottom: .6rem; z-index: 5; }
+.g-crea-piede { position: sticky; bottom: 0; z-index: 5; display: grid; padding: .5rem 0 .6rem; background: var(--g-carta); box-shadow: 0 -.6rem .6rem -.5rem rgba(20, 16, 10, .35); }
 .g-gruppo { border: 0; padding: 0; margin: .7rem 0; min-width: 0; }
 .g-gruppo > div { display: flex; flex-wrap: wrap; gap: .4rem; }
 .g-scelta-b { display: flex; align-items: center; gap: .45rem; font: 600 .95rem var(--g-font-testo); color: var(--g-inchiostro); background: var(--g-riquadro); border: 1.5px solid var(--g-bordo); border-radius: var(--g-raggio-piccolo); padding: .4rem .65rem; cursor: pointer; text-align: left; }
@@ -53,8 +59,8 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-invito-riga { display: grid; grid-template-columns: 10rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; margin: .5rem 0; }
 .g-attesa > .g-bottone, .g-salvate-schermata > .g-bottone { margin-top: 1rem; }
 .g-prep-corpo { text-align: center; }
-.g-scelta-carte { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: center; margin: 1.2rem 0; }
-.g-carta-scelta { width: min(16rem, 80vw); background: none; border: 0; padding: 0; cursor: pointer; border-radius: 1rem; transition: transform var(--g-t-medio), box-shadow var(--g-t-breve); }
+.g-scelta-carte { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin: 1.2rem 0; }
+.g-carta-scelta { width: min(13rem, 44vw); background: none; border: 0; padding: 0; cursor: pointer; border-radius: 1rem; transition: transform var(--g-t-medio), box-shadow var(--g-t-breve); }
 .g-carta-scelta:hover, .g-carta-scelta:focus-visible { transform: translateY(-.5rem); box-shadow: 0 0 0 4px var(--g-valido); }
 .g-prep-mappa { height: 62vh; }
 .g-scelta-caselle { display: flex; gap: .8rem; justify-content: center; }
@@ -185,6 +191,7 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 
 /* dice */
 .g-sopra-mappa { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; padding-bottom: .5rem; z-index: 4; }
+.g-sopra-mappa.g-in-alto { align-items: flex-start; padding: .5rem 0 0; }
 .g-tiro { pointer-events: auto; text-align: center; background: var(--g-carta-chiara); box-shadow: var(--g-ombra-alta); min-width: 16rem; max-width: 96%; animation: g-sali var(--g-t-medio); }
 .g-tiro p { margin: .1rem 0; }
 .g-tiro-cosa { font-weight: 700; }
@@ -199,7 +206,7 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-mancato { color: var(--g-inchiostro-tenue); }
 
 /* between two views */
-.g-striscia { position: absolute; left: 0; right: 0; top: 36%; z-index: 6; text-align: center; background: var(--g-banda-2); color: var(--g-banda-testo); padding: .5rem; font-size: clamp(1.6rem, 4vw, 2.6rem); text-transform: uppercase; box-shadow: var(--g-ombra-alta); animation: g-striscia 1.4s both; pointer-events: none; }
+.g-striscia { position: absolute; left: 0; right: 0; top: 0; z-index: 6; text-align: center; background: var(--g-banda-2); color: var(--g-banda-testo); padding: .3rem; font-size: clamp(1.3rem, 2.4vw, 1.9rem); text-transform: uppercase; box-shadow: var(--g-ombra-alta); animation: g-striscia 1.4s both; pointer-events: none; }
 .g-striscia-turno { background: var(--g-banda); }
 @keyframes g-striscia { 0% { opacity: 0; transform: scaleY(.2); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .g-velo-leggero { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; background: rgba(20, 16, 10, .45); cursor: pointer; animation: g-sali var(--g-t-medio); }
@@ -335,7 +342,7 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
   .g-carta-mano.g-giocabile, .g-carta-mano.g-giocabile:hover { transform: translateY(-.3rem); }
   .g-carta-mano.g-scelta, .g-carta-mano.g-alzata { transform: translateY(-.6rem); }
   .g-tiro { min-width: 0; width: 94%; }
-  .g-striscia { font-size: 1.5rem; }
+  .g-striscia { font-size: 1.3rem; }
 }
 
 /* the close button of the windows, at the right of the band */

@@ -107,7 +107,7 @@ export function perche(nome, azione, { pedina, fuori }) {
   if (ATTACCO_PEDINA.includes(nome)) return (nome === 'Melee Attack' ? 'Nessun nemico nella stessa casella.' : 'Nessun nemico a tiro: troppo lontano, non in vista, o in rotta.') + portata;
   if (ATTACCO_CASELLA.includes(nome)) return 'Nessuna casella con un nemico da colpire.' + portata;
   if (CARICA.includes(nome) || nome === 'Assault') return 'Nessun nemico raggiungibile con un passo.';
-  if (nome === 'Control') return fuori ? 'La pedina non è sul tabellone.' : 'La casella è già tua, o non l’hai ancora scoperta.';
+  if (nome === 'Control') return fuori ? 'La pedina non è sul tabellone.' : 'La casella è già tua o non l’hai scoperta, c’è un nemico, oppure quell’obiettivo non si riprende più.';
   if (nome === 'Bolster' || nome === 'Support') return 'Nella riserva non ci sono carte da prendere.';
   if (nome === 'Command') return 'Non ci sono carte da pescare.';
   if (nome === 'Inspire' || nome === 'Force') return 'Non hai ancora giocato in questo turno una carta che si possa ripetere.';
@@ -124,7 +124,7 @@ export function perche(nome, azione, { pedina, fuori }) {
   if (nome === 'WAAAGH!' || nome === 'Torment') return 'Non hai abbastanza segnalini.';
   if (nome === 'Trench') return 'Qui non si può scavare una trincea.';
   if (nome === 'Order') return 'Nessuna unità in Vox può agire.';
-  if (nome === 'Despoil') return 'C’è ancora un nemico, o non c’è un suo segnalino da rovinare.';
+  if (nome === 'Despoil') return 'C’è ancora un nemico, non c’è un suo segnalino, oppure quell’obiettivo non si riprende più.';
   return 'Ora questa azione non è possibile.';
 }
 
