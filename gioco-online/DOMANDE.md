@@ -122,6 +122,15 @@ Il 1° gennaio un’altra chat ha portato nel simulatore del Project sei di ques
 - **Nomi.** «Bot facile», «Bot normale», «Bot difficile»; di partenza è normale.
 - **Per i tuoi numeri di bilanciamento.** Il bot del simulatore, nel pensare, usa la divisione vera fra mano e mazzo dell’avversario. Succede di rado che cambi mossa (59 volte su circa 14.700 prove). Online l’ho nascosta; il simulatore è com’era, e non ho misurato se i risultati si spostano.
 
+## Giro 7: scelte prese senza chiedere
+
+- **Che cosa si rivede.** Solo partite finite (prima le mani sono segrete), viste come le vede chi guarda: tutte e due le mani. Chi le può rivedere: chi ha avviato il gioco (da «Partite salvate»), chi era alla partita (dalla finestra di fine) e chiunque abbia il file scaricato.
+- **Un passo** è una mossa, una risposta a una domanda del gioco, un tiro di dadi o una scelta di preparazione. Le mosse annullate non compaiono.
+- **Velocità da sola.** Un passo ogni secondo circa; quando si scoprono le carte dell’iniziativa aspetta che spariscano.
+- **Riepilogo dei moduli** è il bottone «Riepilogo di tutte»: le risposte di tutte le partite raccolte per domanda, più chi ha vinto per lato, fazione, scenario e livello del bot. Conta solo le partite finite; i moduli anche di quelle a metà.
+- **Rapporto e riepilogo** si scaricano come testo semplice (.txt), in italiano.
+- **Nella versione artifact** le partite stanno nel browser di quel dispositivo: per portarle altrove c’è il file JSON.
+
 ## Domande
 
 - **La tua pagina delle carte** nel glossario dice ancora che il Bolster 4 dei generali prende fino a 4 carte Troop oppure 1 Leader. Rulebook e gioco ora dicono «in qualunque misto». **Vuoi che aggiorni la frase nella tua pagina?**

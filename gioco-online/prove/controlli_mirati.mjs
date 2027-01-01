@@ -26,6 +26,7 @@ function cartaDi(p, v, io, k) {
   return (ascesa ? fz.nere?.[k] : null) ?? c;
 }
 const inCampo = (v, k) => v.stato.lati[k.lato].pedine.some((pd) => pd.u === k.u);
+const bit = (x) => (x >>> 0).toString(2).split('1').length - 1;
 
 /** Every entry of every card in hand, as the dock offers it: { k, def, azione, cand, clic }, with the clicks that open it. */
 function* voci(p, v, io) {
@@ -134,6 +135,40 @@ const CASI = [
       for (const x of voci(p, v, io)) if (x.k === carte[1]) return { k: x.k, prima: carte[0], nome: x.nome, clic: x.clic };
       return null;
     } },
+  // found by prove/contro_bot.mjs (Astra Militarum, scenario 12): a group move into a tile with room for fewer pieces than could come
+  { nome: 'compagni con la tessera piena: accese solo le pedine che ci stanno', fazione: 'AM', nemica: 'ORK', tante: 600,
+    cerca(p, v, io) {
+      const o = v.opzioni.opz.find((x) => x.nome === 'Lead' && !x.su && x.posti >= 1 && bit(x.compagni) > x.posti && v.stato.lati[io].mano.includes(x.carta));
+      if (!o) return null;
+      for (const x of voci(p, v, io)) if (x.k === o.carta && x.nome === 'Lead' && !x.azione.su) return { k: x.k, nome: x.nome, clic: x.clic, casella: o.via.at(-1), compagni: o.compagni, posti: o.posti };
+      return null;
+    },
+    // the group is chosen by hand: at every moment a lit piece can be touched, and a piece left out says why
+    async intanto(io, pagina, piano) {
+      const centro = async (s) => { const b = await pagina.locator(s).first().boundingBox(); await pagina.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await pagina.waitForTimeout(80); };
+      if (await pagina.locator(`.g-mappa .g-casella.g-valida[data-t="${piano.casella}"]`).count()) await centro(`.g-mappa .g-casella[data-t="${piano.casella}"]`);
+      await pagina.locator('.g-dock [data-x="muovi"]').waitFor();
+      const lette = (classe) => pagina.locator(`.g-mappa .g-pezzo.${classe}`).evaluateAll((l) => l.map((e) => e.dataset.pezzo));
+      const tocca = (chiave) => centro(`.g-mappa .g-pezzo[data-pezzo="${chiave}"]`);
+      const tutte = [...Array(32).keys()].filter((u) => (piano.compagni >>> u) & 1).map((u) => `${io}:${u}`);
+      const prima = await lette('g-attore');
+      if (prima.length !== tutte.length) return `all’inizio sono accese ${prima.length} pedine su ${tutte.length}`;
+      for (let n = 0; n < piano.posti; n++) await tocca((await lette('g-attore'))[0]);
+      const rimaste = await lette('g-attore');
+      if (rimaste.length) return `con la tessera piena restano accese ${rimaste}`;
+      const nota = await pagina.locator('.g-dock .g-nota').innerText();
+      if (!nota.includes('La tessera è piena')) return `la nota non dice che la tessera è piena: ${nota}`;
+      const scelte = await lette('g-scelto'), fuori = tutte.find((k) => !scelte.includes(k));
+      await tocca(fuori);
+      const detto = await avviso(pagina);
+      if (!detto?.includes('piena')) return `toccare una pedina spenta non dice perché: ${detto}`;
+      await pagina.waitForTimeout(3400);      // the message goes by itself
+      await tocca(scelte[0]);
+      if (!(await lette('g-attore')).includes(fuori)) return 'tolta una scelta, le altre non si riaccendono';
+      await tocca(fuori);
+      await pagina.locator('.g-dock [data-x="muovi"]').click();
+      return null;
+    } },
 ];
 
 async function posizione(caso) {
@@ -219,6 +254,7 @@ for (const [i, caso] of scelti.entries()) {
       const a = await avviso(pagina);
       if (a) throw new Error(`rifiutato: ${a}`);
     }
+    if (caso.intanto) { const male = await caso.intanto(io, pagina, piano); if (male) throw new Error(male); }
     // what is left (a path, a target, recruits) is clicked like in the random games, until the server takes the move
     for (let j = 0; j < 30 && await pagina.evaluate(() => window.g.vista().seq) === seq; j++) {
       const a = await avviso(pagina);

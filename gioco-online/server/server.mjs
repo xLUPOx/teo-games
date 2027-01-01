@@ -15,11 +15,13 @@ import { WebSocketServer } from 'ws';
 import { caricaMotore } from '../motore/motore.mjs';
 import { Partita, VERSIONE, NOME_GIOCO, PRONTI, SIGLE, NOMI_FAZIONI, MAPPA_DI_SCENARIO } from './partite.mjs';
 import { racconto } from './racconto.mjs';
+import { riassunto } from './rivista.mjs';
 import { apriTunnel } from './tunnel.mjs';
 
 const RADICE = fileURLToPath(new URL('..', import.meta.url));
 const TIPI = { '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 const DEL_MOTORE = ['motore.mjs', 'motore.wasm', 'mazzi_approvati.txt', 'correzioni_dalle_carte.txt'];
+const COMUNI = ['partite.mjs', 'rivista.mjs'];     // of the program, used by the page too: to go through a finished game
 
 export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 'salvataggi'), silenzioso = false, seme = null } = {}) {
   mkdirSync(salvataggi, { recursive: true });
@@ -142,7 +144,7 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
         if (!/^partita-[\w-]+\.json$/.test(f)) continue;
         try {
           const d = JSON.parse(readFileSync(join(salvataggi, f), 'utf8'));
-          voci.push({ scenario: d.scenario, fase: d.fase, contro: d.contro, creata: d.creata, posti: d.posti.map((x) => ({ nome: x.nome, fazione: x.fazione })), round: d.registro.at(-1)?.r ?? 0, codice: d.codici[d.ospite], inviti: invitiDi(d) });
+          voci.push({ scenario: d.scenario, fase: d.fase, contro: d.contro, livello: d.livello, ospite: d.ospite, creata: d.creata, posti: d.posti.map((x) => ({ nome: x.nome, fazione: x.fazione })), round: d.registro.at(-1)?.r ?? 0, riassunto: riassunto(d), moduli: d.moduli ?? [], codice: d.codici[d.ospite], inviti: invitiDi(d) });
         } catch { /* a broken file does not hide the others */ }
       }
       voci.sort((a, b) => b.creata.localeCompare(a.creata));
@@ -223,6 +225,7 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
     if (p === '/stile') p = '/stile.html';
     if (p.startsWith('/font/')) return /^\/font\/(saira-stencil-one|zilla-slab)\/files\/[\w-]+\.woff2$/.test(p) ? file(res, p.slice(5), join(RADICE, 'node_modules', '@fontsource')) : file(res, '/-', RADICE);
     if (p.startsWith('/motore/')) return DEL_MOTORE.includes(p.slice(8)) ? file(res, p.slice(7), join(RADICE, 'motore')) : file(res, '/-', RADICE);
+    if (p.startsWith('/comune/')) return COMUNI.includes(p.slice(8)) ? file(res, p.slice(7), join(RADICE, 'server')) : file(res, '/-', RADICE);
     return file(res, normalize(p), join(RADICE, 'pagina'));
   }
 

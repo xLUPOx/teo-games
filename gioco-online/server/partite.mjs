@@ -3,7 +3,7 @@
 // The game is the seed plus the list of choices; replaying them on a fresh engine gives the same state.
 // A viewer never receives the other player's hand: everything sent comes from stato(chi) of the engine.
 
-export const VERSIONE = '0.6.0';
+export const VERSIONE = '0.7.0';
 export const NOME_GIOCO = 'Undaunted 40K';
 
 export const SIGLE = ['SM', 'ORK', 'NEC', 'DRU', 'TAU', 'CHA', 'AEL', 'TYR', 'AM'];
@@ -34,6 +34,8 @@ export function leggiMossa(record) {
 
 const casuale = () => crypto.getRandomValues(new Uint32Array(1))[0] & 0x7fffffff;
 const errore = (testo) => ({ errore: testo });
+/** «2», «2 e 4», «2, 4 e 9». */
+const elenca = (v) => (v.length < 2 ? v.join('') : `${v.slice(0, -1).join(', ')} e ${v.at(-1)}`);
 
 export class Partita {
   /** motore: a fresh copy of the engine; mazzi: the approved decks as text; dati: the saved record. */
@@ -216,7 +218,7 @@ export class Partita {
       void q;
     } else if (ev.t === 'dado') {
       const bersaglio = ev.u >= 0 ? this.nomeUnita(ev.lato, ev.u, quadro) : 'il Portal';
-      this.scrivi(`${this.chi(ev.chi)} tira per ${COSE[ev.cosa] ?? ev.cosa} su ${bersaglio}: serve ${Math.min(ev.serve, 10)}, esce ${ev.valori.join(' ')} → ${ev.colpito ? 'colpito' : 'mancato'}`, ev.chi, ev.colpito ? 'colpito' : 'mancato');
+      this.scrivi(`${this.chi(ev.chi)} tira per ${COSE[ev.cosa] ?? ev.cosa} su ${bersaglio}: serve ${Math.min(ev.serve, 10)}, esce ${elenca(ev.valori)} → ${ev.colpito ? 'colpito' : 'mancato'}`, ev.chi, ev.colpito ? 'colpito' : 'mancato');
     } else if (ev.t === 'persa') {
       this.scrivi(`${this.chi(ev.lato)} perde una carta ${this.nomeCarta(ev.lato, ev.carta)} (${ZONE[ev.zona] ?? ''})`, ev.lato, 'persa');
     } else if (ev.t === 'nota' && ev.x.startsWith('die|')) {
@@ -277,8 +279,15 @@ export class Partita {
     this.registraEvento(ev, prima);
     u.loggati = u.dadi[u.pos] + 1;
     u.pos++;
-    if (d.sospesa) { d.sospesa.visti = u.pos; d.sospesa.loggati = u.loggati; } else d.tiriVisti = u.pos;
+    if (!d.sospesa) d.tiriVisti = u.pos;
     this.rilascia(prima);
+    this.segnaSospesa();
+  }
+  // a move that waits for an answer remembers what has already been shown and written: when the answer comes the
+  // move is played again from the start, and nothing must be written twice
+  segnaSospesa() {
+    const s = this.d.sospesa, u = this.ultimo;
+    if (s) { s.visti = u.pos; s.loggati = u.loggati; }
   }
 
   // ---------------------------------------------------------------- one step
@@ -307,6 +316,7 @@ export class Partita {
       d.annullabili = annullabile ? { lato, n: (d.annullabili.lato === lato ? d.annullabili.n : 0) + 1 } : { lato: -1, n: 0 };
     }
     this.rilascia(prima);
+    this.segnaSospesa();
     return {};
   }
 

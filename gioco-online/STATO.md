@@ -436,3 +436,27 @@ Telefoni veri su reti vere, `avvia.bat` / `avvia.command`, il link pubblico da f
 ### Consegnato a fine giro 6
 - Zip `undaunted40k.zip` (821 KB): dalla copia scompattata una partita intera contro il bot difficile (97 clic, 7 round, finita, nessun errore); `avvia.sh` da lì si accende e qui dice che il link pubblico non si apre (rete chiusa).
 - Artifact «Undaunted 40K» aggiornato, versione `1798806272-be47`. Provato nel visore vero: il secondo filo del bot parte (16 risposte, nessun errore, nessun blocco della pagina oltre 150 ms).
+
+## Giro 7 · Memoria · FATTO (1 gennaio, versione 0.7.0)
+- FATTO `server/rivista.mjs` (legge una partita finita, la rigioca passo per passo, numeri, rapporto, riepilogo) e `pagina/memoria.js` (rivedere, rapporto, riepilogo, da un file).
+- FATTO `prove/rivista.mjs`: 24 partite, 4741 passi, 130 mosse annullate, 0 guasti (cronaca identica riga per riga).
+- FATTO difetto vero in `server/partite.mjs`: la riga «perde una carta» scritta due volte quando seguiva una domanda (senza la correzione la prova nuova non passa: partita 7, mossa 63).
+- FATTO difetto vero in `pagina/tavolo.js`, trovato dalla prova contro il bot (AM, scenario 12): spostando un gruppo in una tessera piena restavano accese pedine che non ci stavano. Nuovo caso in `prove/controlli_mirati.mjs` (senza correzione: restano accese 0:9).
+- FATTO contrasti delle schermate nuove in chiaro, scuro e daltonici (`prove/bellezza.mjs - memoria`: 16/16), foto guardate su PC e telefono.
+- FATTO artifact «Undaunted 40K» aggiornato alla 0.7.0 e provato nel visore vero: la partita d’esempio si apre, avanza, mostra il rapporto, si scarica, si chiude; nessun errore.
+- FATTO tutte le prove: 51 gruppi. Passano tutti; 4 durano più di un minuto (`gioca_in_tre 4` 80 s, `giro3 mouse` circa 70 s, `giro3 rifiuti` 246 s, `rotture riavvio` 111 s: partite intere, non si dividono senza controllare meno).
+- La prova di velocità dei clic (`giro3 mouse`) in un giro ha segnato 102 ms contro il limite di 100; rilanciata tre volte da sola: 84, 89, 85 ms. Non cambiata.
+- FATTO partita intera in tre finestre e contro il bot (prove `gioca_in_tre` e `contro_bot`, foto guardate).
+
+### Dieci cose brutte o scomode viste in questo giro
+1. Gruppo in una tessera piena: pedine accese che non ci potevano entrare. Corretto.
+2. Cronaca con «perde una carta» due volte. Corretto.
+3. Revisione: scorrendo in fretta si accavallavano striscia del round, iniziativa e carta giocata. Corretto.
+4. Telefono piccolo: il menu dei round diceva «Roun» e la ✕ era deformata. Corretto.
+5. Telefono: la tabella «Scenari» del riepilogo tagliata a destra. Corretto (colonne strette, intestazioni corte).
+6. Telefono: «nessuna carta in mano» su tre righe in cima. Corretto («mano vuota»).
+7. Tiro con due dadi scritto «esce 2 4». Corretto («esce 2 e 4»).
+8. Testo da copiare con le colonne storte. Corretto (lettere di larghezza uguale).
+9. Daltonici, chiaro: «Colpito!» appena sotto 4,5 a 1 con la deuteranopia. Corretto.
+10. Elenco delle partite schiacciato a sinistra con una partita sola. Corretto (al centro).
+- Non cambiato: nella revisione, a mani vuote, resta spazio sotto la barra: è il posto della mano del tavolo vero, e toglierlo farebbe saltare la mappa a ogni round.

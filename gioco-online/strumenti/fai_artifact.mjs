@@ -25,6 +25,13 @@ copia('motore/motore.mjs', 'motore.js');
 for (const f of ['motore.wasm', 'mazzi_approvati.txt', 'correzioni_dalle_carte.txt']) copia('motore/' + f, f);
 scrivi('partite.js', leggi('server/partite.mjs'));
 scrivi('racconto.js', cambia(leggi('server/racconto.mjs'), "'./partite.mjs'", "'./partite.js'", 'racconto.mjs'));
+scrivi('rivista.js', cambia(leggi('server/rivista.mjs'), "'./partite.mjs'", "'./partite.js'", 'rivista.mjs'));
+// going through a finished game: the same modules, found beside the page
+let memoria = leggi('pagina/memoria.js');
+memoria = cambia(memoria, "'/comune/rivista.mjs'", "'./rivista.js'", 'memoria.js');
+memoria = cambia(memoria, "'/motore/motore.mjs'", "'./motore.js'", 'memoria.js');
+memoria = cambia(memoria, "new URL('/motore/' + f, import.meta.url)", "new URL('./' + f, import.meta.url)", 'memoria.js');
+scrivi('memoria.js', memoria);
 // the fonts, beside the page
 const css = leggi('pagina/font.css').replace(/url\(\/font\/([^)]+)\)/g, (_, f) => { const nome = f.split('/').at(-1); copia('node_modules/@fontsource/' + f, 'font/' + nome); return `url(font/${nome})`; });
 scrivi('font.css', css);

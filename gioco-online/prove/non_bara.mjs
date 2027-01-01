@@ -2,11 +2,11 @@
 // are dealt again several times (same cards, split differently) and the bot, asked again from the same state of its own, must give
 // the same move. The games are set up as the server sets them up (one side is a person, whose moves here another bot makes and who
 // answers every question with the default). Every faction and scenario, every level, in the offer for initiative and in the turn.
-// node prove/non_bara.mjs [games=27] [deals=8]
+// node prove/non_bara.mjs [games=27] [deals=8] [first game=0]   (a part of the games, to keep each run short)
 import { readFileSync } from 'fs';
 import { caricaMotore, FAZIONI, SCENARI } from '../motore/motore.mjs';
 const qui = (p) => new URL(p, import.meta.url);
-const [PARTITE = 27, VOLTE = 8] = process.argv.slice(2).map(Number);
+const [PARTITE = 27, VOLTE = 8, DA = 0] = process.argv.slice(2).map(Number);
 const mazzi = readFileSync(qui('../motore/mazzi_approvati.txt'), 'utf8');
 const m = await caricaMotore(readFileSync(qui('../motore/motore.wasm')));
 const TIPI = ['perdita', 'guardia', 'casella', 'fiammata', 'ascensione', 'evacuazione', 'bombardamento', 'variante', 'entrata', 'gruppo', 'esarca'];
@@ -34,7 +34,7 @@ function scegli(lato, mossa) {
 
 const conta = [0, 1, 2].map(() => ({ prove: 0, cambiate: 0, diverse: 0, puntate: 0, mosse: 0 }));
 let partite = 0;
-for (let k = 0; k < PARTITE; k++) {
+for (let k = DA; k < PARTITE; k++) {
   const livello = k % 3, lato = k % 2, f0 = k % 9, f1 = (k * 4 + 1) % 9, mappa = (k * 4) % 15, seme = 9000 + k;
   nuova(seme, mappa, f0, f1, 1 - lato);
   const c = conta[livello];
@@ -66,5 +66,5 @@ for (const [l, c] of conta.entries()) {
   diverse += c.diverse;
   console.log(`livello ${['facile', 'normale', 'difficile'][l]}: ${c.puntate} offerte e ${c.mosse} mosse provate, ${c.prove} rimescolate (${c.cambiate} con una mano diversa), ${c.diverse} risposte diverse`);
 }
-console.log(`partite ${partite}/${PARTITE}: ${diverse ? 'IL BOT CAMBIA MOSSA CON LE CARTE NASCOSTE' : 'le carte nascoste non cambiano la mossa'}`);
-process.exit(diverse || partite < PARTITE ? 1 : 0);
+console.log(`partite ${partite}/${PARTITE - DA}: ${diverse ? 'IL BOT CAMBIA MOSSA CON LE CARTE NASCOSTE' : 'le carte nascoste non cambiano la mossa'}`);
+process.exit(diverse || partite < PARTITE - DA ? 1 : 0);

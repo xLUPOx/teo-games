@@ -91,6 +91,23 @@ if (salvati[0]) {
   const rigiocata = new Partita(await caricaMotore(readFileSync(join(RADICE, 'motore', 'motore.wasm'))), mazzi, d);
   controlla(JSON.stringify(rigiocata.vista(d.ospite).stato) === JSON.stringify(fine.stato), 'la partita scaricata, rigiocata qui, finisce uguale');
 }
+// going through the finished game, and its report, here too (the same engine, no program behind)
+await p.locator('.g-finestra-fine').getByRole('button', { name: 'Rivedi la partita' }).click();
+await p.locator('.g-rivista').waitFor();
+for (let i = 0; i < 5; i++) await p.locator('.g-rivista [data-x="avanti"]').click();
+controlla((await p.locator('.g-rivista-passo').textContent()).startsWith('6 di '), 'si rivede passo per passo');
+await p.locator('.g-rivista [data-x="fine"]').click();
+controlla((await p.locator('.g-rivista-cosa').textContent()).includes('Fine della partita'), 'e fino in fondo');
+await scatta(p, 'a-3b-rivedi');
+await p.getByRole('button', { name: 'Rapporto' }).click();
+await p.locator('.g-rapporto').waitFor();
+await p.getByRole('button', { name: 'Scarica il rapporto' }).click();
+await p.waitForTimeout(300);
+const rapporto = (await p.evaluate(() => window.__salvati)).at(-1);
+controlla(/rapporto.*\.txt$/.test(rapporto.filename) && rapporto.data.includes('Rapporto di sessione'), 'il rapporto si scarica: ' + rapporto.filename);
+await p.keyboard.press('Escape');
+await p.locator('.g-rivista [data-x="chiudi"]').click();
+await p.locator('.g-finestra-fine').waitFor();
 // the list of saved games, and a game left half way
 await p.reload();
 await p.locator('.g-tavolo').waitFor();
@@ -107,6 +124,11 @@ await p.locator('.g-salvata').nth(1).waitFor();
 const voci = await p.locator('.g-salvata').allInnerTexts();
 controlla(voci.length === 2 && voci[0].includes('in corso') && voci[1].includes('finita') && !voci.join().includes('Link'), 'partite salvate: quella a metà e quella finita, senza link da mandare');
 await scatta(p, 'a-4-salvate');
+controlla(await p.locator('.g-salvata', { hasText: 'finita' }).getByRole('button', { name: 'Rivedi' }).count() === 1, 'la partita finita si può rivedere dall’elenco');
+await p.getByRole('button', { name: 'Riepilogo di tutte' }).click();
+await p.locator('.g-rapporto').waitFor();
+controlla((await p.locator('.g-rapporto').textContent()).includes('2 partite salvate, 1 finita'), 'il riepilogo le conta');
+await p.keyboard.press('Escape');
 await p.locator('.g-salvata').first().getByRole('button', { name: 'Riprendi' }).click();
 await p.locator('.g-tavolo').waitFor();
 await p.getByRole('button', { name: 'Regolamento' }).click();

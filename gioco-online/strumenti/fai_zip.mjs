@@ -14,7 +14,7 @@ const dentro = join(lavoro, 'undaunted40k');
 const copia = (da, filtro) => { const a = join(dentro, da); mkdirSync(dirname(a), { recursive: true }); cpSync(join(RADICE, da), a, { recursive: true, filter: filtro }); };
 
 for (const f of ['motore/motore.mjs', 'motore/motore.wasm', 'motore/mazzi_approvati.txt', 'motore/correzioni_dalle_carte.txt']) copia(f);
-for (const f of ['server/server.mjs', 'server/partite.mjs', 'server/racconto.mjs', 'server/tunnel.mjs']) copia(f);
+for (const f of ['server/server.mjs', 'server/partite.mjs', 'server/racconto.mjs', 'server/rivista.mjs', 'server/tunnel.mjs']) copia(f);
 copia('pagina');
 for (const f of ['LEGGIMI.txt', 'avvia.bat', 'avvia.sh', 'avvia.command']) copia(f);
 for (const f of ['avvia.sh', 'avvia.command']) chmodSync(join(dentro, f), 0o755);

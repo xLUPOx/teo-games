@@ -1,5 +1,20 @@
 # Modifiche
 
+## 0.7.0 · Giro 7: memoria
+- **Rivedi.** Una partita finita si rivede passo per passo, come la vede chi guarda (tutte e due le mani): avanti, indietro, all’inizio, alla fine, la barra, un round, o da sola; anche coi tasti freccia e la barra spaziatrice. Si apre da «Partite salvate», dalla finestra di fine partita o da un file scaricato prima («Rivedi una partita da un file»).
+- **Partite salvate.** Di ogni partita finita si legge chi ha vinto, a che round, quanto è durata e quanti moduli ha.
+- **Rapporto.** I numeri di una partita (punti, iniziativa, azioni, tiri e quanti a segno contro quanti attesi, carte perse, Fate Die, punti a fine di ogni round, unità) e le risposte dei moduli; si scarica come testo.
+- **Riepilogo di tutte.** Chi ha vinto, fazioni, scenari, livelli del bot e tutte le risposte dei moduli, raccolte per domanda; si scarica come testo. Sono numeri da leggere: il bilanciamento non è cambiato.
+- Corretto: quando il gioco faceva una domanda subito dopo una perdita, la cronaca scriveva due volte «perde una carta».
+- Il modulo di fine partita non perde quello che hai scritto se chiudi la finestra per guardare il rapporto o rivedere la partita.
+- Corretto: muovendo un gruppo verso una tessera quasi piena restavano accese anche le pedine che non ci potevano più entrare; ora, quando la tessera è piena, restano accese solo quelle già scelte e sotto la mappa si legge quanti posti restano.
+- Sul telefono il riepilogo si legge intero (le colonne si stringono); la mano vuota dell’avversario si scrive «mano vuota» e non va più su tre righe.
+- Un tiro con più dadi si legge «esce 2 e 4» invece di «esce 2 4».
+- Mentre i dadi rotolano non resta più scritto «Tira Bot normale…» sopra il risultato.
+- In chiaro con i colori per daltonici la scritta «Colpito!» è un po’ più scura, per leggerla meglio.
+- Il testo da copiare (versione nel browser) tiene le colonne allineate; su uno schermo basso la barra della revisione sta su una riga sola; con una o due partite salvate l’elenco sta al centro.
+- Prove nuove: `prove/rivista.mjs` (partite intere rigiocate passo per passo, cronaca identica riga per riga) e `prove/memoria.mjs` (le schermate, su PC e telefono). `prove/bellezza.mjs` controlla i contrasti anche di queste schermate e si lancia a parti (`tessere`, `pagine`, `tavolo`, `memoria`, anche un tema per volta); `prove/controlli_mirati.mjs` ha il caso della tessera piena.
+
 ## 0.6.0 · Giro 6: il bot a tre livelli
 - Contro il bot, in «Nuova partita» si sceglie quanto è bravo: **Facile**, **Normale** (di partenza) o **Difficile**.
 - Facile: offre per l’iniziativa come il normale, ma in turno guarda una carta alla volta e sceglie fra le tre mosse che gli sembrano migliori.

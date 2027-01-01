@@ -15,6 +15,12 @@ function pagina(classe, ...parti) {
 }
 const bottone = (t, fai, classe = '') => { const b = da(`<button class="g-bottone ${classe}">${t}</button>`); b.onclick = fai; return b; };
 const barraModi = () => { const d = da('<div class="g-barra-modi"></div>'); d.append(interruttori()); return d; };
+// a downloaded game (JSON) opened again, to go through it
+const daFile = (ctx) => {
+  const e = da('<label class="g-bottone g-bottone-2 g-file">Rivedi una partita da un file<input type="file" accept=".json,application/json"></label>');
+  e.querySelector('input').onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) ctx.daFile(f); };
+  return e;
+};
 
 export function home(ctx) {
   const { ospite, nome } = ctx;
@@ -22,7 +28,7 @@ export function home(ctx) {
   if (ospite) {
     menu.append(bottone('Nuova partita', () => ctx.vai('crea'), 'g-acceso'), bottone('Partite salvate', () => ctx.vai('salvate'), 'g-bottone-3'));
   } else {
-    menu.append(da('<p class="g-riquadro">Per giocare apri il link che ti hanno mandato. Chi avvia il gioco sul proprio computer crea le partite dal link con la chiave.</p>'));
+    menu.append(da('<p class="g-riquadro">Per giocare apri il link che ti hanno mandato. Chi avvia il gioco sul proprio computer crea le partite dal link con la chiave.</p>'), daFile(ctx));
   }
   // the version that runs inside the browser has no program behind it: nobody else can connect
   if (ctx.soloBot) menu.append(da('<p class="g-tenue">Qui si gioca contro il bot e le partite restano in questo browser. Per giocare con un amico serve il programma da scaricare.</p>'));
@@ -223,15 +229,24 @@ export function salvate(ctx, partite) {
   else if (!partite.length) lista.append(da('<p class="g-riquadro">Nessuna partita salvata.</p>'));
   else for (const p of partite) {
     const s = ctx.scenari.find((x) => x.n === p.scenario);
-    const r = da(`<article class="g-riquadro g-salvata"><h3>Scenario ${p.scenario}: ${testo(s?.nome ?? '')}</h3><p>${p.posti.map((x, i) => `${testo(x.nome || 'Player ' + (i + 1))}${x.fazione ? ` (${testo(nomeFazione(x.fazione))})` : ''}`).join(' contro ')}</p><p class="g-tenue">${new Date(p.creata).toLocaleString('it-IT', { dateStyle: 'medium', timeStyle: 'short' })} · ${p.fase === 'fine' ? 'finita' : p.fase === 'gioco' ? `in corso, round ${p.round}` : 'da cominciare'}</p></article>`);
+    const nomi = p.posti.map((x, i) => x.nome || 'Player ' + (i + 1));
+    const vinta = p.riassunto?.vincitore >= 0 ? `vince ${testo(nomi[p.riassunto.vincitore])} al round ${p.riassunto.round}` : 'senza vincitore';
+    const r = da(`<article class="g-riquadro g-salvata"><h3>Scenario ${p.scenario}: ${testo(s?.nome ?? '')}</h3><p>${p.posti.map((x, i) => `${testo(nomi[i])}${x.fazione ? ` (${testo(nomeFazione(x.fazione))})` : ''}`).join(' contro ')}</p><p class="g-tenue">${new Date(p.creata).toLocaleString('it-IT', { dateStyle: 'medium', timeStyle: 'short' })} · ${p.fase === 'fine' ? `finita: ${vinta}${p.riassunto?.minuti ? ` · ${p.riassunto.minuti} min` : ''}` : p.fase === 'gioco' ? `in corso, round ${p.round}` : 'da cominciare'}${p.moduli?.length ? ` · ${p.moduli.length} ${p.moduli.length === 1 ? 'modulo' : 'moduli'}` : ''}</p></article>`);
     const azioni = da('<p class="g-salvata-azioni"></p>');
-    azioni.append(bottone(p.fase === 'fine' ? 'Guarda la fine' : 'Riprendi', () => ctx.entra(p.codice), 'g-bottone-3 g-bottone-piccolo'));
-    if (p.fase === 'fine') azioni.append(da(`<a class="g-bottone g-bottone-2 g-bottone-piccolo" href="${ctx.scarica(p.codice)}">Partita (JSON)</a>`), da(`<a class="g-bottone g-bottone-2 g-bottone-piccolo" href="${ctx.scarica(p.codice, 'racconto')}">Racconto</a>`));
-    else if (p.inviti) azioni.append(bottone('Link', () => finestraLink(ctx, p.inviti), 'g-bottone-2 g-bottone-piccolo'));
+    if (p.fase === 'fine') {
+      azioni.append(bottone('Rivedi', () => ctx.rivedi(p.codice), 'g-bottone-3 g-bottone-piccolo'), bottone('Rapporto', () => ctx.rapporto(p.codice), 'g-bottone-3 g-bottone-piccolo'), bottone('Guarda la fine', () => ctx.entra(p.codice), 'g-bottone-2 g-bottone-piccolo'));
+      azioni.append(da(`<a class="g-bottone g-bottone-2 g-bottone-piccolo" href="${ctx.scarica(p.codice)}">Partita (JSON)</a>`), da(`<a class="g-bottone g-bottone-2 g-bottone-piccolo" href="${ctx.scarica(p.codice, 'racconto')}">Racconto</a>`));
+    } else {
+      azioni.append(bottone('Riprendi', () => ctx.entra(p.codice), 'g-bottone-3 g-bottone-piccolo'));
+      if (p.inviti) azioni.append(bottone('Link', () => finestraLink(ctx, p.inviti), 'g-bottone-2 g-bottone-piccolo'));
+    }
     r.append(azioni);
     lista.append(r);
   }
-  return pagina('g-salvate-schermata', barraModi(), da(titolo('Partite salvate')), lista, bottone('Indietro', () => ctx.vai('home'), 'g-bottone-2'));
+  const insieme = da('<p class="g-salvate-insieme"></p>');
+  if (partite?.length) insieme.append(bottone('Riepilogo di tutte', () => ctx.riepilogo(partite), 'g-bottone-3'));
+  insieme.append(daFile(ctx));
+  return pagina('g-salvate-schermata', barraModi(), da(titolo('Partite salvate')), insieme, lista, bottone('Indietro', () => ctx.vai('home'), 'g-bottone-2'));
 }
 
 /** The end of a game: who won and why, the downloads and the form. */
@@ -241,8 +256,10 @@ export function fine(ctx, v, modulo) {
   const box = da('<div class="g-fine-corpo"></div>');
   box.append(da(`<p class="g-vincitore">${s.vincitore >= 0 ? `Vince <b>${testo(v.posti[s.vincitore].nome)}</b> (${testo(nomeFazione(v.posti[s.vincitore].fazione))}) — ${motivi[s.motivo] ?? ''}.` : 'La partita finisce senza vincitore.'}</p>`));
   box.append(da(`<table class="g-punteggi"><tr><th></th>${[0, 1].map((i) => `<th>${testo(v.posti[i].nome)}</th>`).join('')}</tr><tr><td>Punti obiettivo</td><td>${s.lati[0].punti}</td><td>${s.lati[1].punti}</td></tr><tr><td>Punti vittoria</td><td>${s.lati[0].stelle}</td><td>${s.lati[1].stelle}</td></tr><tr><td>Carte perse</td><td>${s.lati[0].rimosse.length}</td><td>${s.lati[1].rimosse.length}</td></tr><tr><td>Round</td><td colspan="2">${s.round}</td></tr></table>`));
+  const rivedi = da('<p class="g-scarica"></p>');
+  rivedi.append(bottone('Rivedi la partita', () => ctx.rivedi(ctx.codice), 'g-acceso'), bottone('Rapporto', () => ctx.rapporto(ctx.codice), 'g-bottone-3'));
   const scarica = da('<p class="g-scarica"></p>');
-  scarica.append(da(`<a class="g-bottone g-bottone-3" href="${ctx.scarica(ctx.codice)}" download>Scarica la partita (JSON)</a>`), da(`<a class="g-bottone g-bottone-2" href="${ctx.scarica(ctx.codice, 'racconto')}" download>Scarica il racconto</a>`));
-  box.append(scarica, modulo);
+  scarica.append(da(`<a class="g-bottone g-bottone-2 g-bottone-piccolo" href="${ctx.scarica(ctx.codice)}" download>Scarica la partita (JSON)</a>`), da(`<a class="g-bottone g-bottone-2 g-bottone-piccolo" href="${ctx.scarica(ctx.codice, 'racconto')}" download>Scarica il racconto</a>`));
+  box.append(rivedi, scarica, modulo);
   return finestra('Partita finita', box, { classe: 'g-finestra-fine' });
 }

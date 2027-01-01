@@ -100,6 +100,21 @@ export function connetti({ suMessaggio, suStato }) {
     /** The page is back in its place: what waited for the line goes now. */
     riprendi() { ripresa = true; while (coda.length && pronta()) spedisci(coda.shift()); },
     scarica: (codice, che) => `/scarica?c=${encodeURIComponent(codice)}${che ? '&che=' + che : ''}`,
+    /** The record of a finished game, to go through it again. */
+    async registro(codice) {
+      const r = await fetch(`/scarica?c=${encodeURIComponent(codice)}`, { cache: 'no-store' });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.errore ?? `la partita non si apre (${r.status})`);
+      return d;
+    },
+    /** A text made here (a report), saved as a file. */
+    salvaFile(nome, testo) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([testo], { type: 'text/plain;charset=utf-8' }));
+      a.download = nome;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    },
     chiudi() {
       chiuso = true;
       clearInterval(polso); clearTimeout(riprova);

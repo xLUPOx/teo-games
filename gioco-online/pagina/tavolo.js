@@ -52,7 +52,7 @@ export function creaTavolo(radice, ctx) {
   q('.g-lato-bottoni').addEventListener('click', (e) => { if (e.target.closest('button:not([aria-pressed])')) el.classList.remove('g-cassetto-aperto'); });
   const mappa = creaMappa(q('.g-mappa-qui'), mappaDati, { carte, sigle, seme: ctx.scenario.n, gira: io === 1 ? 1 : 0 });
 
-  let vista = null, sel = null, attorePrima = -1, inAttesa = false, avviso = null, timerAvviso = null, confermaFine = 0, finitaMostrata = false;
+  let vista = null, sel = null, attorePrima = -1, inAttesa = false, avviso = null, timerAvviso = null, confermaFine = 0, finitaMostrata = !!ctx.giaFinita;
   const visto = { tiro: null, mossa: null, round: 0, registro: 0 };
   // with a mouse the printed cells of a card in hand are big enough: card and action in one click
   const colMouse = matchMedia('(pointer: fine)');
@@ -197,7 +197,7 @@ export function creaTavolo(radice, ctx) {
     if (sel?.fase === 'compagni') {
       if (h.tipo === 'pezzo' && h.lato === io && (sel.opzione.compagni >> h.u) & 1) {
         const posti = sel.opzione.posti ?? 32, gia = sel.scelti.toString(2).split('1').length - 1;
-        if (!((sel.scelti >> h.u) & 1) && gia >= posti) return flash(posti ? `In quella tessera ce ne stanno ancora ${posti}: togline una per metterne un’altra.` : 'In quella tessera non ci sta nessun altro.');
+        if (!((sel.scelti >> h.u) & 1) && gia >= posti) return flash(posti ? 'La tessera è piena: tocca prima una pedina scelta, per toglierla.' : 'In quella tessera non ci sta nessun altro.');
         sel.scelti ^= 1 << h.u; return disegna();
       }
       return flash('Possono venire solo le pedine accese.');
@@ -402,7 +402,11 @@ export function creaTavolo(radice, ctx) {
         }
       }
     } else if (mossaMia() && sel?.fase === 'compagni') {
-      for (let u = 0; u < 32; u++) if ((sel.opzione.compagni >> u) & 1) pezzi.set(`${io}:${u}`, (sel.scelti >> u) & 1 ? 'scelto' : 'attore');
+      // with no room left on the tile only the chosen ones stay lit: a lit piece can always be touched
+      const piena = sel.scelti.toString(2).split('1').length - 1 >= (sel.opzione.posti ?? 32);
+      for (let u = 0; u < 32; u++) if ((sel.opzione.compagni >> u) & 1) {
+        if ((sel.scelti >> u) & 1) pezzi.set(`${io}:${u}`, 'scelto'); else if (!piena) pezzi.set(`${io}:${u}`, 'attore');
+      }
     } else if (mossaMia() && sel?.fase === 'via' && sel.sorvoloVia) {
       const x = sel.strade[0].x, chi = x.nome === 'Guide' || x.nome === 'Teleport' ? x.tu : x.u;
       const da0 = stato().lati[io].pedine.find((p) => p.u === chi)?.t;
@@ -547,8 +551,8 @@ export function creaTavolo(radice, ctx) {
     if (sel.fase === 'via') return sceltaVia(sotto);
     if (sel.fase === 'reclute') return sceltaReclute(sotto);
     if (sel.fase === 'compagni') {
-      const posti = sel.opzione.posti ?? 32, forse = sel.opzione.compagni.toString(2).split('1').length - 1;
-      sotto.append(da(`<p class="g-nota">Tocca le pedine che vengono con lui (anche nessuna).${posti < forse ? ` Nella tessera ce ne stanno ancora <b>${posti}</b>.` : ''}</p>`));
+      const posti = sel.opzione.posti ?? 32, forse = sel.opzione.compagni.toString(2).split('1').length - 1, restano = posti - (sel.scelti.toString(2).split('1').length - 1);
+      sotto.append(da(`<p class="g-nota">Tocca le pedine che vengono con lui (anche nessuna).${posti >= forse ? '' : restano > 0 ? ` Nella tessera ce ne stanno ancora <b>${restano}</b>.` : ' <b>La tessera è piena.</b>'}</p>`));
       b('Muovi', () => { sel.compagni = sel.scelti; sel.fase = null; concludi(); }, 'g-acceso', 'muovi');
       b('✕', annullaScelta, 'g-bottone-2', 'chiudi');
       return;
@@ -715,7 +719,7 @@ export function creaTavolo(radice, ctx) {
       d.onclick = () => flash('Le carte dell’avversario restano coperte.');
       mano.append(d);
     }
-    if (!l.nMano) mano.append(da('<span class="g-tenue">nessuna carta in mano</span>'));
+    if (!l.nMano) mano.append(da('<span class="g-tenue">mano vuota</span>'));
     disegnaPile(box.querySelector('.g-pile-sue'), altro);
   }
 
@@ -872,7 +876,8 @@ export function creaTavolo(radice, ctx) {
       scansa(t);
     }
     // the button keeps its place, unseen: the second click of a double click must not fall through to the map
-    box.querySelector('.g-tira')?.style.setProperty('visibility', 'hidden');
+    // (so does «Tira Anna…», which is no longer true once the dice roll)
+    box.querySelector('.g-tira, :scope > .g-tenue')?.style.setProperty('visibility', 'hidden');
     const dadi = [...box.querySelectorAll('.g-dado')];
     suona('dadi');
     await Promise.all(t.valori.map((v, i) => tira(dadi[i], d10, v, 620 + i * 140).then(() => { dadi[i].innerHTML = d10(v, { esito: P.dadoColpisce(v, t.serve) ? 'g-dado-colpisce' : 'g-dado-manca' }); })));
@@ -1065,6 +1070,10 @@ export function creaTavolo(radice, ctx) {
     aggiorna(v) { coda.push(v); if (!occupato) smaltisci().catch((e) => { occupato = false; console.error(e); }); },
     errore(t, vecchia = false) { libera(); flash(t, vecchia); },
     libera,
+    // a game gone through step by step: what the step before put over the table goes away before the next one
+    fermo: () => !occupato && !coda.length,      // nothing left to show
+    coperto: () => !!q('.g-velo-leggero'),       // the two cards offered for the initiative are still up
+    sgombra() { for (const x of el.querySelectorAll('.g-striscia, .g-velo-leggero, .g-giocata')) x.remove(); chiudiEsito?.(); },
     bottoni(lista) { q('.g-lato-bottoni').replaceChildren(...lista); },
     vista: () => vista,
     distruggi() { chiudiFinestra(); clearTimeout(timerAvviso); removeEventListener('resize', alRidimensionare); el.remove(); },

@@ -6,22 +6,28 @@
 //            The same numbers are worked out as seen with protanopia, deuteranopia and tritanopia.
 //  colori    The colours that tell things apart stay apart for the three kinds of colour blindness.
 // The user's cards keep their own styles and are left out. With a folder, it saves /stile as seen in the three ways.
-//   node prove/bellezza.mjs [cartella per le schermate]
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+//   node prove/bellezza.mjs [cartella per le schermate, o -] [parte: tessere, pagine, tavolo, memoria; senza: tutte] [tema: chiaro, scuro]
+// The parts keep each run short: tiles and colours, the first pages, the table, the screens of the saved games; a theme
+// alone halves a part again.
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { avvia } from '../server/server.mjs';
+import { Partita } from '../server/partite.mjs';
+import { caricaMotore } from '../motore/motore.mjs';
 import { apriBrowser, paginaGioco } from '../strumenti/browser.mjs';
 import { passo } from '../strumenti/pilota.mjs';
 
-const foto = process.argv[2];
+const foto = process.argv[2] === '-' ? undefined : process.argv[2];
 if (foto) mkdirSync(foto, { recursive: true });
+const parte = process.argv[3];
+const fai = (p) => !parte || parte === p;
 let passati = 0, totale = 0;
 const prova = (ok, che) => { totale++; if (ok) passati++; console.log(`${ok ? '✓' : '✗'} ${che}`); };
 const browser = await apriBrowser();
 
 // ---------------------------------------------------------------- the tiles
-{
+if (fai('tessere')) {
   const p = await paginaGioco(browser);
   await p.goto('http://gioco.locale/prova-carte');
   const r = await p.evaluate(async () => {
@@ -47,7 +53,26 @@ const MATRICI = {
   deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
   tritanopia: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]],
 };
-const S = await avvia({ porta: 0, salvataggi: mkdtempSync(join(tmpdir(), 'bellezza-')), silenzioso: true, seme: 11 });
+const salvataggi = mkdtempSync(join(tmpdir(), 'bellezza-'));
+// one finished game, played by the bot on both sides, for the screens of the saved games
+if (fai('memoria')) {
+  const dove = (f) => new URL('../motore/' + f, import.meta.url);
+  const mazzi = ['mazzi_approvati.txt', 'correzioni_dalle_carte.txt'].map((f) => readFileSync(dove(f), 'utf8')).join('\n');
+  const p = Partita.nuova(await caricaMotore(readFileSync(dove('motore.wasm'))), mazzi, { scenario: 3, lato: 0, contro: 'bot', nome: 'Bruno', fazione: 'ORK', fazioneBot: 'TYR', livello: 1 }, 'prova', 501);
+  while (p.d.fase !== 'fine' || p.tiroAperto()) {
+    if (p.d.fase === 'preparazione') { const q = p.domandaPrep; p.comando(q.chi, { t: 'prep', valore: q.opzioni[0] }); continue; }
+    if (p.tiroAperto()) { p.rivelaTiro(); continue; }
+    const s = p.d.sospesa;
+    if (s) { p.esegui(s.lato, s.mossa, { risposte: [...s.risposte, s.domanda.predefinita], visti: s.visti, loggati: s.loggati, bot: s.bot, primaVolta: false }); continue; }
+    const q = p.motore.stato(2), l = q.fase === 'puntata' ? (q.lati[0].haPuntato ? 1 : 0) : q.tocca;
+    p.esegui(l, p.motore.bot(l, 1).mossa, { bot: p.d.posti[l].bot });
+  }
+  p.modulo(0, { nome: 'Bruno', strategia: 'tenere il centro', piaciuto: 'i dadi', migliorare: 'niente' });
+  const d = p.dati();
+  d.codici = { 0: 'codice-uno', 1: 'codice-due', s: 'codice-tre' };
+  writeFileSync(join(salvataggi, `partita-${d.id}.json`), JSON.stringify(d));
+}
+const S = await avvia({ porta: 0, salvataggi, silenzioso: true, seme: 11 });
 
 /** Every visible text of the page with its colour, then the page photographed with and without the letters. */
 async function misura(p) {
@@ -123,7 +148,29 @@ async function misura(p) {
 }
 
 const MODI = [['chiaro', 'no'], ['scuro', 'no'], ['chiaro', 'si'], ['scuro', 'si']];
-const pagine = [
+const elenco = async (p) => { await p.goto(`${S.locale}/?chiave=${S.chiave}`); await p.getByRole('button', { name: 'Partite salvate' }).click(); await p.locator('.g-salvata').first().waitFor(); };
+const finestra = (quale) => async (p) => { await elenco(p); await p.getByRole('button', { name: quale, exact: true }).first().click(); await p.locator('.g-finestra-fine .g-numeri').first().waitFor(); };
+const dellaMemoria = [
+  ['elenco delle partite', elenco],
+  ['riepilogo', finestra('Riepilogo di tutte')],
+  ['rapporto', finestra('Rapporto')],
+  ['revisione', async (p) => {
+    await elenco(p);
+    await p.getByRole('button', { name: 'Rivedi', exact: true }).first().click();
+    await p.locator('.g-rivista').waitFor();
+    const avanti = async () => { await p.locator('.g-rivista [data-x="avanti"]').click(); await p.waitForTimeout(120); };
+    for (let i = 0; i < 12; i++) await avanti();
+    // nothing must be passing over the map: banners, the card just played, the dice (they leave by themselves, and a
+    // roll still open leaves at the next step)
+    for (let i = 0; i < 6; i++) {
+      await p.waitForTimeout(2600);
+      if (!(await p.locator('.g-striscia, .g-velo-leggero, .g-giocata, .g-tiro').count())) return;
+      await avanti();
+    }
+    throw new Error('la revisione non si è fermata');
+  }],
+];
+const prime = [
   ['/stile', async (p) => { await p.goto(S.locale + '/stile'); await p.waitForFunction(() => document.body.dataset.pedine); }],
   ['inizio', async (p) => { await p.goto(`${S.locale}/?chiave=${S.chiave}`); await p.getByRole('button', { name: 'Nuova partita' }).waitFor(); }],
   ['nuova partita', async (p) => { await p.goto(`${S.locale}/?chiave=${S.chiave}`); await p.getByRole('button', { name: 'Nuova partita' }).click(); await p.locator('.g-voce-scenario').first().waitFor(); }],
@@ -145,7 +192,8 @@ const pagine = [
     await p.waitForTimeout(2000);
   }],
 ];
-for (const [tema, daltonici] of MODI) {
+const pagine = !parte ? [...prime, ...dellaMemoria] : parte === 'memoria' ? dellaMemoria : prime.filter(([nome]) => (parte === 'tavolo' ? nome === 'tavolo' : parte === 'pagine' && nome !== 'tavolo'));
+for (const [tema, daltonici] of MODI.filter(([t]) => !process.argv[4] || t === process.argv[4])) {
   const modo = `${tema}${daltonici === 'si' ? ' daltonici' : ''}`;
   for (const [nome, apri] of pagine) {
     const contesto = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
@@ -176,13 +224,13 @@ for (const [tema, daltonici] of MODI) {
         }, [png, m]);
         writeFileSync(join(foto, `stile-${tema}-${nomeM}.png`), Buffer.from(u.split(',')[1], 'base64'));
       }
-    } else if (foto && (nome === '/stile' || nome === 'tavolo')) await p.screenshot({ path: join(foto, `${nome.replace(/\W+/g, '')}-${tema}${daltonici === 'si' ? '-dalt' : ''}.png`), fullPage: nome === '/stile' });
+    } else if (foto && (nome === '/stile' || nome === 'tavolo' || dellaMemoria.some(([n]) => n === nome))) await p.screenshot({ path: join(foto, `${nome.replace(/\W+/g, '')}-${tema}${daltonici === 'si' ? '-dalt' : ''}.png`), fullPage: nome === '/stile' });
     await contesto.close();
   }
 }
 
 // ---------------------------------------------------------------- the colours that tell things apart
-{
+if (fai('tessere')) {
   const p = await browser.newPage();
   await p.addInitScript(() => { localStorage.setItem('daltonici', 'si'); });
   for (const tema of ['chiaro', 'scuro']) {

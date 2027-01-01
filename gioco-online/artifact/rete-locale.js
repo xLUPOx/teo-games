@@ -3,6 +3,7 @@
 import { caricaMotore } from './motore.js';
 import { Partita, VERSIONE, NOME_GIOCO, PRONTI, SIGLE, NOMI_FAZIONI } from './partite.js';
 import { racconto } from './racconto.js';
+import { riassunto } from './rivista.js';
 import { finestra, da } from './finestre.js';
 
 // ---------------------------------------------------------------- the saved games
@@ -36,18 +37,20 @@ async function offri(id, che) {
   let d;
   try { d = JSON.parse(leggi(voce(id))); } catch { return; }
   if (!d || d.fase !== 'fine') return;
-  const nome = `undaunted40k-s${d.scenario}-${d.creata.slice(0, 10)}-${d.id}.${che ? 'txt' : 'json'}`;
-  const testo = che ? racconto(d) : JSON.stringify(d, null, 1);
+  salvaTesto(`undaunted40k-s${d.scenario}-${d.creata.slice(0, 10)}-${d.id}.${che ? 'txt' : 'json'}`,
+    che ? racconto(d) : JSON.stringify(d, null, 1), che ? 'Racconto della partita' : 'Partita (JSON)');
+}
+async function salvaTesto(nome, testo, titolo) {
   if (scaricatore) {
     try { await scaricatore.save({ filename: nome, data: testo }); return; } catch (e) { if (e?.code === 'declined') return; }
   }
   // no way to save a file from here: the text, to copy
-  const box = da('<div><p class="g-tenue"></p><textarea class="g-campo" readonly rows="12" style="width:100%"></textarea><p><button class="g-bottone g-bottone-3">Copia</button></p></div>');
+  const box = da('<div><p class="g-tenue"></p><textarea class="g-campo g-copia" readonly rows="12" style="width:100%"></textarea><p><button class="g-bottone g-bottone-3">Copia</button></p></div>');
   box.querySelector('p').textContent = `Copia il testo e salvalo come ${nome}.`;
   const area = box.querySelector('textarea'), b = box.querySelector('button');
   area.value = testo;
   b.onclick = async () => { try { await navigator.clipboard.writeText(testo); b.textContent = 'Copiato ✓'; } catch { area.select(); b.textContent = 'Selezionato'; } };
-  finestra(che ? 'Racconto della partita' : 'Partita (JSON)', box);
+  finestra(titolo, box);
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest?.('a[href^="#scarica/"]');
@@ -173,7 +176,7 @@ export function connetti({ suMessaggio, suStato }) {
     }
     if (m.t === 'elenco') {
       const voci = elenco().flatMap((id) => {
-        try { const d = JSON.parse(leggi(voce(id))); return [{ scenario: d.scenario, fase: d.fase, contro: d.contro, creata: d.creata, posti: d.posti.map((x) => ({ nome: x.nome, fazione: x.fazione })), round: d.registro.at(-1)?.r ?? 0, codice: d.id, inviti: null }]; } catch { return []; }
+        try { const d = JSON.parse(leggi(voce(id))); return [{ scenario: d.scenario, fase: d.fase, contro: d.contro, livello: d.livello, ospite: d.ospite, creata: d.creata, posti: d.posti.map((x) => ({ nome: x.nome, fazione: x.fazione })), round: d.registro.at(-1)?.r ?? 0, riassunto: riassunto(d), moduli: d.moduli ?? [], codice: d.id, inviti: null }]; } catch { return []; }
       });
       return invia({ t: 'elenco', partite: voci.sort((a, b) => b.creata.localeCompare(a.creata)) });
     }
@@ -207,6 +210,14 @@ export function connetti({ suMessaggio, suStato }) {
       coda = coda.then(() => gestisci(copia)).then(() => { if (Number.isInteger(copia.n)) invia({ t: 'fatto', n: copia.n }); }).catch((e) => { console.error(e); invia({ t: 'errore', testo: 'Errore del gioco: ' + e.message }); });
     },
     scarica: (codice, che) => `#scarica/${codice}/${che ?? ''}`,
+    async registro(codice) {
+      let d = null;
+      try { d = JSON.parse(leggi(voce(codice))); } catch { /* unreadable */ }
+      if (!d) throw new Error('Questa partita non è più salvata in questo browser.');
+      if (d.fase !== 'fine') throw new Error('La partita si rivede quando è finita.');
+      return d;
+    },
+    salvaFile: (nome, testo, titolo) => { salvaTesto(nome, testo, titolo); },
     riprendi() {},       // there is no line to lose: nothing ever waits
     chiudi() { chiuso = true; ferma(); if (aiuto) senzaAiuto(); removeEventListener('storage', altraScheda); document.removeEventListener('visibilitychange', inVista); },
   };

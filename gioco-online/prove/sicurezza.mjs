@@ -35,12 +35,15 @@ const acceso = () => server.exitCode === null;
 
 // ---------------------------------------------------------------- only the files of the game leave the computer
 const chiedi = (path) => new Promise((ok) => { const r = request({ host: '127.0.0.1', port: PORTA, path }, (res) => { let b = ''; res.on('data', (d) => b += d); res.on('end', () => ok([res.statusCode, b])); }); r.on('error', (e) => ok([0, e.message])); r.end(); });
-const vietati = ['/../server/server.mjs', '/%2e%2e/server/server.mjs', '/..%2fserver%2fserver.mjs', '/..%5cserver%5cserver.mjs', '/%2e%2e%2f%2e%2e%2f%2e%2e%2fetc%2fpasswd', '//etc/passwd', '/motore/..%2fserver%2fserver.mjs', '/motore/api.cpp', '/font/..%2f..%2f..%2fpackage.json', '/package.json', '/server/salvataggi/chiave-ospite.txt', '/..%2fserver%2fsalvataggi%2fchiave-ospite.txt', '/%00', '/%zz'];
+const vietati = ['/../server/server.mjs', '/%2e%2e/server/server.mjs', '/..%2fserver%2fserver.mjs', '/..%5cserver%5cserver.mjs', '/%2e%2e%2f%2e%2e%2f%2e%2e%2fetc%2fpasswd', '//etc/passwd', '/motore/..%2fserver%2fserver.mjs', '/motore/api.cpp', '/font/..%2f..%2f..%2fpackage.json', '/package.json', '/server/salvataggi/chiave-ospite.txt', '/..%2fserver%2fsalvataggi%2fchiave-ospite.txt', '/%00', '/%zz',
+  '/comune/server.mjs', '/comune/racconto.mjs', '/comune/tunnel.mjs', '/comune/..%2fserver%2fserver.mjs', '/comune/..%2f..%2fpackage.json', '/comune/%2e%2e/server/server.mjs', '/comune/', '/comune/partite.mjs/..%2fserver.mjs', '/comune/rivista.mjs%2f..%2fserver.mjs'];
 for (const p of vietati) {
   const [stato] = await chiedi(p);
   controlla(stato !== 200, `la richiesta ${p} non consegna niente (risposta ${stato})`);
 }
 controlla((await chiedi('/'))[0] === 200, 'la pagina del gioco invece si apre');
+// the two parts of the program that the page needs to go through a finished game, and no other
+for (const p of ['/comune/rivista.mjs', '/comune/partite.mjs']) controlla((await chiedi(p))[0] === 200, `${p} si apre`);
 
 // ---------------------------------------------------------------- a broken message does not stop the program
 const apri = () => new Promise((ok) => { const ws = new WebSocket(`ws://localhost:${PORTA}/ws`); ws.messaggi = []; ws.on('message', (m) => ws.messaggi.push(JSON.parse(m))); ws.on('error', () => {}); ws.on('open', () => ok(ws)); ws.on('close', () => ok(ws)); });

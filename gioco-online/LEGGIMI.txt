@@ -1,4 +1,4 @@
-UNDAUNTED 40K - prototipo 0.6.0 (15 scenari, 9 fazioni)
+UNDAUNTED 40K - prototipo 0.7.0 (15 scenari, 9 fazioni)
 Unofficial pitch prototype. File scritto con l'IA.
 
 CHE COSA SERVE
@@ -39,6 +39,14 @@ In tutti i casi si riprende dallo stesso punto. Contro il bot, il bot aspetta ch
 LE PARTITE
 Stanno nella cartella server/salvataggi, salvate a ogni passo: chiudendo e riaprendo si riprende
 da "Partite salvate". Finita una partita si scaricano la partita (JSON) e il racconto in italiano.
+
+Di una partita finita (le mani non sono più segrete):
+- "Rivedi": passo per passo, con tutte e due le mani; avanti e indietro coi tasti o con le frecce,
+  la barra per saltare, il menu per andare a un round, il triangolo per farla andare da sola.
+- "Rapporto": i numeri della partita e quello che è stato scritto nei moduli.
+- "Riepilogo di tutte": gli stessi numeri su tutte le partite e tutte le risposte dei moduli.
+- "Rivedi una partita da un file": apre il file JSON scaricato, anche su un altro computer.
+Rapporto e riepilogo si scaricano come testo.
 
 SICUREZZA
 - Manda i due link solo a chi deve giocare o guardare: chi li ha entra in quella partita.
