@@ -141,7 +141,7 @@ Scelte di questo giro:
 ### 2.4 clicca_a_caso · FATTO (1 gennaio)
 - `prove/clicca_a_caso.mjs` ora fa le mosse del turno coi clic e con le funzioni della pagina (`strumenti/clicchi.mjs`): 200 partite, 200 finite, 0 mosse rifiutate, 0 guasti.
 
-### Prove col motore definitivo (1 gennaio)
+### Prove prima delle ultime tre correzioni (1 gennaio; le ultime sono a fine giro 2, più sotto)
 | prova | risultato |
 |---|---|
 | `rules.cpp` (simulatore) | 7128 controlli, 0 errori |
