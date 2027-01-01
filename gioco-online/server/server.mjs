@@ -209,8 +209,12 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
 
   const server = createServer((req, res) => { richiesta(req, res).catch((e) => { console.error(e); if (!res.headersSent) res.writeHead(500); res.end(); }); });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 65536 });
+  // ws hands the errors of the web server on to itself: without a listener a busy port ended in a raw crash
+  wss.on('error', () => {});
   wss.on('connection', (ws) => {
     const c = { g: null, invia: (o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); } };
+    // a broken or oversized message closes that one connection (without this listener it ended the whole program)
+    ws.on('error', () => ws.terminate());
     ws.vivo = true;
     ws.on('pong', () => { ws.vivo = true; });
     ws.on('message', (dati) => { let m; try { m = JSON.parse(dati); } catch { return; } ricevi(c, m).catch((e) => console.error(e)); });
@@ -220,6 +224,7 @@ export async function avvia({ porta = 8340, salvataggi = join(RADICE, 'server', 
   battito.unref();
 
   await new Promise((ok, no) => { server.once('error', no); server.listen(porta, ok); });
+  server.on('error', (e) => console.error(e));
   porta = server.address().port;
   const locale = `http://localhost:${porta}`;
   if (!silenzioso) console.log(`${NOME_GIOCO} è acceso.\n  Il tuo indirizzo (solo per te): ${locale}/?chiave=${chiave}`);

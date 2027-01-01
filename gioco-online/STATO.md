@@ -159,3 +159,10 @@ Scelte di questo giro:
 | `controlli_mirati.mjs` | 6/6 |
 | `gettoni.mjs` | 18/18 |
 | `artifact.mjs` | 11/11 |
+
+### Sicurezza (1 gennaio, dopo la domanda di Matteo) · FATTO
+- Trovato e corretto: un messaggio troppo grande o scritto male faceva chiudere il programma a chiunque avesse l'indirizzo (provato: 70 KB, testo non UTF-8, pacchetto sbagliato). Ora si chiude solo quel collegamento. Un secondo avvio sulla stessa porta ora dice «La porta è già occupata» invece di un errore grezzo.
+- Versione del gioco portata a 0.2.0 (diceva 0.1.0 a fine partita).
+- Nuova prova `prove/sicurezza.mjs`: 29/29 (file non consegnati, programma che resta acceso, niente partite senza chiave, i nomi restano testo). Col server di prima non passa.
+- Lo zip del giro 1 ha ancora il difetto: mandare quello nuovo.
+

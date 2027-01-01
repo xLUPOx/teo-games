@@ -3,7 +3,7 @@
 // The game is the seed plus the list of choices; replaying them on a fresh engine gives the same state.
 // A viewer never receives the other player's hand: everything sent comes from stato(chi) of the engine.
 
-export const VERSIONE = '0.1.0';
+export const VERSIONE = '0.2.0';
 export const NOME_GIOCO = 'Undaunted 40K';
 
 export const SIGLE = ['SM', 'ORK', 'NEC', 'DRU', 'TAU', 'CHA', 'AEL', 'TYR', 'AM'];
