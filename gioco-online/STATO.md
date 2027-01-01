@@ -360,7 +360,7 @@ Letto il codice, i guasti possibili sono questi (da correggere e provare):
 6. Dopo un riavvio del programma i tiri ricominciano da 1: un tiro può non mostrarsi. Il bot gioca anche se chi gioca con lui se n'è andato.
 7. Con il link pubblico un riavvio cambia indirizzo, e nessuno lo dice.
 
-Corretto tutto e sette (dettagli in CHANGELOG.md, 0.5.0). Sul codice di prima la prova nuova falliva in: linea tagliata, linea muta, scheda chiusa, due schede, rete lenta, doppio clic, senza WebSocket; il riavvio già passava.
+Corretti tutti e sette (dettagli in CHANGELOG.md, 0.5.0). Sul codice di prima la prova nuova falliva in: linea tagliata, linea muta, scheda chiusa, due schede, rete lenta, doppio clic, senza WebSocket; il riavvio già passava.
 
 ### Prove, 1 gennaio 2027
 - `rotture.mjs` 56/56 (tutte le parti insieme).
@@ -388,4 +388,9 @@ Dallo stesso punto 230, per il giro 6: il bot può conoscere scarti, riserva e l
 
 ### Non provato
 Telefoni veri su reti vere, il doppio clic su `avvia.bat` / `avvia.command`, il link pubblico (da qui non si raggiunge).
+
+### Consegnato a fine giro 5
+- Zip `undaunted40k.zip` (813 KB): partita intera contro il bot giocata dalla copia scompattata (116 mosse, nessun errore); `avvia.sh` da lì si accende e qui dice che il link pubblico non si apre (rete chiusa). Dopo è cambiato solo il testo del regolamento, ricontrollato nello zip.
+- Artifact «Undaunted 40K» (privato) aggiornato: https://claude.ai/artifact/UjMSotXYX4PGscHVLAeiXz, versione `1798792097-7f76`, 48 file. Guardato nel visore vero sulla versione precedente (prima del solo cambio di testo).
+- Sorgenti: commit `3116299` del ramo `gioco-online`.
 
