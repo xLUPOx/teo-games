@@ -45,13 +45,21 @@ export function creaTavolo(radice, ctx) {
   const q = (s) => el.querySelector(s);
   q('.g-cassetto-apri').onclick = () => el.classList.add('g-cassetto-aperto');
   q('.g-cassetto-sfondo').onclick = () => el.classList.remove('g-cassetto-aperto');
+  // a warning is about the click that caused it: the next click, whatever it does, starts clean
+  el.addEventListener('click', () => { avviso = null; }, true);
   q('.g-lato-bottoni').addEventListener('click', (e) => { if (e.target.closest('button:not([aria-pressed])')) el.classList.remove('g-cassetto-aperto'); });
   const mappa = creaMappa(q('.g-mappa-qui'), mappaDati, { carte, sigle, seme: ctx.scenario.n, gira: io === 1 ? 1 : 0 });
 
   let vista = null, sel = null, attorePrima = -1, inAttesa = false, avviso = null, timerAvviso = null, confermaFine = 0, finitaMostrata = false;
   const visto = { tiro: null, mossa: null, round: 0, registro: 0 };
+  // with a mouse the printed cells of a card in hand are big enough: card and action in one click
+  const colMouse = matchMedia('(pointer: fine)');
+  let manoCambiata = 0;        // when the cards of the hand last moved to new places
   const coda = [];
   let occupato = false;
+  // the chosen card and the map are placed by measuring: again when the window changes
+  const alRidimensionare = () => sistemaFoglio();
+  addEventListener('resize', alRidimensionare);
 
   // ---------------------------------------------------------------- reading the view
   const stato = () => vista.stato;
@@ -76,11 +84,13 @@ export function creaTavolo(radice, ctx) {
     ctx.manda(m);
   }
   function libera() { inAttesa = false; el.classList.remove('g-in-attesa'); }
-  function flash(t) {
-    avviso = t;
+  /** A word about the last click, on the instruction line: a refusal, or with `nota` a plain remark. */
+  function flash(t, nota = false) {
+    avviso = { t, classe: nota ? 'g-ribadito' : 'g-avviso' };
     clearTimeout(timerAvviso);
-    timerAvviso = setTimeout(() => { avviso = null; riga(); }, 3200);
+    timerAvviso = setTimeout(() => { avviso = null; riga(); sistemaFoglio(); }, 3200);
     riga();
+    sistemaFoglio();
     const p = q('.g-riga p'); p.classList.remove('g-scuoti'); void p.offsetWidth; p.classList.add('g-scuoti');
   }
 
@@ -97,17 +107,26 @@ export function creaTavolo(radice, ctx) {
   const disponibili = (k) => opz().filter((o) => o.carta === k);
   const sospese = () => opz().filter((o) => o.pendente);
   const entrateDi = (k) => C.entrate(defCarta(io, k), disponibili(k), stato().lati[io].dado);
-  const candidati = () => (sel?.azione ? C.candidati(entrateDi(sel.carta), sel.azione) : []);
+  const gemelle = () => C.senzaGemelle(sel?.azione ? C.candidati(entrateDi(sel.carta), sel.azione) : [], stato().lati[io].pedine);
+  const candidati = () => gemelle().mosse;
   const chiaviDi = (x) => P.chiavi(x, io, stato());
   const passo = () => C.passo(candidati(), sel.fatte, chiaviDi);
   // the entry has several effects and no button has picked one yet
   const daScegliere = () => !!sel?.azione && !sel.azione.variante && C.varianti(candidati()).length > 1;
+  const impronta = () => JSON.stringify(sel && [sel.carta, sel.azione, sel.fatte, sel.fase, !!sel.armato]);
   function scegliAzione(azione) {
+    const prima = impronta();
     confermaFine = 0;
     sel = { ...sel, azione, fatte: [], via: null, reclute: null, compagni: null, fase: null, opzione: null, sorvolo: null, armato: false };
-    if (daScegliere()) return disegna();
-    if (attorePrima >= 0 && candidati().some((x) => chiaviDi(x)[0]?.id === `p${io}:${attorePrima}`)) sel.fatte = [`p${io}:${attorePrima}`];
-    avanza();
+    const scontata = !azione.variante && C.sottintesa(candidati());
+    if (scontata) sel.azione = { ...azione, variante: scontata };
+    if (daScegliere()) disegna();
+    else {
+      if (attorePrima >= 0 && candidati().some((x) => chiaviDi(x)[0]?.id === `p${io}:${attorePrima}`)) sel.fatte = [`p${io}:${attorePrima}`];
+      avanza();
+    }
+    // chosen again with nothing to change: not a refusal, so no warning, only what comes next
+    if (impronta() === prima) flash(`È già scelta. ${q('.g-riga p').textContent}`, true);
   }
   function avanza() {
     const st = passo();
@@ -150,7 +169,7 @@ export function creaTavolo(radice, ctx) {
   // ---------------------------------------------------------------- clicks on the board
   mappa.suClick((h) => {
     if (!vista?.stato || spettatore) return;
-    if (q('.g-sopra-mappa').dataset.animazione) return;      // the dice are rolling: the view on screen is about to change
+    if (dadiInScena()) return;      // the view on screen is about to change
     if (tiroAperto()) return flash(tiroAperto().chi === io ? 'Prima tira i dadi.' : `Prima ${nome(tiroAperto().chi)} tira i dadi.`);
     const d = domandaMia();
     if (d) return rispondiDaMappa(d, h);
@@ -167,8 +186,11 @@ export function creaTavolo(radice, ctx) {
     }
     if (!sel?.azione) {
       if (h.tipo === 'pezzo' && h.lato === io) {
+        if (dadoDaTirare()) return flash('Prima tira il tuo Fate Die.');
         const k = carteDiUnita(io, h.u);
         if (!k.length) return flash(`In mano non hai carte di ${nomeUnita(io, h.u)}.`);
+        if (sel && k.includes(sel.carta)) return flash(`${nomeUnita(io, h.u)}: ora tocca un’azione sulla sua carta.`);
+        if (!sel && attorePrima === h.u) { attorePrima = -1; return disegna(); }
         attorePrima = h.u;
         if (new Set(k).size === 1) return scegliCarta(k[0], stato().lati[io].mano.indexOf(k[0]));
         sel = null;
@@ -179,12 +201,14 @@ export function creaTavolo(radice, ctx) {
       if (sel) return flash('Prima tocca un’azione sulla carta.');
       return flash('Tocca una carta della tua mano, o una tua pedina.');
     }
-    if (sel.fase) return;
+    if (sel.fase) return flash(sel.fase === 'via' ? 'Prima scegli la strada, coi bottoni sotto la carta.' : 'Prima conferma le carte scelte, col bottone verde.');
     if (daScegliere()) return flash('Prima scegli quale, col bottone sotto la carta.');
     const st = passo();
     if (st.fine) return;
     let k = null;
-    if (h.tipo === 'pezzo') k = st.chiedi.find((c) => c.tipo === 'pezzo' && c.lato === h.lato && c.u === h.u) || st.chiedi.find((c) => c.tipo === 'casella' && c.t === h.t);
+    // of two identical pieces of a squad either one can be touched: the one standing for both answers
+    const uguale = h.tipo === 'pezzo' && h.lato === io ? gemelle().al.get(h.u) ?? h.u : h.u;
+    if (h.tipo === 'pezzo') k = st.chiedi.find((c) => c.tipo === 'pezzo' && c.lato === h.lato && c.u === uguale) || st.chiedi.find((c) => c.tipo === 'casella' && c.t === h.t);
     else if (h.tipo === 'casella') {
       k = st.chiedi.find((c) => c.tipo === 'casella' && c.t === h.t);
       if (!k) {
@@ -192,11 +216,21 @@ export function creaTavolo(radice, ctx) {
         if (li.length === 1) k = li[0];
       }
     }
-    if (!k) return flash(rifiuto(h, st));
-    sel.fatte = [...st.fatte, C.idBase(k)];
+    // a later click made at once: where it goes or what it hits, when only one piece can
+    const subito = k ? null : st.avanti.find((a) => tocca(a.k, h));
+    if (!k && !subito) return flash(rifiuto(h, st));
+    sel.fatte = subito ? [...st.fatte, ...subito.fatte, C.idBase(subito.k)] : [...st.fatte, C.idBase(k)];
     sel.sorvolo = null;
     avanza();
   });
+  // while the dice are on screen a click closes their result, or says that they are still rolling
+  let chiudiEsito = null;
+  function dadiInScena() {
+    if (!q('.g-sopra-mappa').dataset.animazione) return false;
+    if (chiudiEsito) chiudiEsito(); else flash('I dadi stanno rotolando…');
+    return true;
+  }
+  const tocca = (k, h) => (k.tipo === 'pezzo' ? h.tipo === 'pezzo' && h.lato === k.lato && h.u === k.u : k.tipo === 'casella' && h.t === k.t);
   mappa.suPassa((h) => {
     if (!sel?.azione || sel.fase || daScegliere() || !mossaMia()) return;
     const prima = sel.sorvolo;
@@ -205,6 +239,10 @@ export function creaTavolo(radice, ctx) {
   });
   function rifiuto(h, st) {
     const k = st.chiedi[0], az = nomeAzione();
+    const perche = st.contese.get(h.tipo === 'pezzo' ? `p${h.lato}:${h.u}` : 't' + h.t) ?? st.contese.get('t' + h.t);
+    if (perche === 'attore') return 'Ci arriva più di una tua pedina: tocca prima quella che agisce.';
+    if (perche === 'ingresso') return 'Ci si arriva da tutte e due le entrate: tocca prima quella da cui entra.';
+    if (k.chi === 'attore' && h.tipo === 'casella' && st.avanti.length) return 'Nessuna tua pedina può arrivare lì con questa azione.';
     if (k.chi === 'attore') return 'Quella pedina non può usare questa carta.';
     if (k.tipo === 'carta') return 'Tocca una delle carte accese, sotto la tua carta.';
     if (k.tipo === 'pezzo') {
@@ -264,6 +302,22 @@ export function creaTavolo(radice, ctx) {
     disegnaTiro();
     riga();
     bottoniTurno();
+    sistemaFoglio();
+  }
+  // on a phone the chosen card lies over the hand, above the piles and the turn buttons. The map shrinks so that it
+  // stays whole above it, and the line that says what to do is repeated in the empty space beside the card
+  function sistemaFoglio() {
+    const dock = q('.g-dock');
+    dock.style.bottom = '';
+    el.style.removeProperty('--g-coperto');
+    dock.querySelector('.g-dock-riga')?.remove();
+    if (dock.hidden || getComputedStyle(dock).position !== 'fixed') return;
+    const pile = Math.min(q('.g-mie-pile').getBoundingClientRect().top, q('.g-turno-bottoni').getBoundingClientRect().top);
+    dock.style.bottom = `${Math.max(0, innerHeight - pile + 4)}px`;
+    const detto = q('.g-giu .g-riga p'), stato_ = [...detto.parentElement.classList].find((c) => c !== 'g-riga') ?? '';
+    const copia = da(`<p class="g-dock-riga ${stato_}" aria-hidden="true">${detto.innerHTML}</p>`);
+    dock.lastElementChild.prepend(copia);
+    el.style.setProperty('--g-coperto', `${Math.max(0, q('.g-mappa-qui').getBoundingClientRect().bottom - dock.getBoundingClientRect().top + 4)}px`);
   }
   // a choice that the game no longer allows is dropped
   function pulisciScelta() {
@@ -306,6 +360,10 @@ export function creaTavolo(radice, ctx) {
           if (k.tipo === 'casella') caselle.set(k.t, 'valida');
           else if (k.tipo === 'pezzo') pezzi.set(`${k.lato}:${k.u}`, k.chi === 'attore' ? 'attore' : 'bersaglio');
         }
+        for (const { k } of st.avanti) {
+          if (k.tipo === 'casella') caselle.set(k.t, 'poi');
+          else if (k.tipo === 'pezzo' && !pezzi.has(`${k.lato}:${k.u}`)) pezzi.set(`${k.lato}:${k.u}`, 'bersaglio');
+        }
         // chances written on every target
         for (const k of st.chiedi) if (k.chi === 'bersaglio') {
           const x = st.mosse.find((o) => chiaviDi(o).some((z) => z.id === k.id));
@@ -313,7 +371,7 @@ export function creaTavolo(radice, ctx) {
         }
         const h = sel.sorvolo;
         if (h && h.t !== undefined) {
-          const k = st.chiedi.find((z) => z.tipo === 'casella' && z.t === h.t);
+          const k = st.chiedi.find((z) => z.tipo === 'casella' && z.t === h.t) ?? st.avanti.find((a) => a.k.tipo === 'casella' && a.k.t === h.t)?.k;
           if (k) {
             caselle.set(h.t, 'scelta');
             const x = st.mosse.find((o) => chiaviDi(o).some((z) => z.id === k.id));
@@ -348,12 +406,14 @@ export function creaTavolo(radice, ctx) {
     const inAttesaDi = new Set(sospese().filter((o) => o.nome !== 'Skip').map((o) => o.carta));
     const pend = sospese().length > 0;
     const attivano = attorePrima >= 0 ? new Set(carteDiUnita(io, attorePrima)) : null;
-    const firma = mano.join(',') + '|' + sigle[io];
+    const nere = mano.map((k) => defCarta(io, k) !== carte.fazioni[io].carte[k]);
+    const firma = mano.join(',') + '|' + sigle[io] + '|' + nere.join(',');
     if (box.dataset.firma !== firma) {
       box.dataset.firma = firma;
+      manoCambiata = performance.now();
       box.replaceChildren(...mano.map((k, i) => {
         const b = da(`<button class="g-carta-mano" data-i="${i}" data-k="${k}"></button>`);
-        b.append(carta(sigle[io], k));
+        b.append(carta(sigle[io], k, { nera: nere[i] }));
         b.setAttribute('aria-label', carte.fazioni[io].carte[k].nome);
         return b;
       }));
@@ -364,22 +424,59 @@ export function creaTavolo(radice, ctx) {
       b.classList.toggle('g-giocabile', (mossaMia() && (pend ? inAttesaDi.has(k) : giocabili.has(k))) || (!!puntata && (puntata.obbligata === null || puntata.obbligata === k)));
       b.classList.toggle('g-ferma', (mossaMia() && !(pend ? inAttesaDi.has(k) : giocabili.has(k))) || (!!puntata && puntata.obbligata !== null && puntata.obbligata !== k));
       b.classList.toggle('g-alzata', !!attivano?.has(k));
-      b.onclick = () => {
+      // the printed cells that can be played now: lit when the mouse is on the card
+      const vive = mossaMia() && !puntata && (!pend || inAttesaDi.has(k)) ? entrateDi(k) : null;
+      const { righe, dado } = celle(b.firstElementChild);
+      for (const r of righe) r.el.classList.toggle('g-cella-mano', !!vive?.righe.has(defCarta(io, k).azioni.findIndex((a) => nomeSullaCarta(a.nome, b.firstElementChild) === r.nome)));
+      for (const d of dado) d.el.classList.toggle('g-cella-mano', !!vive && stato().lati[io].dado === simboloRiga(d) && !!(vive.qualsiasi ? vive.conDado.size : vive.dado.length));
+      b.onclick = (ev) => {
+        if (dadiInScena()) return;
+        let cella = colMouse.matches ? cellaToccata(ev.target, b.firstElementChild) : null;
+        // the second click of a double click, or one meant for the card that was here a moment ago, plays nothing
+        if (cella && (ev.detail > 1 || performance.now() - manoCambiata < 450)) cella = null;
         if (spettatore) return mostraCarta(io, k);
-        if (puntata) { if (puntata.obbligata !== null && k !== puntata.obbligata) return flash('Low Morale: devi offrire quella.'); return scegliCarta(k, i); }
+        if (puntata) {
+          if (puntata.obbligata !== null && k !== puntata.obbligata) return flash('Low Morale: devi offrire quella.');
+          // the card already chosen for the initiative, touched again, is put back
+          if (sel?.puntata && sel.carta === k && sel.indice === i && ev.detail < 2) return annullaScelta();
+          return scegliCarta(k, i);
+        }
         if (!mossaMia()) return mostraCarta(io, k);
+        if (tiroAperto()) return flash(tiroAperto().chi === io ? 'Prima tira i dadi.' : `Prima ${nome(tiroAperto().chi)} tira i dadi.`);
+        if (domandaMia() || vista.domanda) return mostraCarta(io, k);
         if (pend) {
           if (!inAttesaDi.has(k)) return flash('Prima finisci l’azione in sospeso, o tocca «Salta».');
-          sel = vuota(k, { pendente: true, indice: i });
-          return disegna();
+          if (!cella && sel?.carta === k && !sel.azione) return flash('Tocca un’azione sulla carta, o «Salta».');
+          if (!(cella && sel?.carta === k)) { sel = vuota(k, { pendente: true, indice: i }); disegna(); }
+          return premiCella(cella);
         }
         if (carte.fazioni[io].carte[k].cat === 8) return flash('Fog of War: non si gioca. Occupa la mano finché un Recon la toglie.');
-        scegliCarta(k, i);
+        const gia = !!sel && sel.carta === k && sel.indice === i;
+        // the card already chosen, touched again, is put back (first its action, then the card itself)
+        if (gia && !cella && ev.detail < 2) return annullaScelta();
+        // a click on a second cell of the same card (the die first, then the action it powers up) keeps what was chosen
+        if (!gia) scegliCarta(k, i);
+        if (sel?.carta === k) premiCella(cella);
       };
     }
     if (!mano.length) box.replaceChildren(da(`<p class="g-tenue g-mano-vuota">${spettatore ? 'Mano vuota' : 'Nessuna carta in mano'}</p>`));
     if (!mano.length) delete box.dataset.firma;
     disegnaPile(q('.g-mie-pile'), io);
+  }
+
+  function cellaToccata(bersaglio, scatola) {
+    const { righe, dado } = celle(scatola);
+    const r = righe.findIndex((x) => x.el.contains(bersaglio));
+    if (r >= 0) return { riga: r };
+    const d = dado.findIndex((x) => x.el.contains(bersaglio));
+    return d >= 0 ? { dado: d } : null;
+  }
+  // the same cell on the big card, which knows what a click on it means (and why it cannot be used)
+  function premiCella(cella) {
+    const grande = q('.g-dock-carta')?.firstElementChild;
+    if (!cella || !grande) return;
+    const { righe, dado } = celle(grande);
+    (cella.riga !== undefined ? righe[cella.riga] : dado[cella.dado])?.el.onclick?.();
   }
 
   function disegnaDock() {
@@ -395,11 +492,19 @@ export function creaTavolo(radice, ctx) {
       dock.dataset.firma = firma;
       dock.replaceChildren(da('<div class="g-dock-carta"></div>'), da('<div class="g-dock-sotto"></div>'));
       dock.firstElementChild.append(carta(sigle[io], sel.carta, { nera: def !== carte.fazioni[io].carte[sel.carta] }));
+      dock.firstElementChild.onclick = (ev) => {
+        // in the bid the printed cells do nothing of their own: they answer here
+        if (!sel || (!sel.puntata && ev.target.closest('.low .a, .over p.die, button'))) return;
+        flash(sel.puntata ? 'Per offrirla usa il bottone sotto la carta.' : 'Le azioni sono le righe stampate in basso: toccane una.');
+      };
     }
     // (a boolean: with undefined, toggle would flip the class at every redraw)
     const scelgoCarte = !!(sel.azione && !sel.fase && !daScegliere() && passo().chiedi?.[0].tipo === 'carta');
     dock.classList.toggle('g-compatto', !!sel.azione && !scelgoCarte && !daScegliere() && sel.fase !== 'reclute');
     dock.classList.toggle('g-largo', sel.fase === 'reclute' || scelgoCarte);
+    // on a phone the card may lie over the hand, except when another card of the hand has to stay within reach
+    const dueCarte = sel.pendente && new Set(sospese().filter((o) => o.nome !== 'Skip').map((o) => o.carta)).size > 1;
+    dock.classList.toggle('g-foglio', !sel.puntata && !dueCarte);
     evidenziaCarta(dock.firstElementChild.firstElementChild);
     const sotto = dock.lastElementChild;
     sotto.replaceChildren();
@@ -476,6 +581,8 @@ export function creaTavolo(radice, ctx) {
   }
 
   // the printed cells of the big card: only outlines are added
+  // which face of the Fate Die a printed die line answers to
+  const simboloRiga = (d) => (d.simbolo.includes('wrath') ? 0 : d.simbolo.includes('strat') ? 1 : 2);
   function evidenziaCarta(scatola) {
     const def = defCarta(io, sel.carta);
     const { righe, dado } = celle(scatola);
@@ -494,7 +601,7 @@ export function creaTavolo(radice, ctx) {
       };
     }
     for (const d of dado) {
-      const sim = d.simbolo.includes('wrath') ? 0 : d.simbolo.includes('strat') ? 1 : 2;
+      const sim = simboloRiga(d);
       // one die line for each symbol; idx < 0: it powers up whatever action is chosen next
       const ogni = def.su.some((u) => u.sym === sim && u.idx < 0);
       const viva = !!e && mio.dado === sim && (ogni ? e.conDado.size > 0 : e.dado.length > 0);
@@ -574,7 +681,11 @@ export function creaTavolo(radice, ctx) {
     if (spettatore && l.mano) for (const k of l.mano) {
       const b = da(`<button class="g-carta-mini" aria-label="${testo(carte.fazioni[altro].carte[k].nome)}"></button>`);
       b.append(carta(sigle[altro], k)); b.onclick = () => mostraCarta(altro, k); mano.append(b);
-    } else for (let i = 0; i < l.nMano; i++) mano.append(da(`<span class="g-dorso-mini">${S.dorso(sigle[altro])}</span>`));
+    } else for (let i = 0; i < l.nMano; i++) {
+      const d = da(`<span class="g-dorso-mini">${S.dorso(sigle[altro])}</span>`);
+      d.onclick = () => flash('Le carte dell’avversario restano coperte.');
+      mano.append(d);
+    }
     if (!l.nMano) mano.append(da('<span class="g-tenue">nessuna carta in mano</span>'));
     disegnaPile(box.querySelector('.g-pile-sue'), altro);
   }
@@ -638,6 +749,7 @@ export function creaTavolo(radice, ctx) {
       const coperto = vista.dadoCoperto?.[i];
       f.innerHTML = fato(coperto ? null : l.dado) + `<span>${coperto ? 'da tirare' : P.DADO[l.dado] + (l.dadoUsato ? ' (usato)' : '')}</span>`;
       if (coperto && i === io && !spettatore) { f.classList.add('g-da-tirare'); f.tabIndex = 0; f.setAttribute('role', 'button'); f.onclick = () => manda({ t: 'fato' }); }
+      else f.onclick = () => flash(coperto ? `Il Fate Die di ${nome(i)} non è ancora tirato.` : l.dadoUsato ? 'Questo Fate Die è già stato usato in questo turno.' : `Fate Die: ${P.DADO[l.dado]}. Vale per la riga della carta con lo stesso simbolo.`);
       return riq;
     }));
     const o = q('.g-obiettivi-testo');
@@ -728,7 +840,7 @@ export function creaTavolo(radice, ctx) {
     box.append(da(`<p class="g-esito ${t.colpito ? 'g-colpito' : 'g-mancato'}">${t.colpito ? 'Colpito!' : 'Mancato'}</p>`));
     // time to read the result: "reduce motion" stills the dice, it does not shorten this. A click closes it at once,
     // but not the second one of a double click on «Tira»
-    await new Promise((ok) => { const fine = () => { clearTimeout(k); ok(); }; const k = setTimeout(fine, 1100); box.addEventListener('click', (e) => { if (e.detail < 2) fine(); }); });
+    await new Promise((ok) => { const fine = () => { clearTimeout(k); chiudiEsito = null; ok(); }; const k = setTimeout(fine, 1100); chiudiEsito = fine; box.addEventListener('click', (e) => { if (e.detail < 2) fine(); }); });
     delete sopra.dataset.animazione;
     box.remove();
   }
@@ -740,7 +852,7 @@ export function creaTavolo(radice, ctx) {
     bb.replaceChildren();
     const scrivi = (t, classe = '') => { p.innerHTML = t; p.parentElement.className = 'g-riga ' + classe; };
     const b = (testoB, fai, classe = '', x_ = '') => { const x = da(`<button class="g-bottone g-bottone-piccolo ${classe}" data-x="${x_}">${testoB}</button>`); x.onclick = fai; bb.append(x); };
-    if (avviso) return scrivi(testo(avviso), 'g-avviso');
+    if (avviso) return scrivi(testo(avviso.t), avviso.classe);
     const s = stato(), t = tiroAperto();
     if (t) {
       if (!spettatore && t.chi === io) return scrivi(`Tira i dadi: serve ${P.serve(t.serve)}, ${P.nDadi(t.dadi)}, ${P.percento(t.p)}.`, 'g-tocca-a-te');
@@ -777,7 +889,7 @@ export function creaTavolo(radice, ctx) {
       return scrivi(altre ? 'Ordine: tocca una carta accesa e la sua azione, o «Salta».' : 'Azione in più: tocca un’azione sulla carta, o «Salta».', 'g-tocca-a-te');
     }
     if (!sel && attorePrima >= 0) return scrivi(`${testo(nomeUnita(io, attorePrima))}: tocca una delle sue carte, sono alzate.`, 'g-tocca-a-te');
-    if (!sel) return scrivi(opz().length ? 'Il tuo turno: tocca una carta, o una tua pedina.' : 'Non ti resta niente da giocare: «Fine turno».', 'g-tocca-a-te');
+    if (!sel) return scrivi(opz().length ? (colMouse.matches ? 'Il tuo turno: tocca un’azione sulle tue carte, o una tua pedina.' : 'Il tuo turno: tocca una carta, o una tua pedina.') : 'Non ti resta niente da giocare: «Fine turno».', 'g-tocca-a-te');
     if (sel.armato && !sel.azione) return scrivi('Fate Die: ora tocca l’azione da potenziare.', 'g-tocca-a-te');
     if (!sel.azione) return scrivi('Tocca un’azione stampata sulla carta.', 'g-tocca-a-te');
     if (daScegliere()) return scrivi('Scegli quale, col bottone sotto la carta.', 'g-tocca-a-te');
@@ -793,7 +905,9 @@ export function creaTavolo(radice, ctx) {
         if (c) return scrivi(`${x.nome} su ${testo(nomeUnita(h.lato, h.u))}: serve ${P.serve(c.serve)}, ${P.nDadi(c.dadi)}, ${P.percento(c.p)}.${c.guardia ? ' Lo protegge una guardia.' : ''}`, 'g-tocca-a-te');
       }
     }
-    scrivi(P.chiedi(st.chiedi[0], nomeAzione(), st.fatte.filter((id) => id.startsWith('c')).length, st.completi.length > 0), 'g-tocca-a-te');
+    // where the next click can be skipped, say so
+    const subito = !st.avanti.length ? '' : st.avanti.every((z) => z.k.tipo === 'casella') ? ' O tocca subito la casella.' : ' O tocca subito il bersaglio o la casella.';
+    scrivi(P.chiedi(st.chiedi[0], nomeAzione(), st.fatte.filter((id) => id.startsWith('c')).length, st.completi.length > 0) + subito, 'g-tocca-a-te');
   }
 
   function bottoniTurno() {
@@ -875,6 +989,6 @@ export function creaTavolo(radice, ctx) {
     errore(t) { libera(); flash(t); },
     bottoni(lista) { q('.g-lato-bottoni').replaceChildren(...lista); },
     vista: () => vista,
-    distruggi() { chiudiFinestra(); clearTimeout(timerAvviso); el.remove(); },
+    distruggi() { chiudiFinestra(); clearTimeout(timerAvviso); removeEventListener('resize', alRidimensionare); el.remove(); },
   };
 }

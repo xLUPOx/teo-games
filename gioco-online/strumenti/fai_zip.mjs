@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 
 const RADICE = fileURLToPath(new URL('..', import.meta.url));
-const esce = resolve(process.argv[2] || join(tmpdir(), 'undaunted40k-giro2.zip'));
+const esce = resolve(process.argv[2] || join(tmpdir(), 'undaunted40k-giro3.zip'));
 const lavoro = mkdtempSync(join(tmpdir(), 'zip-'));
 const dentro = join(lavoro, 'undaunted40k');
 const copia = (da, filtro) => { const a = join(dentro, da); mkdirSync(dirname(a), { recursive: true }); cpSync(join(RADICE, da), a, { recursive: true, filter: filtro }); };

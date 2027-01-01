@@ -126,6 +126,13 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-cella-viva { outline: 2px dashed var(--g-valido); outline-offset: -2px; cursor: pointer; border-radius: 4px; }
 .g-cella-viva:hover { outline-style: solid; box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--g-valido) 20%, transparent); }
 .g-cella-scelta, .g-cella-scelta:hover { outline: 3px solid var(--g-accento); box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--g-accento) 22%, transparent); }
+/* cards in hand, with a mouse: the playable cells show when the card is pointed at, and a click plays them */
+@media (pointer: fine) {
+  .g-carta-mano:hover .g-cella-mano { outline: 1.5px dashed var(--g-valido); outline-offset: -1px; border-radius: 3px; }
+  .g-carta-mano .g-cella-mano:hover { outline-style: solid; outline-width: 2px; box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--g-valido) 22%, transparent); }
+}
+/* the card lifts when pointed at: the strip it leaves under itself still counts, or it would flicker */
+.g-carta-mano:hover::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: .9rem; }
 
 .g-giu { grid-area: giu; padding: .2rem .7rem .55rem; min-width: 0; }
 .g-riga { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; background: var(--g-riquadro); border: 1.5px solid var(--g-bordo); border-radius: var(--g-raggio); padding: .3rem .9rem; min-height: 2.8rem; }
@@ -133,6 +140,7 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-riga.g-tocca-a-te { border-color: var(--g-valido); box-shadow: 0 0 0 2px color-mix(in srgb, var(--g-valido) 55%, transparent); }
 .g-riga.g-avviso { border-color: var(--g-errore); box-shadow: 0 0 0 2px var(--g-errore); }
 .g-riga.g-avviso p::before { content: "✋ "; }
+.g-riga.g-ribadito { border-color: var(--g-valido); box-shadow: 0 0 0 2px var(--g-valido); }
 .g-riga p.g-scuoti { animation: g-no .32s; }
 @keyframes g-no { 25% { transform: translateX(-.4rem); } 75% { transform: translateX(.4rem); } }
 .g-mano-riga { display: flex; gap: .7rem; align-items: flex-end; margin-top: .9rem; }
@@ -222,6 +230,9 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 .g-valida, .g-scelta { cursor: pointer; }
 .g-valida .g-casella-alone { fill: color-mix(in srgb, var(--g-valido) 26%, transparent); stroke: var(--g-valido); stroke-dasharray: 11 6; animation: g-scorre 1.1s linear infinite; }
 .g-scelta .g-casella-alone { fill: color-mix(in srgb, var(--g-valido) 45%, transparent); stroke: #fff; }
+/* reachable at once, when only one piece can get there: lit more softly than what is asked now */
+.g-poi { cursor: pointer; }
+.g-poi .g-casella-alone { fill: color-mix(in srgb, var(--g-valido) 12%, transparent); stroke: var(--g-valido); stroke-width: 3; stroke-dasharray: 3 9; }
 .g-origine .g-casella-alone { stroke: var(--g-accento); }
 .g-spenta .g-casella-alone { fill: rgba(20, 16, 10, .3); }
 @keyframes g-scorre { to { stroke-dashoffset: -34; } }
@@ -305,7 +316,12 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
 }
 @media (max-width: 800px) {
   .g-crea-corpo { grid-template-columns: minmax(0, 1fr); }
-  .g-scenari-lista { max-height: 38vh; }
+  .g-scenari-lista { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; max-height: none; overflow: visible; }
+  .g-voce-scenario { padding: .3rem .4rem; gap: .4rem; line-height: 1.2; }
+  .g-voce-scenario small { display: none; }
+  /* the preview takes the height of its map, without an empty band above and below */
+  .g-anteprima-mappa:not(.g-prep-mappa) { height: auto; }
+  .g-anteprima-mappa:not(.g-prep-mappa) .g-mappa { height: auto; max-height: 55vh; }
   .g-invito-riga { grid-template-columns: minmax(0, 1fr) auto; }
   .g-invito-riga b { grid-column: 1 / -1; }
 
@@ -322,6 +338,16 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
   .g-cassetto-aperto .g-cassetto-sfondo { display: block; position: fixed; inset: 0; z-index: 29; background: rgba(20, 16, 10, .45); }
   .g-dock { position: absolute; left: 0; bottom: 0; z-index: 8; width: 58vw; max-height: 100%; background: color-mix(in srgb, var(--g-carta) 93%, transparent); border-radius: 0 var(--g-raggio) 0 0; box-shadow: var(--g-ombra-alta); }
   .g-dock.g-largo { width: 100%; }
+  /* a card is chosen and its action not yet: it lies over the hand, its buttons beside it, and the map stays in sight */
+  .g-dock.g-foglio:not(.g-compatto):not(.g-largo) { position: fixed; z-index: 12; left: 0; right: 0; bottom: 0; width: 100%; max-height: none; flex-direction: row; align-items: flex-end; gap: .45rem; padding: .35rem .4rem; border-radius: var(--g-raggio) var(--g-raggio) 0 0; background: var(--g-carta); }
+  .g-dock.g-foglio:not(.g-compatto):not(.g-largo) .g-dock-carta { flex: none; width: min(50vw, 13rem); }
+  .g-dock.g-foglio:not(.g-compatto):not(.g-largo) .g-dock-sotto { flex: 1; min-width: 0; max-height: 18rem; overflow: auto; justify-content: flex-end; }
+  .g-tavolo .g-centro .g-mappa { height: calc(100% - var(--g-coperto, 0px)); }
+  .g-dock-riga { margin: 0 0 auto; padding: .3rem .5rem; border: 1.5px solid var(--g-bordo); border-radius: var(--g-raggio); background: var(--g-riquadro); font-size: .95rem; font-weight: 600; line-height: 1.3; }
+  .g-dock-riga.g-tocca-a-te, .g-dock-riga.g-ribadito { border-color: var(--g-valido); box-shadow: 0 0 0 2px var(--g-valido); }
+  .g-dock-riga.g-avviso { border-color: var(--g-errore); box-shadow: 0 0 0 2px var(--g-errore); }
+  .g-dock-riga.g-avviso, .g-dock-riga.g-ribadito { animation: g-no .32s; }
+  .g-dock-riga.g-avviso::before { content: "✋ "; }
   /* an action is chosen: the card steps aside so every tile can be tapped, only its buttons stay under the map */
   .g-dock.g-compatto { width: 100%; padding: .2rem .4rem; background: none; box-shadow: none; overflow: visible; pointer-events: none; }
   .g-dock.g-compatto .g-dock-carta { display: none; }
@@ -342,6 +368,16 @@ a.g-bottone { text-decoration: none; display: inline-block; text-align: center; 
   .g-carta-mano.g-giocabile, .g-carta-mano.g-giocabile:hover { transform: translateY(-.3rem); }
   .g-carta-mano.g-scelta, .g-carta-mano.g-alzata { transform: translateY(-.6rem); }
   .g-tiro { min-width: 0; width: 94%; }
+  .g-velo:has(> .g-finestra-documenti) { padding: 0; }
+  .g-finestra.g-finestra-documenti { width: 100%; height: 100vh; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+  .g-finestra-documenti > .g-banda { font-size: 1.05rem; padding-top: .3rem; padding-bottom: .3rem; }
+  .g-finestra-documenti .g-finestra-corpo { padding: .4rem .5rem .3rem; }
+  .g-documenti { gap: .35rem; }
+  .g-schede { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; }
+  .g-scheda { font-size: .68rem; line-height: 1.15; padding: .35rem .15rem; }
+  .g-documenti .g-cerca { padding-top: .25rem; padding-bottom: .25rem; }
+  .g-fazioni-doc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; margin: .15rem 0 .6rem; }
+  .g-fazioni-doc .g-bottone { font-size: .68rem; line-height: 1.15; padding: .3rem .15rem; }
   .g-striscia { font-size: 1.3rem; }
 }
 

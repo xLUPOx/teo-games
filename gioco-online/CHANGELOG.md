@@ -1,5 +1,17 @@
 # Modifiche
 
+## 0.3.0 · Giro 3: fluidità e chiarezza
+- Col mouse l'azione si clicca direttamente sulla cella della carta in mano (carta e azione in un clic solo).
+- Dopo la cella si può toccare subito la casella o il bersaglio, quando ci può arrivare una sola pedina o da una sola entrata.
+- Quando una cella ha due effetti (Move o Group Move, le due armi di Reposition) è già scelto quello normale; gli altri restano sui bottoni.
+- Due pedine uguali della stessa squadra, nello stesso posto e nello stesso stato, sono una scelta sola: il gioco non chiede quale.
+- Ogni clic che non fa nulla di visibile risponde: dice perché, o che cosa toccare adesso; un avviso vecchio sparisce al clic dopo.
+- «Crea la partita» risponde subito mentre prepara la partita.
+- Telefono: la carta scelta va sopra la mano e la mappa si stringe per restare intera, con la riga accanto alla carta; i 15 scenari stanno su due colonne; i documenti a tutto schermo con intestazione bassa; tolta la fascia vuota sopra la mappa di anteprima.
+- Riscegliere l'azione già scelta non è un errore: nota verde invece dell'avviso rosso.
+- Corretta una riga del dado in mano che si accendeva con il simbolo sbagliato.
+- Prova nuova `prove/giro3.mjs`.
+
 ## 0.2.0 · Giro 2: tutto il gioco
 - I 15 scenari e le nove fazioni, con tutte le azioni, i segnalini e le schede di Orks, Drukhari e Chaos.
 - La persona sceglie anche dove il simulatore decideva da solo (compreso l'ordine delle carte di Inspire e Force).

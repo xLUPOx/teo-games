@@ -176,13 +176,13 @@ export function creaMappa(contenitore, mappa, { carte, sigle, seme = 1, anteprim
   }
 
   /**
-   * Only highlights: { caselle: Map(t -> 'valida'|'scelta'|'origine'), pezzi: Map('l:u' -> 'attore'|'bersaglio'|'scelto'|'spento'),
+   * Only highlights: { caselle: Map(t -> 'valida'|'scelta'|'origine'|'poi'), pezzi: Map('l:u' -> 'attore'|'bersaglio'|'scelto'|'spento'),
    * etichette: [{chiave | t, testo, sotto}], fantasmi: [{t, lato, u}] }
    */
   function segnala(evidenza = {}) {
     const { caselle = new Map(), pezzi: evid = new Map(), etichette = [], cammino = [], attiva = false } = evidenza;
     ultimaEvidenza = evidenza;
-    for (const g of tasselli) { if (!g) continue; const s = caselle.get(Number(g.dataset.t)); g.classList.remove('g-valida', 'g-scelta', 'g-origine', 'g-spenta'); if (s) g.classList.add('g-' + s); else if (attiva && caselle.size) g.classList.add('g-spenta'); }
+    for (const g of tasselli) { if (!g) continue; const s = caselle.get(Number(g.dataset.t)); g.classList.remove('g-valida', 'g-scelta', 'g-origine', 'g-spenta', 'g-poi'); if (s) g.classList.add('g-' + s); else if (attiva && caselle.size) g.classList.add('g-spenta'); }
     for (const [chiave, z] of pezzi) { const s = evid.get(chiave); z.g.classList.remove('g-attore', 'g-bersaglio', 'g-scelto', 'g-spento', 'g-nuovo'); if (s) z.g.classList.add('g-' + s); }
     let sopra = '';
     if (cammino.length > 1) sopra += `<polyline class="g-cammino" points="${cammino.map((t) => centro(t).join(',')).join(' ')}"/>`;

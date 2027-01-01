@@ -26,6 +26,8 @@ function scegliNellaPagina(numeri) {
     return { sopra };
   };
   const clic = (e, che) => {
+    for (const x of document.querySelectorAll('[data-pilota]')) delete x.dataset.pilota;
+    if (e) e.dataset.pilota = '1';
     if (!e) return null;
     e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const p = punto(e);
@@ -76,13 +78,15 @@ function scegliNellaPagina(numeri) {
   if (c('.g-riga [data-x="basta"]') && r() < 0.35) return clic(c('.g-riga [data-x="basta"]'), 'basta così');
   if (c('.g-dock [data-x="ripeti"].g-valida')) return clic(uno('.g-dock [data-x="ripeti"].g-valida'), 'carta da ripetere');
   if (c('.g-dock [data-x="fuori-campo"]') && r() < 0.8) return clic(uno('.g-dock [data-x="fuori-campo"]'), 'fuori campo');
-  const tavolo = '.g-mappa .g-casella.g-valida, .g-mappa .g-casella.g-scelta, .g-mappa .g-pezzo.g-attore, .g-mappa .g-pezzo.g-bersaglio';
+  const tavolo = '.g-mappa .g-casella.g-valida, .g-mappa .g-casella.g-scelta, .g-mappa .g-casella.g-poi, .g-mappa .g-pezzo.g-attore, .g-mappa .g-pezzo.g-bersaglio';
   const sulTavolo = () => clic(versoIlNemico(tutti(tavolo)), 'sul tavolo');
   if (c('.g-dock')) {
     if (c(tavolo)) return sulTavolo();
     const riga = c('.g-dock .low .a.g-cella-scelta'), dado = c('.g-dock p.die.g-cella-scelta'), premuto = c('.g-dock [data-x="variante"].g-premuto');
     // the Fate Die was touched first: now the action it powers up
     if (!riga && dado && !premuto && c('.g-dock .low .a.g-cella-viva')) return clic(pesato(tutti('.g-dock .low .a.g-cella-viva'), pesoCella), 'cella col dado');
+    // one effect is taken for granted: now and then the other one
+    if (premuto && r() < 0.15 && c('.g-dock [data-x="variante"]:not(.g-premuto)')) return clic(uno('.g-dock [data-x="variante"]:not(.g-premuto)'), 'altra variante');
     // several effects: one of their buttons
     if (c('.g-dock [data-x="variante"]') && !premuto && (riga || dado || r() < 0.4)) return clic(uno('.g-dock [data-x="variante"]'), 'variante');
     if (!riga && !dado && !premuto) {
@@ -99,6 +103,8 @@ function scegliNellaPagina(numeri) {
   if (c('.g-carta-mano.g-alzata.g-giocabile')) return clic(uno('.g-carta-mano.g-alzata.g-giocabile'), 'carta alzata');
   // on a phone the dock is compact while a tile or a piece is asked for
   if (c(tavolo)) return sulTavolo();
+  // with a mouse, half the time the action is clicked on the card in hand itself
+  if (r() < 0.5 && matchMedia('(pointer: fine)').matches && c('.g-carta-mano.g-giocabile .g-cella-mano')) return clic(pesato(tutti('.g-carta-mano.g-giocabile .g-cella-mano'), pesoCella), 'cella in mano');
   if (r() < 0.95 && c('.g-carta-mano.g-giocabile')) return clic(uno('.g-carta-mano.g-giocabile'), 'carta');
   return clic(c('[data-x="fine-turno"]'), 'fine turno');
 }
@@ -113,7 +119,9 @@ export async function passo(p, numero, coperti = null) {
   const scelta = await p.evaluate(scegliNellaPagina, Array.from({ length: 8 }, () => r()));
   if (!scelta) return null;
   if (scelta.coperto) { coperti?.push(scelta.coperto); return null; }
-  await p.mouse.click(scelta.x, scelta.y);
+  // a card in hand lifts under the mouse: its cell is clicked where it ends up, as a person does
+  if (scelta.che === 'cella in mano') await p.locator('[data-pilota]').click({ timeout: 3000 });
+  else await p.mouse.click(scelta.x, scelta.y);
   // closing a dice result is not a choice: it is not counted, so a seed plays the same game as before
   return scelta.che === 'salta esito' ? null : scelta.che;
 }

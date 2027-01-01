@@ -23,8 +23,9 @@ export function voci(p, v, io, k, mosse) {
   for (const base of azioni) {
     const tutte = C.candidati(e, base), vs = C.varianti(tutte);
     for (const o of vs.length > 1 || base.fuori ? vs : [null]) {
-      const cand = C.candidati(e, o ? { ...base, variante: C.variante(o) } : base);
-      if (cand.length) out.push({ nome: cand[0].nome, cand });
+      // as on the page: two identical pieces of a squad are one choice; all their moves keep their place on the card
+      const tutte = C.candidati(e, o ? { ...base, variante: C.variante(o) } : base), cand = C.senzaGemelle(tutte, v.stato.lati[io].pedine).mosse;
+      if (cand.length) out.push({ nome: cand[0].nome, cand, tutte });
     }
   }
   return out;
@@ -41,7 +42,7 @@ export function mossaColClic(p, v, io, r) {
   const carte = new Map();
   for (const m of o.opz) (carte.get(m.carta) ?? carte.set(m.carta, []).get(m.carta)).push(m);
   const tutte = [...carte].flatMap(([k, mosse]) => voci(p, v, io, k, mosse));
-  const coperte = new Set(tutte.flatMap((x) => x.cand.map((m) => m.i)));
+  const coperte = new Set(tutte.flatMap((x) => (x.tutte ?? x.cand).map((m) => m.i)));
   const perse = o.opz.filter((m) => !coperte.has(m.i));
   if (perse.length) throw new Error(`mosse senza un posto sulla carta: ${perse.map((m) => m.nome).join(', ')}`);
   const attacchi = tutte.filter(forte);

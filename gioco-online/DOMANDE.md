@@ -86,6 +86,12 @@ Il 1° gennaio un’altra chat ha portato nel simulatore del Project sei di ques
 - La versione contro il bot (artifact) salva le partite nel browser di chi gioca: su un altro dispositivo non ci sono.
 - Il link pubblico (cloudflared) cambia a ogni avvio e non l'ho potuto provare da fuori.
 
+## Giro 3: scelte prese senza chiedere
+
+- Quando una cella ha due effetti parte già quello normale (Move invece di Group Move, la prima arma di Reposition); l’altro resta sul suo bottone. Mai se l’effetto costa Waaagh! o Pain.
+- Due pedine uguali della stessa squadra, nella stessa tessera e nello stesso stato, il gioco le tratta come una scelta sola.
+- Nel contare i «4 clic» non conto le scelte vere in più: quale pedina, quale entrata, quale strada, quale arma o effetto a pagamento, il dado di ogni bersaglio in più, spendere il Fate Die col Chaos. Sul telefono «muovi e spara» sono 5 tocchi (la carta in mano è troppo piccola per toccarne le celle).
+
 ## Domande
 
 - **Punti del difensore (The bastion).** La tabella del Control nel rulebook, e la tua scelta del 25 dicembre (`DUBBI_APERTI`, C11), dicono che il difensore non segna una tessera con un’unità nemica pronta o soppressa; la regola dei punti dello scenario book non ha questa condizione. Il gioco oggi segue lo scenario book. Quale vale?

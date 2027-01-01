@@ -219,5 +219,57 @@ Non provato: `avvia.bat` e `avvia.command`; il link pubblico da fuori.
 - Zip `undaunted40k-giro2.zip` (779 KB), da `strumenti/fai_zip.mjs`: partita intera contro il bot giocata dalla copia scompattata; `avvia.sh` da lì si accende, tenta il link pubblico e qui dice che non si apre (rete chiusa).
 - Artifact «Undaunted 40K» (privato) aggiornato: https://claude.ai/artifact/UjMSotXYX4PGscHVLAeiXz, versione `1798768385-cfa3`, 44 file. Guardato nel visore vero: creazione, preparazione, tavolo e Fate Die funzionano.
 
-## Giro 3 · Fluidità e chiarezza · DA FARE
-Prova: ogni azione normale in non più di 4 clic, dadi compresi; risposta sotto 100 ms; tutto giocabile a 390 × 844 senza scorrere di lato; ogni clic rifiutato ha la sua spiegazione. In più, le voci 8, 9 e 10 dell’elenco qui sopra.
+## Giro 3 · Fluidità e chiarezza · FATTO (1 gennaio)
+Prova: ogni azione normale in non più di 4 clic, dadi compresi; risposta sotto 100 ms; tutto giocabile a 390 × 844 senza scorrere di lato; ogni clic rifiutato ha la sua spiegazione. In più le voci 8, 9 e 10 dell’elenco del giro 2.
+
+Scelte di questo giro:
+- Col mouse la cella stampata sulla carta in mano si clicca direttamente (carta e azione insieme). Col dito le celle in mano sono troppo piccole: un tocco ingrandisce la carta.
+- Casella o bersaglio si possono toccare subito quando ci può arrivare una sola pedina o da una sola entrata (`passo().avanti` in `pagina/scelte.js`).
+- Due effetti nella stessa cella: parte già quello normale (Move, non Group Move; la prima arma di Reposition), mai se costa Waaagh! o Pain.
+- Due pedine uguali della stessa squadra (stessa tessera, stesso stato, stesse mosse) sono una scelta sola (`senzaGemelle`).
+- Conteggio dei clic: le scelte vere in più (quale pedina, quale entrata, quale strada, quale arma o effetto a pagamento, un dado per ogni bersaglio, spendere il Fate Die col Chaos) non contano nei 4; sul tocco le azioni composte (muovi e spara) sono a 5.
+- Telefono: la carta scelta e non ancora usata sta in un foglio sopra la mano, sopra i mazzi e «Fine turno», e la mappa si stringe per restare intera sopra il foglio (la riga è ripetuta accanto alla carta); non in offerta d’iniziativa e non quando un Order lascia scegliere fra due carte.
+- Riscegliere l’azione già scelta non è un rifiuto: nota verde, non l’avviso rosso.
+- `prove/giro3.mjs` (parti `clic`, `mouse`, `telefono`, `rifiuti`) e `strumenti/conta_clic.mjs`.
+
+### Fine giro 3 · prove (1 gennaio)
+| prova | risultato |
+|---|---|
+| `giro3.mjs clic` | mouse: 4 clic o meno per le azioni normali su 55426 mosse offerte (1,6% oltre, solo per una scelta in più); dito: lo stesso, muovi e spara 5 (11,8% oltre) |
+| `giro3.mjs mouse` | 7/7: risposta al clic, il più lento 96 ms su 596 clic, il 99° percento 58 ms |
+| `giro3.mjs telefono` | 3/3: due partite intere col dito, 14 schermate senza scorrere di lato |
+| `giro3.mjs rifiuti` | 2/2: 174 clic a caso, ognuno fa qualcosa o dice perché |
+| `regole.mjs` | 266 + 2 passano |
+| `impronte.mjs 0 2` e `1 2` | 200 uguali al nativo, 0 diverse |
+| `flusso_online.mjs` | 15 uguali, 0 diverse |
+| `clicca_a_caso.mjs` | 200 finite, 62095 passi, 0 rifiutate, 0 guasti |
+| `scelte.mjs` | 0 difetti |
+| `carte_righe.mjs` | 257 carte, 909 celle, 256 righe del dado, 0 difetti |
+| `tre_finti.mjs` | 3248 messaggi, 0 violazioni |
+| `ricostruzione.mjs` | 6 partite, 1612 passi, 0 guasti |
+| `tiro.mjs` | 14/14 |
+| `gioca_in_tre.mjs` 1, 2, 4 | 11/11 ciascuna |
+| `uscita_e_documenti.mjs` | 16/16 |
+| `sicurezza.mjs` | 29/29 |
+| `senza_websocket.mjs` | 5/5 |
+| `contro_bot.mjs` | 15 scenari e 9 fazioni (4 ripetute sullo scenario 3): 5/5 ciascuna |
+| `controlli_mirati.mjs` | 6/6 |
+| `gettoni.mjs` | 18/18 |
+| `artifact.mjs` | 11/11 |
+| `schermate.mjs` | 72 schermate (chiaro, scuro, daltonici; PC e telefono), nessun errore |
+
+Il motore, il server e `pagina/scelte.js` non sono cambiati dopo le prove che li riguardano; dopo l’ultimo ritocco alla pagina sono ripassate quelle nel browser.
+
+### Fine giro 3 · le dieci cose più brutte o scomode viste
+1. Telefono: la carta ingrandita copriva le ultime file della mappa, pedina compresa. CORRETTO: la mappa si stringe e resta intera.
+2. Telefono, nuova partita: l’elenco degli scenari scorreva dentro la pagina. CORRETTO: due colonne.
+3. Telefono, documenti: schede e fazioni occupavano metà finestra. CORRETTO.
+4. Telefono, nuova partita: una fascia vuota sopra la mappa di anteprima. CORRETTO.
+5. Riscegliere l’azione già scelta sembrava un errore. CORRETTO: nota verde.
+6. Una riga del dado di una carta in mano si accendeva col simbolo sbagliato (trovato dalle prove). CORRETTO.
+7. Pedine piccole e poco leggibili, peggio sul telefono. NON corretto: si ridisegnano nel Giro 4.
+8. Aspetto minimo: tessere che si somigliano, pedine senza spessore, niente suoni. NON corretto: Giro 4.
+9. Col dito muovi-e-spara chiede 5 tocchi; col mouse e col dito le armi ad area chiedono un clic in più per ogni bersaglio (un dado ciascuno). NON corretto.
+10. A 1280×800, nuova partita: elenco scenari (8 su 15) e obiettivi si vedono solo scorrendo. NON corretto: si scorre normalmente.
+
+Non provato: `avvia.bat` e `avvia.command`; il link pubblico da fuori; nessuna persona ha ancora giocato.

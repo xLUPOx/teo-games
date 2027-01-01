@@ -93,6 +93,10 @@ export function crea(ctx) {
     <label class="g-etichetta">Regole cambiate per questa partita<textarea class="g-campo" maxlength="2000"></textarea></label>
     <label class="g-etichetta">Obiettivo della sessione (cosa si vuole provare)<textarea class="g-campo" maxlength="500"></textarea></label></details>`);
   const via = bottone('Crea la partita', () => {
+    // the click is answered at once: the program then takes a moment to set the game up
+    via.disabled = true;
+    via.textContent = 'Preparo la partita…';
+    setTimeout(() => { via.disabled = false; via.textContent = 'Crea la partita'; }, 6000);
     const t = altro.querySelectorAll('textarea');
     ctx.ricordaNome(nome.querySelector('input').value.trim());
     ctx.crea({ scenario: scelte.scenario, lato: scelte.lato, contro: scelte.contro, fazione: scelte.fazione, fazioneBot: scelte.fazioneBot, nome: nome.querySelector('input').value.trim(), regole: t[0].value, obiettivo: t[1].value });
