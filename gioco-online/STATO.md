@@ -172,6 +172,7 @@ Scelte di questo giro:
 - Con «riduci movimento» attivo nel sistema l’esito del tiro spariva subito, e il secondo clic di un doppio clic su «Tira i dadi» finiva sulla mappa. Ora l’esito resta 1,1 secondi (un clic lo chiude), il secondo clic non fa nulla. Prova nuova `prove/tiro.mjs`: 14/14 (la pagina di prima non passa).
 - La finestra dei dadi si spostava mentre la pedina bersaglio scivolava: ora guarda la casella, e per lo stesso tiro resta dov’è.
 - I giocatori automatici delle prove ora chiudono l’esito del tiro con un clic (non conta come scelta: stesso seme, stessa partita).
+- Guardando la versione nel visore vero: in preparazione la seconda carta di una squadra si chiedeva con lo stesso titolo della prima, e sembrava un clic perso. Ora il titolo dice «scegli anche la seconda carta del mazzo».
 
 ### Fine giro 2 · prove (1 gennaio, ultime versioni)
 | prova | risultato |
@@ -213,3 +214,10 @@ Le prove server (regole, impronte, flusso, clicca_a_caso, scelte, carte_righe, t
 Da sistemare nel Giro 3: alcune mosse (Reposition, Backstep) chiedono da 5 a 7 clic.
 
 Non provato: `avvia.bat` e `avvia.command`; il link pubblico da fuori.
+
+### Consegnato a fine giro 2
+- Zip `undaunted40k-giro2.zip` (779 KB), da `strumenti/fai_zip.mjs`: partita intera contro il bot giocata dalla copia scompattata; `avvia.sh` da lì si accende, tenta il link pubblico e qui dice che non si apre (rete chiusa).
+- Artifact «Undaunted 40K» (privato) aggiornato: https://claude.ai/artifact/UjMSotXYX4PGscHVLAeiXz, versione `1798768385-cfa3`, 44 file. Guardato nel visore vero: creazione, preparazione, tavolo e Fate Die funzionano.
+
+## Giro 3 · Fluidità e chiarezza · DA FARE
+Prova: ogni azione normale in non più di 4 clic, dadi compresi; risposta sotto 100 ms; tutto giocabile a 390 × 844 senza scorrere di lato; ogni clic rifiutato ha la sua spiegazione. In più, le voci 8, 9 e 10 dell’elenco qui sopra.

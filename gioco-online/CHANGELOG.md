@@ -4,6 +4,7 @@
 - I 15 scenari e le nove fazioni, con tutte le azioni, i segnalini e le schede di Orks, Drukhari e Chaos.
 - La persona sceglie anche dove il simulatore decideva da solo (compreso l'ordine delle carte di Inspire e Force).
 - Bottoni per gli effetti che nessun clic sulla mappa distingue, e per i bersagli non in campo.
+- In preparazione, quando della stessa squadra si sceglie la seconda carta, il titolo lo dice.
 - Carte e gioco controllati una per una; Termagants e Hormagaunts seguono la carta.
 - Corretti giocando: bottone «Offri» che si spostava, bottoni di troppo, casella scelta che sembrava toccabile, bottoni nascosti sotto la carta grande.
 - `REGOLE.md`: una riga per ogni regola del rulebook e dello scenario book, con la sua prova automatica.

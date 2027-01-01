@@ -174,7 +174,9 @@ export function preparazione(ctx, v, statici) {
   const lato = v.ruolo, sigla = v.posti[lato].fazione, faz = statici.carte.fazioni[lato];
   if (q.tipo === 'variante') {
     const c = faz.carte[q.opzioni[0]];
-    corpo.append(da(`<h2 class="g-banda">${testo(c.unita)}: quale carta parte nel mazzo?</h2>`));
+    // a squad with two such cards in its starting deck is asked twice: say so, or it looks like the click was lost
+    const gia = q.ctx % 16;
+    corpo.append(da(`<h2 class="g-banda">${testo(c.unita)}: ${gia ? `scegli anche la ${['seconda', 'terza', 'quarta'][gia - 1]} carta del mazzo` : 'quale carta parte nel mazzo?'}</h2>`));
     const griglia = da('<div class="g-scelta-carte"></div>');
     for (const k of q.opzioni) {
       const b = da(`<button class="g-carta-scelta" aria-label="${testo(faz.carte[k].nome)}"></button>`);
